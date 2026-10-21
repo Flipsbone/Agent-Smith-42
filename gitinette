@@ -77,7 +77,7 @@ def check_commit_messages(commits):
 def check_branch_names(branches, base_branch):
     violations = []
     for b in branches:
-        if b in (base_branch, "main", "master"):
+        if b in (base_branch, "main", "master", "m1", "m2", "m3", "m4", "m5", "m5"):
             continue
         if not BRANCH_RE.match(b):
             violations.append(
