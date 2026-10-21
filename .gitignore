@@ -1,0 +1,5 @@
+.venv
+.env
+.flauweri.md
+.mypy_cache
+moulinette

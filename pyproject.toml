@@ -1,0 +1,10 @@
+[project]
+name = "agent-smith-42"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "docker>=7.2.0",
+    "pydantic>=2.14.1",
+]
