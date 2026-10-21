@@ -1,0 +1,50 @@
+
+LINT_FLAG := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+TASK := ../cache/mbpp_task.json
+SOLUTION := ../cache/mbpp_solution.json
+MODEL := "model/name"
+PROVIDER := https://provider.api/v1
+SANDBOX_CONFIG := sandbox_config.json
+URL := <URL>
+
+
+install: Makefile
+	uv sync
+	mkdir cache
+
+run-mbpp:
+	uv run python -m srcs/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+
+run-swebench:
+	uv run python -m srcs/agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+
+moulinette:
+	unzip moulinette.zip
+
+sandbox:
+	uv run sandbox
+
+custom_sandbox:
+	uv run sandbox $(SANDBOX_CONFIG)
+
+mbpp-tools-stdio:
+	uv run sandbox --mcp-stdio "python mcp_tools_mbpp.py" $(SANDBOX_CONFIG)
+
+mbpp-tools-http:
+	uv run sandbox --mcp-server $(URL)
+
+swebench-tools:
+	uv run sandbox --mcp-stdio "python mcp_tools_swebench.py" $(SANDBOX_CONFIG)
+
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	find . -type d -name ".mypy_cache" -exec rm -rf {} +
+	rm -rf moulinette
+	rm -rf .venv
+	uv clean
+
+lint:
+	uv run -m flake8 srcs && uv run -m mypy $(LINT_FLAG) srcs
+
+lint-strict:
+	uv run -m flake8 srcs && uv run -m mypy --strict srcs
