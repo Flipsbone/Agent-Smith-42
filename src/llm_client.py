@@ -68,6 +68,5 @@ class LLMClient:
 if __name__ == "__main__":
     client = LLMClient()
     extractor = Extractor()
-    answer = client.call_llm("write a function that print hello_world.")
-    code = extractor.extract_code(answer)
-    print(code)
+    answer = client.call_llm('', "write a function that print hello_world.")
+    print(answer)
