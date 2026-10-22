@@ -10,7 +10,7 @@ URL := <URL>
 
 install: Makefile
 	uv sync
-	mkdir cache
+	mkdir -p cache
 
 run-mbpp:
 	uv run python -m srcs/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)

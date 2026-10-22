@@ -150,3 +150,9 @@ https://docs.python.org/3/library/re.html
 
 
 git pull origin feat/m2-fondations
+
+HTTP signifie HyperText Transfer Protocol, soit « protocole de transfert hypertexte ».
+- HyperText : texte pouvant contenir des liens vers d'autres ressources.
+- Transfer : transfert de données.
+- Protocol : ensemble de règles permettant à deux machines de communiquer.
+Une requête HTTP est donc un message envoyé par un client à un serveur pour lui demander une ressource ou une action.

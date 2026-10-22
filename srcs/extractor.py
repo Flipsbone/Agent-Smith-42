@@ -104,11 +104,10 @@ Thought: Let's solve this.
 ```
 
 Done.
-""",
-    }
+"""}
 
-for name, answer in tests.items():
-    result = extractor.extract_code(answer)
-    print(f"\n{name}: {result!r}")
-    if result:
-        exec(result)
+    for name, answer in tests.items():
+        result = extractor.extract_code(answer)
+        print(f"\n{name}: {result!r}")
+        if result:
+            exec(result)
