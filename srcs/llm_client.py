@@ -15,6 +15,9 @@ class LLMClient:
     def _change_api_keys(self) -> None:
         pass
 
+    def switch_key(self) -> None:
+        pass
+
     def get_api_key(self) -> str:
         key = environ.get("OPENROUTER_API_KEY")
         if key:
@@ -24,9 +27,11 @@ class LLMClient:
     def get_model(self) -> str:
         return "openrouter/free"
 
-    def call_llm(self, prompt: str) -> str:
+    def call_llm(self, prompt_system: str, task: str) -> str:
         api_key = self.get_api_key()
         model = self.get_model()
+
+# must handle max repetition, tokens limits, keys switching
 
         response = requests.post(
             'https://openrouter.ai/api/v1/chat/completions',
@@ -35,8 +40,12 @@ class LLMClient:
                 "model": model,
                 "messages": [
                         {
+                            "role": "system",
+                            "content": prompt_system
+                        },
+                        {
                             "role": "user",
-                            "content": prompt,
+                            "content": task,
                             "temperature": 0,
                             "max_tokens": 1000,
                             "top_p": 0.1,

@@ -6,17 +6,15 @@ from extractor import Extractor
 
 class Agent:
 
-    def __init__(self, llm: str, task: str):
-        self.max_iteration: int = 5
-        self.messages: list[dict[str, str]] = []
+    def __init__(self):
+        self.max_iteration = 5
         self.client = LLMClient()
         self.extractor = Extractor()
         # self.sandbox = Sandbox()
-        self.task = task
-        self.prompt_question = self._build_prompt_question()
+        self.prompt_question = self._build_prompt()
 
     @staticmethod
-    def _build_prompt_question() -> str:
+    def _build_prompt() -> str:
         system_instruction = "You are an agent that solves problems " \
             "by writing Python code. " \
             "At each step, briefly explain your reasoning (Thought), " \
@@ -52,33 +50,33 @@ class Agent:
     #     return (str(response.json()))
 
     def run(self, task: str) -> str | None:
-        messages = [
-            {"role": "system", "content": self.prompt_question},
-            {"role": "user", "content": self.task}
-            ]
+        response = self.client.call_llm(self.prompt_question, task)
+        print(response + "\n\n")
 
-        for tun in range(1, self.max_iteration + 1):
-            llm_response = self.client.call_llm()
-            if not llm_response:
-                continue
-            print(f"IA :\n{llm_response}")
-            self.messages.append({"role": "user", "content": llm_response})
+        code = self.extractor.extract_code(response)
+        print(code)
 
-            code = self.extractor.extract_code(llm_response)
+        # is_finished, output_code = self.sandbox.execute(code)
+        # print(is_finished, output_code)
 
-            if not code:
-                observation_msg = "Observation: No Python code block detected. " \
-                    "Write some code within a ```python block to continue."
-                self.messages.append({"role": "user", "content": observation_msg})
-                continue
-
-            is_finished, output_code = sandbox.execute(code)
-
-            if is_finished:
-                return output_code
-
-            observation_msg = f"Observation:\n{output_code}"
-            self.messages.append({"role": "user", "content": observation_msg})
+        # for tun in range(1, self.max_iteration + 1):
+        # response = self.client.call_llm(self.prompt_question, task)
+        # if not response:
+        # continue
+        # print(f"IA :\n{response}")
+        # code = self.extractor.extract_code(response)
+        # print(code)
+        # if not code:
+        # observation_msg = "Observation: No Python code block detected. " \
+        # "Write some code within a ```python block to continue."
+        # self.messages.append({"role": "user", "content": observation_msg})
+        # continue
+        # self.messages.append({"role": "user", "content": response})
+        # is_finished, output_code = sandbox.execute(code)
+        # if is_finished:
+        # return output_code
+        # observation_msg = f"Observation:\n{output_code}"
+        # self.messages.append({"role": "user", "content": observation_msg})
 
         return None
 
@@ -86,6 +84,5 @@ class Agent:
 if __name__ == "__main__":
     task = "Calculate 5 + 5, then add 5 to the result, and call " \
         "final_answer() when you are finished."
-    agent = Agent("llm", task)
+    agent = Agent()
     agent.run(task)
-
