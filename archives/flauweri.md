@@ -145,5 +145,8 @@ build – changes that affect the build system or external dependencies
 revert – reverts a previous commit
 
 https://www.freecodecamp.org/news/how-to-write-better-git-commit-messages/
+https://regex-generator.olafneumann.org/
+https://docs.python.org/3/library/re.html
+
 
 git pull origin feat/m2-fondations
