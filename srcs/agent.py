@@ -1,5 +1,8 @@
 # from sandbox import Sandbox
-# from code_extractor import Extractor
+from extractor import Extractor
+import json
+import os
+import requests
 
 
 class Agent:
@@ -8,7 +11,7 @@ class Agent:
         self.max_iteration: int = 5
         self.messages: list[dict[str, str]] = []
         # self.sandbox = Sandbox()
-        # self.extractor = Extractor()
+        self.extractor = Extractor()
         self.task = task
         self.prompt_question = self._build_prompt_question()
 
@@ -25,6 +28,25 @@ class Agent:
             "Once you have found the final answer, call the function" \
             "final_answer(your_answer) within your Python code to finish."
         return system_instruction
+
+    @staticmethod
+    def _call_llm() -> any:
+        url = "https://openrouter.ai/api/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {os.environ.get('OPENROUTER_API_KEY')}",
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "model": "openrouter/free",
+            "messages": [{"role": "user", "content": "Hello"}],
+            "temperature": 0,
+            "max_tokens": 1000,
+            "top_p": 0.1,
+            "frequency_penalty": 0,
+            "presence_penalty": 0,
+        }
+        response = requests.post(url, headers=headers, json=payload)
+        return (str(response.json()))
 
     def run(self, task: str) -> str | None:
         messages = [
@@ -63,3 +85,4 @@ if __name__ == "__main__":
         "final_answer() when you are finished."
     agent = Agent("llm", task)
     agent.run(task)
+
