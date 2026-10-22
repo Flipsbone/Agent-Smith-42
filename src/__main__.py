@@ -1,6 +1,6 @@
 
 
-from srcs.sandbox.sandbox import Sandbox
+from src.sandbox.sandbox import Sandbox
 
 
 def main():
