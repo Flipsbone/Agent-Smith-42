@@ -9,6 +9,7 @@ class Sandbox:
     def __init__(self, sandbox_config: None = None):
         main = sys.modules["__main__"].__dict__
         orig_builtins = dict(main["__builtins__"].__dict__)
+
         for builtin in list(orig_builtins.keys()):
             if builtin not in builtins_whitelist:
                 del orig_builtins[builtin]

@@ -1,6 +1,6 @@
 
 from datetime import datetime
-from typing import List, Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -9,8 +9,8 @@ class MBPPTaskInput(BaseModel):
     task_id: int
     task_definition: str
     function_definition: str
-    test_imports: List[str] = Field(default_factory=list)
-    test_list: List[str] = Field(default_factory=list)
+    test_imports: list[str] = Field(default_factory=list)
+    test_list: list[str] = Field(default_factory=list)
 
 
 class SWEBenchTaskInput(BaseModel):
@@ -40,7 +40,7 @@ class SandboxConfig(BaseModel):
     Uses allowlist approach: only imports in authorized_imports are allowed.
     Everything else is blocked by default.
     """
-    authorized_imports: List[str] = Field(default_factory=lambda: [
+    authorized_imports: list[str] = Field(default_factory=lambda: [
         "math", "math.*",
         "collections", "collections.*",
         "itertools", "re", "json",
@@ -51,7 +51,7 @@ class SandboxConfig(BaseModel):
         "datetime", "datetime.*",
         "array", "cmath",
     ])
-    allowed_directories: List[str] = Field(default_factory=lambda: [
+    allowed_directories: list[str] = Field(default_factory=lambda: [
         "/testbed", "/tmp/agent"
     ])
     max_execution_time_seconds: int = 30
@@ -103,13 +103,13 @@ class SolutionOutput(BaseModel):
         ..., description="Sum of output_tokens across all steps")
     total_time_seconds: float = Field(
         ..., description="Wall-clock time from agent start to finish")
-    steps: List[StepMetrics] = Field(
+    steps: list[StepMetrics] = Field(
         default_factory=list,
         description="Perstep metrics, one entry per agent iteration"
     )
     system_prompt: str = Field(default="", description="Full system prompt \
                                sent to the LLM (for provenance checking)")
-    error: Optional[str] = Field(default=None, description="Error message if \
+    error: str | None = Field(default=None, description="Error message if \
                                  the agent failed (None if successful)")
     timestamp: str = Field(
         default_factory=lambda: datetime.now().isoformat(),

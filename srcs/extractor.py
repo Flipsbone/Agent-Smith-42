@@ -1,5 +1,5 @@
 
-from re import Pattern, compile, DOTALL
+from re import DOTALL, Pattern, compile
 from textwrap import dedent
 
 
