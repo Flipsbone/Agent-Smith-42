@@ -47,7 +47,7 @@ clean:
 	uv clean
 
 lint:
-	uv run -m flake8 srcs && uv run -m mypy $(LINT_FLAG) srcs
+	uv run -m flake8 src && uv run -m mypy $(LINT_FLAG) src
 
 lint-strict:
-	uv run -m flake8 srcs && uv run -m mypy --strict srcs
+	uv run -m flake8 src && uv run -m mypy --strict src

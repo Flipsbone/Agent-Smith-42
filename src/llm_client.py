@@ -61,7 +61,7 @@ class LLMClient:
         # import json
         # print(json.dumps(response.json(), indent=4, ensure_ascii=False))
 
-        return response.json()['choices'][0]['message']['content']
+        return str(response.json()['choices'][0]['message']['content'])
 
 
 if __name__ == "__main__":

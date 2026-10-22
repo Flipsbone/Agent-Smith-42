@@ -1,5 +1,6 @@
 .venv
 .env
 .flauweri.md
-.mypy_cache
+.mypy_cache/
 moulinette
+cache

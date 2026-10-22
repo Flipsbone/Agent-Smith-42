@@ -6,7 +6,7 @@ from .extractor import Extractor
 
 class Agent:
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.max_iteration = 5
         self.client = LLMClient()
         self.extractor = Extractor()
