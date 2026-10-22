@@ -1,5 +1,5 @@
 
-from agent import Agent
+from src.agent import Agent
 
 
 def main() -> None:

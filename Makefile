@@ -12,6 +12,9 @@ install: Makefile
 	uv sync
 	mkdir -p cache
 
+run:
+	uv run -m src
+
 run-mbpp:
 	uv run python -m srcs/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 

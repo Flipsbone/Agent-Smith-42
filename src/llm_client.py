@@ -2,10 +2,11 @@
 import requests
 from os import environ
 from dotenv import load_dotenv
-from extractor import Extractor
 
 
 class LLMClient:
+    # must handle max repetition, tokens limits, keys switching
+
     def __init__(self) -> None:
         load_dotenv()
         self.get_next_api_keys = None
@@ -31,8 +32,6 @@ class LLMClient:
         api_key = self.get_api_key()
         model = self.get_model()
 
-# must handle max repetition, tokens limits, keys switching
-
         response = requests.post(
             'https://openrouter.ai/api/v1/chat/completions',
             headers={"Authorization": f"Bearer {api_key}"},
@@ -56,7 +55,7 @@ class LLMClient:
                 }
         )
 
-        print(response.status_code)
+        print(f"status_code: [{response.status_code}]")
         response.raise_for_status()
 
         # import json
@@ -66,6 +65,8 @@ class LLMClient:
 
 
 if __name__ == "__main__":
+    from .extractor import Extractor
+
     client = LLMClient()
     extractor = Extractor()
     answer = client.call_llm('', "write a function that print hello_world.")
