@@ -5,7 +5,7 @@ from textwrap import dedent
 
 class Extractor:
     def __init__(self) -> None:
-        self.pattern: Pattern = compile(r"```python\n(.*?)```", DOTALL)
+        self.pattern: Pattern[str] = compile(r"```python\n(.*?)```", DOTALL)
 
     def extract_code(self, answer: str) -> str | None:
         groups = self.pattern.search(answer)
