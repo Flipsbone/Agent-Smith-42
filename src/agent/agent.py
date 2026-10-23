@@ -1,6 +1,6 @@
 import logging
-from .llm_client import LLMClient
 from ..extractor.extractor import Extractor
+from .llm_client import LLMClient, Message, Role
 # from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
@@ -29,26 +29,31 @@ class Agent:
         return system_instruction
 
     def run(self, task: str) -> str | None:
-        self.client.set_system_prompt(self._build_prompt())
+        system = Message(role=Role.SYSTEM, content=self._build_prompt())
+        user = Message(role=Role.USER, content=task)
+        messages: list[Message] = [system, user]
+
         for turn in range(1, self.max_iteration + 1):
-            content = self.client.call_llm(task)
+            content = self.client.call_llm(messages)
             if not content:
                 continue
+
+            messages.append(Message(role=Role.ASSISTANT, content=content))
+
             code = self.extractor.extract_code(content)
             print(f"Code extract :\n{code}")
             if not code:
-                observation_msg: str = (
+                obs_msg: str = (
                     "Observation: No Python code block detected. "
                     "Write some code within a ```python block to continue."
                 )
-                task = observation_msg
+                messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
             # is_finished, output_code = self.sandbox.execute(code)
             # print(is_finished, output_code)
             # if is_finished:
             #     return str(output_code)
             # observation_msg = f"Observation:\n{output_code}"
-            # self.messages.append({"role": "user", "content": observation_msg})
 
         return None
 

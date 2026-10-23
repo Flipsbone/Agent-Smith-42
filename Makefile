@@ -47,7 +47,7 @@ clean:
 	@rm -rf moulinette
 	@rm -rf cache
 	@rm -rf .venv
-	@rm -rf logs
+	@rm -rf src/logs
 	@uv clean
 
 lint:

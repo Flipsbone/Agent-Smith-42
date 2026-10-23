@@ -2,7 +2,7 @@ from src.models import SandboxConfig
 from src.sandbox.sandbox import Sandbox
 
 
-def main():
+def main() -> None:
 
     sand_config = SandboxConfig()
     s = Sandbox(sand_config)
@@ -13,12 +13,13 @@ print(a)
 # print(b)
 a += 21
     """
-    output: str = s.execute_code(code)
+    output = s.execute_code(code)
     print(output)
+
 
 if __name__ == "__main__":
     # try:
-        main()
+    main()
     # except BaseException as e:
     #     print("Actually in main")
     #     print(e)
