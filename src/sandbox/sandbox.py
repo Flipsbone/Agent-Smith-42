@@ -18,12 +18,14 @@ class SandboxOutput:
 
 class Sandbox:
     # to see how to implement sandbox config
+    # Could do a context manager
 
     def __init__(self, sandbox_config: None | SandboxConfig) -> None:
         if sandbox_config is None:
-            self.sandbox_config = SandboxConfig()
-        self.finished = False
-        self.safe_modules = SandboxConfig().authorized_imports
+            self.sandbox_config: SandboxConfig = SandboxConfig()
+        self.finished: bool = False
+        self.safe_modules: list[str] = SandboxConfig().authorized_imports
+
         main = sys.modules["__main__"].__dict__
         orig_builtins = dict(main["__builtins__"].__dict__)
         orig_builtins["__import__"] = self._safe_import(__import__, self.safe_modules)
