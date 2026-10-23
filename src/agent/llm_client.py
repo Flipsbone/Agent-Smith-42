@@ -16,7 +16,6 @@ class LLMClient:
         self.get_next_api_keys = None
         self.last_input_tokens: int = 0
         self.last_output_tokens: int = 0
-        self.prompt_question = self._build_prompt()
 
     def _change_api_keys(self) -> None:
         pass
@@ -33,20 +32,6 @@ class LLMClient:
 
     def get_model(self) -> str:
         return "openrouter/free"
-
-    @staticmethod
-    def _build_prompt() -> str:
-        system_instruction = "You are an agent that solves problems " \
-            "by writing Python code. " \
-            "At each step, briefly explain your reasoning (Thought), " \
-            "then write your code in a Markdown block ```python ... ```" \
-            "followed by <end_code>." \
-            "Your code will be executed, and you will see the output of" \
-            "any print() statements in the next turn." \
-            "Variables persist in memory from one turn to the next." \
-            "Once you have found the final answer, call the function" \
-            "final_answer(your_answer) within your Python code to finish."
-        return system_instruction
 
     def call_llm(self, task: str) -> str:
         api_key = self.get_api_key()

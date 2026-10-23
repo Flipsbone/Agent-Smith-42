@@ -9,41 +9,46 @@ logger = logging.getLogger(__name__)
 class Agent:
 
     def __init__(self) -> None:
-        self.max_iteration = 5
+        self.max_iteration: int = 1
         self.client = LLMClient()
         self.extractor = Extractor()
         # self.sandbox = Sandbox()
 
+    @staticmethod
+    def _build_prompt() -> str:
+        system_instruction = "You are an agent that solves problems " \
+            "by writing Python code. " \
+            "At each step, briefly explain your reasoning (Thought), " \
+            "then write your code in a Markdown block ```python ... ```" \
+            "followed by <end_code>." \
+            "Your code will be executed, and you will see the output of" \
+            "any print() statements in the next turn." \
+            "Variables persist in memory from one turn to the next." \
+            "Once you have found the final answer, call the function" \
+            "final_answer(your_answer) within your Python code to finish."
+        return system_instruction
+
     def run(self, task: str) -> str | None:
-        content = self.client.call_llm(task)
-
-        if not content:
-            "observation: no python block code has been detected in last call."
-
-        code = self.extractor.extract_code(content)
-        print(code)
-
-        # is_finished, output_code = self.sandbox.execute(code)
-        # print(is_finished, output_code)
-
-        # for tun in range(1, self.max_iteration + 1):
-        # response = self.client.call_llm(self.prompt_question, task)
-        # if not response:
-        # continue
-        # print(f"IA :\n{response}")
-        # code = self.extractor.extract_code(response)
-        # print(code)
-        # if not code:
-        # observation_msg = "Observation: No Python code block detected. " \
-        # "Write some code within a ```python block to continue."
-        # self.messages.append({"role": "user", "content": observation_msg})
-        # continue
-        # self.messages.append({"role": "user", "content": response})
-        # is_finished, output_code = sandbox.execute(code)
-        # if is_finished:
-        # return output_code
-        # observation_msg = f"Observation:\n{output_code}"
-        # self.messages.append({"role": "user", "content": observation_msg})
+        self.client.set_system_prompt(self._build_prompt())
+        for turn in range(1, self.max_iteration + 1):
+            content = self.client.call_llm(task)
+            if not content:
+                continue
+            code = self.extractor.extract_code(content)
+            print(f"Code extract :\n{code}")
+            if not code:
+                observation_msg: str = (
+                    "Observation: No Python code block detected. "
+                    "Write some code within a ```python block to continue."
+                )
+                task = observation_msg
+                continue
+            # is_finished, output_code = self.sandbox.execute(code)
+            # print(is_finished, output_code)
+            # if is_finished:
+            #     return str(output_code)
+            # observation_msg = f"Observation:\n{output_code}"
+            # self.messages.append({"role": "user", "content": observation_msg})
 
         return None
 
