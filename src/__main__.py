@@ -1,6 +1,6 @@
 import sys
 import logging
-from .utils import setup_logging
+from .logger import setup_logging
 from .agent import Agent
 from .errors import AgentError
 

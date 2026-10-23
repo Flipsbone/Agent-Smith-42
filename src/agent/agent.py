@@ -1,7 +1,9 @@
-
+import logging
 from .llm_client import LLMClient
 from ..extractor.extractor import Extractor
 # from sandbox import Sandbox
+
+logger = logging.getLogger(__name__)
 
 
 class Agent:

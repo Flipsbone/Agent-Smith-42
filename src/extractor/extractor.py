@@ -1,6 +1,8 @@
-
+import logging
 from re import Pattern, compile, DOTALL
 from textwrap import dedent
+
+logger = logging.getLogger(__name__)
 
 
 class Extractor:

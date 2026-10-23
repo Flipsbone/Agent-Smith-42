@@ -1,10 +1,11 @@
-
+import logging
 from requests import post
 from os import environ
 from dotenv import load_dotenv
-
 from ..models import Response
 from ..errors import LLMClientError
+
+logger = logging.getLogger(__name__)
 
 
 class LLMClient:
@@ -75,10 +76,10 @@ class LLMClient:
         )
         if request.ok:
             response = Response.model_validate_json(request.content)
-            return response.choices[0].message.content
+            return str(response.choices[0].message.content)
         else:
             raise LLMClientError(
-                f"(Code {response.status_code}) : {response.text}")
+                f"(Code {request.status_code}) : {request.text}")
 
 
 if __name__ == "__main__":
