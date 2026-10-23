@@ -1,4 +1,4 @@
-import json
+
 from requests import post
 from os import environ
 from dotenv import load_dotenv
