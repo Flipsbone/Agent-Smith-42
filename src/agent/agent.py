@@ -13,10 +13,11 @@ class Agent:
         # self.sandbox = Sandbox()
 
     def run(self, task: str) -> str | None:
-        response = self.client.call_llm(self.prompt_question, task)
-        print(response + "\n\n")
+        response = self.client.call_llm(task)
+        content = response.choices[0].message.content
+        print(content)
 
-        code = self.extractor.extract_code(response)
+        code = self.extractor.extract_code(content)
         print(code)
 
         # is_finished, output_code = self.sandbox.execute(code)

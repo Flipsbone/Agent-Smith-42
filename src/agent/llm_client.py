@@ -1,7 +1,33 @@
-import requests
+import json
+from requests import post
 from os import environ
 from dotenv import load_dotenv
+from pydantic import BaseModel
+
 from ..errors import LLMClientError
+
+
+class Usage(BaseModel):
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+
+
+class Message(BaseModel):
+    role: str
+    content: str
+
+
+class Choice(BaseModel):
+    index: int
+    message: Message
+
+
+class Response(BaseModel):
+    id: str
+    model: str
+    choices: list[Choice]
+    usage: Usage
 
 
 class LLMClient:
@@ -44,11 +70,11 @@ class LLMClient:
             "final_answer(your_answer) within your Python code to finish."
         return system_instruction
 
-    def call_llm(self, task: str) -> str:
+    def call_llm(self, task: str) -> Response:
         api_key = self.get_api_key()
         model = self.get_model()
 
-        response = requests.post(
+        response = post(
             'https://openrouter.ai/api/v1/chat/completions',
             headers={"Authorization": f"Bearer {api_key}"},
             json={
@@ -61,27 +87,20 @@ class LLMClient:
                         {
                             "role": "user",
                             "content": task,
-                            "temperature": 0,
-                            "max_tokens": 1000,
-                            "top_p": 0.1,
-                            "frequency_penalty": 0,
-                            "presence_penalty": 0,
                         }
-                    ]
+                    ],
+                "temperature": 0,
+                "max_tokens": 1000,
+                "top_p": 0.1,
+                "frequency_penalty": 0,
+                "presence_penalty": 0
                 }
         )
-        print(f"status_code: [{response.status_code}]")
         if not response.ok:
             raise LLMClientError(
                 f"(Code {response.status_code}) : {response.text}")
-        response.raise_for_status()
-        import json
-        json_file = response.json()
-        t = json.dumps(json_file, indent=4)
 
-        print(t)
-        return "ok"
-        # return str(response.json()['choices'][0]['message']['content'])
+        return Response.model_validate_json(response.content)
 
 
 if __name__ == "__main__":
