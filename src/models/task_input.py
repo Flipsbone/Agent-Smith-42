@@ -3,7 +3,6 @@ from typing import List
 from pydantic import BaseModel, Field
 
 
-# should we create another basemodel to 
 class MBPPTaskInput(BaseModel):
     """Input for MBPP task evaluation."""
     task_id: int

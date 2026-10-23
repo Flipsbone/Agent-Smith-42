@@ -1,28 +1,42 @@
-import contextlib
 import io
-import logging
 import sys
+import logging
 import traceback
+import contextlib
+from enum import Enum
+from typing import Callable
+from types import ModuleType
 
 from src.models import SandboxConfig
-
 from .white_list import builtins_whitelist
 
 logger = logging.getLogger(__name__)
 
-class Sandbox:
-    # to see how to implement sandbox config
-    # Could do a context manager
 
-    def __init__(self, sandbox_config: None | SandboxConfig) -> None:
-        if sandbox_config is None:
-            self.sandbox_config: SandboxConfig = SandboxConfig()
+class Status(Enum):
+    VALID = "No error occurs."
+    ERR = "One assert or more failed."
+    CRASH = "Error occurs."
+
+
+class Sandbox:
+
+    def __init__(self, config: None | SandboxConfig = None) -> None:
+        self.sandbox_config = config if config is not None else SandboxConfig()
+
         self.finished: bool = False
         self.safe_modules: list[str] = SandboxConfig().authorized_imports
 
         main = sys.modules["__main__"].__dict__
-        orig_builtins = dict(main["__builtins__"].__dict__)
-        orig_builtins["__import__"] = self._safe_import(__import__, self.safe_modules)
+
+        orig_builtins: dict[str, Callable[..., ModuleType]] = dict(
+            main["__builtins__"].__dict__
+            )
+
+        orig_builtins["__import__"] = self._safe_import(
+            __import__,
+            self.safe_modules
+            )
 
         for builtin in list(orig_builtins.keys()):
             if builtin not in builtins_whitelist:
@@ -31,15 +45,38 @@ class Sandbox:
                     "__builtins__": orig_builtins
                     }
 
-    def _safe_import(self, __import__, module_whitelist):
-        def safe_import(module_name, globals={}, locals={}, fromlist=[], level=-1):
+    def _safe_import(
+            self,
+            __import__: Callable[..., ModuleType],
+            module_whitelist: list[str]
+            ) -> Callable[..., ModuleType]:
+        def safe_import(
+                module_name: str,
+                globals: dict = {},
+                locals: dict = {},
+                fromlist: list = [],
+                level: int = (-1)
+                ) -> ModuleType:
             if module_name in module_whitelist:
-                  return self.my_importer(module_name, globals, locals, fromlist, level)
+                return self.my_importer(
+                    module_name,
+                    globals,
+                    locals,
+                    fromlist,
+                    level
+                    )
             else:
                 raise ImportError(f"Blocked import of {module_name}")
         return safe_import
 
-    def my_importer(self, module_name, globals={} , locals={}, fromlist=[], level=-1):
+    def my_importer(
+            self,
+            module_name: str,
+            globals: dict = {},
+            locals: dict = {},
+            fromlist: list = [],
+            level: int = (-1)
+            ) -> ModuleType:
         return __import__(
             module_name,
             globals,
@@ -48,12 +85,26 @@ class Sandbox:
             level
         )
 
-    def execute_code(self, code_str: str) -> str:
+    def execute(self, code_str: str) -> str:
         stdout_buf = io.StringIO()
         with contextlib.redirect_stdout(stdout_buf):
             try:
                 exec(code_str, self.restrict_env)
                 output_stdout = stdout_buf.getvalue()
             except Exception:
-                return(traceback.format_exc())
+                return traceback.format_exc()
         return output_stdout
+
+
+if __name__ == "__main__":
+    sand_config = SandboxConfig()
+    s = Sandbox(sand_config)
+
+    code = """
+a = 1
+print(a)
+# print(b)
+a += 21
+    """
+    output = s.execute(code)
+    print(output)

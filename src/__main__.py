@@ -1,8 +1,13 @@
 import sys
 import logging
-from .logger import setup_logging
+
 from .agent import Agent
 from .errors import AgentError
+from .logger import setup_logging
+
+from .extractor.extractor import Extractor
+from .agent.llm_client import LLMClient
+from .sandbox.sandbox import Sandbox
 
 
 def main() -> int:
@@ -11,6 +16,9 @@ def main() -> int:
     logger.info("Starting the application Agent...")
     try:
         agent = Agent()
+        agent.set_extractor(Extractor())
+        agent.set_client(LLMClient())
+        agent.set_sandbox(Sandbox())
         agent.run('write a python block function that print hello word')
         return 0
 
