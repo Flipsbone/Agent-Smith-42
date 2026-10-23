@@ -1,31 +1,21 @@
 from src.models import SandboxConfig
-from src.sandbox.sandbox import Sandbox
+from src.sandbox.sandbox import Sandbox, SandboxOutput
 
 
 def main():
 
     sand_config = SandboxConfig()
     s = Sandbox(sand_config)
-    output = ""
-    code = """
-import random
-a = 0
-a += 1
-    """
-    output += str(s.execute_code(code))
-    code = """
-a += 15
-    """
-    output += str(s.execute_code(code))
 
     code = """
+a = 1
 print(a)
     """
-    output += str(s.execute_code(code))
-    print("\n===============")
-    print(output)
-    print("===============\n")
-    print("All is working well")
+    output: SandboxOutput | str = s.execute_code(code)
+    if isinstance(output, SandboxOutput):
+        print(output.stdout)
+    else:
+         print(f"Error in execution occured, send the error to AI: {output}")
 
 if __name__ == "__main__":
     # try:

@@ -1,13 +1,20 @@
 import contextlib
+import io
 import logging
 import sys
 import traceback
+from dataclasses import dataclass
 
-logger = logging.getLogger(__name__)
 from src.models import SandboxConfig
 
 from .white_list import builtins_whitelist
 
+logger = logging.getLogger(__name__)
+
+@dataclass
+class SandboxOutput:
+    stdout: str
+    stderr: str
 
 class Sandbox:
     # to see how to implement sandbox config
@@ -45,10 +52,14 @@ class Sandbox:
             level
         )
 
-    def execute_code(self, code_str: str):
+    def execute_code(self, code_str: str) -> SandboxOutput | str:
         try:
-            exec(code_str, self.restrict_env)
-            stdout = contextlib.redirect_stdout()
-            stderr = contextlib.redirect_stderr()
+            stdout_buf = io.StringIO()
+            stderr_buf = io.StringIO()
+
+            with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
+                exec(code_str, self.restrict_env)
+                data = SandboxOutput(stdout_buf.getvalue(), stderr_buf.getvalue())
+            return data
         except Exception:
             return (traceback.format_exc())
