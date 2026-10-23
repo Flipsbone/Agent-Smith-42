@@ -1,5 +1,9 @@
+import contextlib
+import logging
 import sys
+import traceback
 
+logger = logging.getLogger(__name__)
 from src.models import SandboxConfig
 
 from .white_list import builtins_whitelist
@@ -11,6 +15,7 @@ class Sandbox:
     def __init__(self, sandbox_config: None | SandboxConfig) -> None:
         if sandbox_config is None:
             self.sandbox_config = SandboxConfig()
+        self.finished = False
         self.safe_modules = SandboxConfig().authorized_imports
         main = sys.modules["__main__"].__dict__
         orig_builtins = dict(main["__builtins__"].__dict__)
@@ -32,7 +37,6 @@ class Sandbox:
         return safe_import
 
     def my_importer(self, module_name, globals={} , locals={}, fromlist=[], level=-1):
-        print ("Using my importer!")
         return __import__(
             module_name,
             globals,
@@ -42,4 +46,9 @@ class Sandbox:
         )
 
     def execute_code(self, code_str: str):
-        exec(code_str, self.restrict_env)
+        try:
+            exec(code_str, self.restrict_env)
+            stdout = contextlib.redirect_stdout()
+            stderr = contextlib.redirect_stderr()
+        except Exception:
+            return (traceback.format_exc())
