@@ -1,8 +1,7 @@
 
 import logging
+from enum import Enum
 from os import environ
-from json import dumps
-from enum import Enum, auto
 from dotenv import load_dotenv
 from pydantic import BaseModel
 from typing import Iterator, Any
@@ -21,7 +20,7 @@ class Role(str, Enum):
 
 
 class Message(BaseModel):
-    role: str = Role
+    role: Role
     content: str
 
 
@@ -63,9 +62,6 @@ class LLMClient:
             presence_penalty=0,
             stop=["<end_code>"]
             )
-
-    def set_system_prompt(self, system_prompt: str) -> None:
-        self.system_prompt = system_prompt
 
     def set_model(self, model: str) -> None:
         self.model = model
