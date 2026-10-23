@@ -5,19 +5,21 @@ from .agent import Agent
 from .errors import AgentError
 
 
-def main() -> None:
+def main() -> int:
     setup_logging()
     logger = logging.getLogger(__name__)
     logger.info("Starting the application Agent...")
     try:
         agent = Agent()
         agent.run('write a python block function that print hello word')
+        return 0
 
     except AgentError as error:
         logger.error(f"Application error [{type(error).__name__}]: {error}")
         return 1
-    except KeyboardInterrupt as e:
-        print(e)
+    except KeyboardInterrupt:
+        logger.warning("Manual interruption by the user.")
+        return 130
 
 
 if __name__ == '__main__':

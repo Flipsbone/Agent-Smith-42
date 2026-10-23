@@ -11,43 +11,6 @@ class Agent:
         self.client = LLMClient()
         self.extractor = Extractor()
         # self.sandbox = Sandbox()
-        self.prompt_question = self._build_prompt()
-
-    @staticmethod
-    def _build_prompt() -> str:
-        system_instruction = "You are an agent that solves problems " \
-            "by writing Python code. " \
-            "At each step, briefly explain your reasoning (Thought), " \
-            "then write your code in a Markdown block ```python ... ```" \
-            "followed by <end_code>." \
-            "Your code will be executed, and you will see the output of" \
-            "any print() statements in the next turn." \
-            "Variables persist in memory from one turn to the next." \
-            "Once you have found the final answer, call the function" \
-            "final_answer(your_answer) within your Python code to finish."
-        return system_instruction
-
-    # @staticmethod
-    # def _call_llm() -> any:
-    #     import os
-    #     import json
-    #     import requests
-    #     url = "https://openrouter.ai/api/v1/chat/completions"
-    #     headers = {
-    #         "Authorization": f"Bearer {os.environ.get('OPENROUTER_API_KEY')}"
-    #         "Content-Type": "application/json",
-    #     }
-    #     payload = {
-    #         "model": "openrouter/free",
-    #         "messages": [{"role": "user", "content": "Hello"}],
-    #         "temperature": 0,
-    #         "max_tokens": 1000,
-    #         "top_p": 0.1,
-    #         "frequency_penalty": 0,
-    #         "presence_penalty": 0,
-    #     }
-    #     response = requests.post(url, headers=headers, json=payload)
-    #     return (str(response.json()))
 
     def run(self, task: str) -> str | None:
         response = self.client.call_llm(self.prompt_question, task)

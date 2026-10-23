@@ -1,8 +1,6 @@
-
 import requests
 from os import environ
 from dotenv import load_dotenv
-import logging
 from ..errors import LLMClientError
 
 
@@ -14,6 +12,7 @@ class LLMClient:
         self.get_next_api_keys = None
         self.last_input_tokens: int = 0
         self.last_output_tokens: int = 0
+        self.prompt_question = self._build_prompt()
 
     def _change_api_keys(self) -> None:
         pass
@@ -31,7 +30,21 @@ class LLMClient:
     def get_model(self) -> str:
         return "openrouter/free"
 
-    def call_llm(self, prompt_system: str, task: str) -> str:
+    @staticmethod
+    def _build_prompt() -> str:
+        system_instruction = "You are an agent that solves problems " \
+            "by writing Python code. " \
+            "At each step, briefly explain your reasoning (Thought), " \
+            "then write your code in a Markdown block ```python ... ```" \
+            "followed by <end_code>." \
+            "Your code will be executed, and you will see the output of" \
+            "any print() statements in the next turn." \
+            "Variables persist in memory from one turn to the next." \
+            "Once you have found the final answer, call the function" \
+            "final_answer(your_answer) within your Python code to finish."
+        return system_instruction
+
+    def call_llm(self, task: str) -> str:
         api_key = self.get_api_key()
         model = self.get_model()
 
@@ -43,7 +56,7 @@ class LLMClient:
                 "messages": [
                         {
                             "role": "system",
-                            "content": prompt_system
+                            "content": self.prompt_question
                         },
                         {
                             "role": "user",
@@ -57,14 +70,18 @@ class LLMClient:
                     ]
                 }
         )
-
         print(f"status_code: [{response.status_code}]")
+        if not response.ok:
+            raise LLMClientError(
+                f"(Code {response.status_code}) : {response.text}")
         response.raise_for_status()
+        import json
+        json_file = response.json()
+        t = json.dumps(json_file, indent=4)
 
-        # import json
-        # print(json.dumps(response.json(), indent=4, ensure_ascii=False))
-
-        return str(response.json()['choices'][0]['message']['content'])
+        print(t)
+        return "ok"
+        # return str(response.json()['choices'][0]['message']['content'])
 
 
 if __name__ == "__main__":
@@ -73,8 +90,7 @@ if __name__ == "__main__":
     client = LLMClient()
     extractor = Extractor()
     try:
-        answer = client.call_llm('', "write a function that print hello_world.")
-
-
-        
+        answer = client.call_llm("write a function that print hello_world.")
+    except Exception as error:
+        print(f"{error}")
     print(answer)

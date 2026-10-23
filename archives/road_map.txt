@@ -76,22 +76,22 @@ agent-smith/
 
 
 Vue d'ensemble du découpage en 6 Milestones
-1️⃣ Milestone 1 : Le "Hello World" de la Boucle Agentique
+1️⃣ Milestone 2 : Le "Hello World" de la Boucle Agentique
 Objectif : Mettre en place la boucle centrale minimale Thought → Code → Observation en console avec un LLM, un extracteur Markdown basique et une Sandbox simple avec persistance de variables et final_answer().
 Temps estimé : 2 à 3 jours pour l'équipe.
-2️⃣ Milestone 2 : Le Contrat de Données & l'Exécution MBPP (Sans MCP)
+2️⃣ Milestone 3 : Le Contrat de Données & l'Exécution MBPP (Sans MCP)
 Objectif : Intégrer les modèles Pydantic officiels (MBPPTaskInput, StepMetrics, SolutionOutput), créer la CLI agent_mbpp pour lire un fichier task.json et générer solution.json, rendre l'extracteur tolérant aux balises mal fermées, et ajouter le mode interactif REPL (uv run sandbox).
 Temps estimé : 3 à 4 jours.
-3️⃣ Milestone 3 : Le Protocole MCP & le Premier Benchmark Réel (MBPP)
+3️⃣ Milestone 4 : Le Protocole MCP & le Premier Benchmark Réel (MBPP)
 Objectif : Développer le serveur MCP pour MBPP (mcp_tools_mbpp.py) avec l'outil run_tests, connecter dynamiquement le client MCP dans la Sandbox, et valider la résolution autonome de tâches MBPP dans les limites fixées (10 tours, tokens, timeout).
 Temps estimé : 3 à 4 jours.
-4️⃣ Milestone 4 : La Forteresse Sandbox (Sécurité & Robustesse)
+4️⃣ Milestone 5 : La Forteresse Sandbox (Sécurité & Robustesse)
 Objectif : Implémenter les 5 verrous de sécurité de la Sandbox (allowlist d'imports, isolation des dossiers /testbed et /tmp/agent, blocage du réseau, limites de temps/RAM, filtrage des builtins), étendre l'extracteur aux formats multiples (XML, JSON, ReAct, Git Diff), et réussir les tests de sécurité de l'examen (./exam_sandbox.sh).
 Temps estimé : 3 à 4 jours.
-5️⃣ Milestone 5 : L'Agent SWE-bench & Intégration Docker
+5️⃣ Milestone 6 : L'Agent SWE-bench & Intégration Docker
 Objectif : Implémenter la CLI agent_swebench, gérer le cycle de vie des conteneurs Docker et le nettoyage sur signal (SIGTERM/SIGKILL), et développer les 9 outils MCP obligatoires pour SWE-bench (fichiers, recherche de code, exécution de tests et patchs git).
 Temps estimé : 5 à 7 jours (le morceau le plus technique du projet).
-6️⃣ Milestone 6 : Résilience Multi-Providers, Benchmarking & Étude d'Ablation
+6️⃣ Milestone 7 : Résilience Multi-Providers, Benchmarking & Étude d'Ablation
 Objectif : Gérer la rotation des clés API, les retries et le fallback multi-providers sur quotas gratuits, mener la campagne de test comparative, rédiger l'étude d'ablation, et valider les scripts finaux de l'examen (exam_mbpp.sh, exam_swebench.sh).
 Temps estimé : 3 à 4 jours.
 
