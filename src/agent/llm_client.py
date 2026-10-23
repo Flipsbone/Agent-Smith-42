@@ -1,7 +1,10 @@
+
 import logging
-from requests import post
 from os import environ
+from typing import Iterator
 from dotenv import load_dotenv
+from requests import post, get
+
 from ..models import Response
 from ..errors import LLMClientError
 
@@ -11,69 +14,86 @@ logger = logging.getLogger(__name__)
 class LLMClient:
     # must handle max repetition, tokens limits, keys switching
 
-    def __init__(self) -> None:
+    def __init__(
+            self,
+            model: str = "openrouter/free",
+            url: str = "https://openrouter.ai/api/v1/chat/completions"
+            ) -> None:
         load_dotenv()
-        self.get_next_api_keys = None
-        self.last_input_tokens: int = 0
-        self.last_output_tokens: int = 0
-        self.prompt_question = self._build_prompt()
+        self.model = model
+        self.url = url
+        self.list_api_key: list[str] = self._list_api_key()
+        self.api_key_iterator: Iterator[str] = iter(self.list_api_key)
 
-    def _change_api_keys(self) -> None:
+    def _list_api_key(self) -> list[str]:
+        api_keys = []
+
+        for k, v in environ.items():
+            if k.startswith("API_KEY"):
+                api_keys.append(v)
+
+        if not api_keys:
+            raise LLMClientError("API_KEY is missing or empty. Check .env")
+
+        return api_keys
+
+    def get_next_api_key(self) -> str:
+        try:
+            return next(self.api_key_iterator)
+        except StopIteration:
+            raise LLMClientError("No available API_KEY.")
+
+    @property
+    def system_prompt(self) -> str:
+        if not self._system_prompt:
+            print("be careful, no system prompt has been received to client.")
+        return self._system_prompt
+
+    @property
+    def api_key(self) -> str:
+        if not self._api_key:
+            self._api_key: str = self.get_next_api_key()
+        return self._api_key
+
+    def set_system_prompt(self, system_prompt: str) -> None:
+        self._system_prompt = system_prompt
+
+    def set_model(self) -> None:
         pass
 
-    def switch_key(self) -> None:
-        pass
-
-    def get_api_key(self) -> str:
-        key = environ.get("OPENROUTER_API_KEY")
-        if not key:
-            raise LLMClientError(
-                "OPENROUTER_API_KEY is missing or empty. Check .env file")
-        return key
-
-    def get_model(self) -> str:
-        return "openrouter/free"
-
-    @staticmethod
-    def _build_prompt() -> str:
-        system_instruction = "You are an agent that solves problems " \
-            "by writing Python code. " \
-            "At each step, briefly explain your reasoning (Thought), " \
-            "then write your code in a Markdown block ```python ... ```" \
-            "followed by <end_code>." \
-            "Your code will be executed, and you will see the output of" \
-            "any print() statements in the next turn." \
-            "Variables persist in memory from one turn to the next." \
-            "Once you have found the final answer, call the function" \
-            "final_answer(your_answer) within your Python code to finish."
-        return system_instruction
-
-    def call_llm(self, task: str) -> str:
-        api_key = self.get_api_key()
-        model = self.get_model()
-
-        request = post(
+    def _check_connection(self) -> bool:
+        request = get(
             'https://openrouter.ai/api/v1/chat/completions',
-            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=45
+        )
+        return request.ok
+
+    def call_llm(self, content: str) -> str:
+# est-ce-que
+        request = post(
+            self.url,
+            headers={"Authorization": f"Bearer {self.api_key}"},
             json={
-                "model": model,
+                "model": self.model,
                 "messages": [
                         {
                             "role": "system",
-                            "content": self.prompt_question
+                            "content": self._system_prompt
                         },
                         {
                             "role": "user",
-                            "content": task,
+                            "content": content,
                         }
                     ],
                 "temperature": 0,
                 "max_tokens": 1000,
                 "top_p": 0.1,
                 "frequency_penalty": 0,
-                "presence_penalty": 0
+                "presence_penalty": 0,
+                "stop": ["<end_code>"]
                 }
         )
+
         if request.ok:
             response = Response.model_validate_json(request.content)
             return str(response.choices[0].message.content)
@@ -83,12 +103,10 @@ class LLMClient:
 
 
 if __name__ == "__main__":
-    from src.extractor.extractor import Extractor
+    # from src.extractor.extractor import Extractor
+    # extractor = Extractor()
 
-    client = LLMClient()
-    extractor = Extractor()
-    try:
-        answer = client.call_llm("write a function that print hello_world.")
-    except Exception as error:
-        print(f"{error}")
-    print(answer)
+    client = LLMClient(model=)
+    print(client.list_api_key)
+    # answer = client.call_llm("write a function that print hello_world.")
+    # print(answer)

@@ -8,21 +8,18 @@ SANDBOX_CONFIG := sandbox_config.json
 URL := <URL>
 
 
+run:
+	uv run -m src
+
 install: Makefile
 	uv sync
 	mkdir -p cache
-
-run:
-	uv run -m src
 
 run-mbpp:
 	uv run python -m srcs/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 run-swebench:
 	uv run python -m srcs/agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
-
-moulinette:
-	unzip moulinette.zip
 
 sandbox:
 	uv run sandbox
@@ -39,15 +36,19 @@ mbpp-tools-http:
 swebench-tools:
 	uv run sandbox --mcp-stdio "python mcp_tools_swebench.py" $(SANDBOX_CONFIG)
 
+moulinette:
+	unzip moulinette.zip
+
 clean:
-	find . -type d -name ".mypy_cache" -exec rm -rf {} +
-	find . -type d -name ".pytest_cache" -exec rm -rf {} +
-	find . -type d -name "__pycache__" -exec rm -rf {} +
-	find . -type d -name "logs" -exec rm -rf {} +
-	rm -rf moulinette
-	rm -rf cache
-	rm -rf .venv
-	uv clean
+	@find . -type d -name ".mypy_cache" -exec rm -rf {} +
+	@find . -type d -name ".pytest_cache" -exec rm -rf {} +
+	@find . -type d -name "__pycache__" -exec rm -rf {} +
+	@find . -type d -name "logs" -exec rm -rf {} +
+	@rm -rf moulinette
+	@rm -rf cache
+	@rm -rf .venv
+	@rm -rf logs
+	@uv clean
 
 lint:
 	uv run -m flake8 src && uv run -m mypy $(LINT_FLAG) src
@@ -63,3 +64,5 @@ help:
 	@echo "  make lint                     - Run flake8 and mypy with standard checks"
 	@echo "  make lint-strict              - Run flake8 and mypy with strict checks"
 	@echo "  make clean                    - Remove all temporary files and caches"
+
+.PHONY: 
