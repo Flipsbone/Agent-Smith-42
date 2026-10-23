@@ -1,5 +1,5 @@
 from src.models import SandboxConfig
-from src.sandbox.sandbox import Sandbox, SandboxOutput
+from src.sandbox.sandbox import Sandbox
 
 
 def main():
@@ -10,12 +10,11 @@ def main():
     code = """
 a = 1
 print(a)
+# print(b)
+a += 21
     """
-    output: SandboxOutput | str = s.execute_code(code)
-    if isinstance(output, SandboxOutput):
-        print(output.stdout)
-    else:
-         print(f"Error in execution occured, send the error to AI: {output}")
+    output: str = s.execute_code(code)
+    print(output)
 
 if __name__ == "__main__":
     # try:
