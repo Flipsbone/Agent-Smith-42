@@ -1,18 +1,18 @@
-
-
+from src.models import SandboxConfig
 from src.sandbox.sandbox import Sandbox
 
 
 def main():
 
-    s = Sandbox()
+    sand_config = SandboxConfig()
+    s = Sandbox(sand_config)
     code = """
 print(len("Hello world"))
     """
     s.execute_code(code)
 
 if __name__ == "__main__":
-    try:
+    # try:
         main()
-    except BaseException as e:
-        print(e)
+    # except BaseException as e:
+        # print(e)

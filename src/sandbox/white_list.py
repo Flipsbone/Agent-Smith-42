@@ -19,5 +19,7 @@ builtins_whitelist = {
         'bin',
         'bool',
         'print',
-        'len'
+        'len',
+        'range',
+        'type'
     }
