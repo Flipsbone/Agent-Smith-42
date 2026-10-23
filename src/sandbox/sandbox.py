@@ -3,6 +3,7 @@ import sys
 import logging
 import traceback
 import contextlib
+from enum import Enum
 from typing import Callable
 from types import ModuleType
 
@@ -12,9 +13,15 @@ from .white_list import builtins_whitelist
 logger = logging.getLogger(__name__)
 
 
+class Status(Enum):
+    VALID = "No error occurs."
+    ERR = "One assert or more failed."
+    CRASH = "Error occurs."
+
+
 class Sandbox:
 
-    def __init__(self, config: None | SandboxConfig) -> None:
+    def __init__(self, config: None | SandboxConfig = None) -> None:
         self.sandbox_config = config if config is not None else SandboxConfig()
 
         self.finished: bool = False
@@ -78,7 +85,7 @@ class Sandbox:
             level
         )
 
-    def execute_code(self, code_str: str) -> str:
+    def execute(self, code_str: str) -> str:
         stdout_buf = io.StringIO()
         with contextlib.redirect_stdout(stdout_buf):
             try:
@@ -87,3 +94,17 @@ class Sandbox:
             except Exception:
                 return traceback.format_exc()
         return output_stdout
+
+
+if __name__ == "__main__":
+    sand_config = SandboxConfig()
+    s = Sandbox(sand_config)
+
+    code = """
+a = 1
+print(a)
+# print(b)
+a += 21
+    """
+    output = s.execute(code)
+    print(output)
