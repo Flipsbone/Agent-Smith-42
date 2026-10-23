@@ -1,6 +1,6 @@
 
 from .llm_client import LLMClient
-from .extractor import Extractor
+from ..extractor.extractor import Extractor
 # from sandbox import Sandbox
 
 

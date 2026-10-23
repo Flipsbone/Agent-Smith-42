@@ -2,6 +2,8 @@
 import requests
 from os import environ
 from dotenv import load_dotenv
+import logging
+from ..errors import LLMClientError
 
 
 class LLMClient:
@@ -21,9 +23,10 @@ class LLMClient:
 
     def get_api_key(self) -> str:
         key = environ.get("OPENROUTER_API_KEY")
-        if key:
-            return key
-        return ''
+        if not key:
+            raise LLMClientError(
+                "OPENROUTER_API_KEY is missing or empty. Check .env file")
+        return key
 
     def get_model(self) -> str:
         return "openrouter/free"
@@ -65,9 +68,13 @@ class LLMClient:
 
 
 if __name__ == "__main__":
-    from .extractor import Extractor
+    from src.extractor.extractor import Extractor
 
     client = LLMClient()
     extractor = Extractor()
-    answer = client.call_llm('', "write a function that print hello_world.")
+    try:
+        answer = client.call_llm('', "write a function that print hello_world.")
+
+
+        
     print(answer)
