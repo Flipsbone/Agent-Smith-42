@@ -13,9 +13,10 @@ class Agent:
         # self.sandbox = Sandbox()
 
     def run(self, task: str) -> str | None:
-        response = self.client.call_llm(task)
-        content = response.choices[0].message.content
-        print(content)
+        content = self.client.call_llm(task)
+
+        if not content:
+            "observation: no python block code has been detected in last call."
 
         code = self.extractor.extract_code(content)
         print(code)

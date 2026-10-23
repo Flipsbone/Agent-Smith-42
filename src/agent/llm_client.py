@@ -2,32 +2,9 @@
 from requests import post
 from os import environ
 from dotenv import load_dotenv
-from pydantic import BaseModel
 
+from ..models import Response
 from ..errors import LLMClientError
-
-
-class Usage(BaseModel):
-    prompt_tokens: int
-    completion_tokens: int
-    total_tokens: int
-
-
-class Message(BaseModel):
-    role: str
-    content: str
-
-
-class Choice(BaseModel):
-    index: int
-    message: Message
-
-
-class Response(BaseModel):
-    id: str
-    model: str
-    choices: list[Choice]
-    usage: Usage
 
 
 class LLMClient:
@@ -70,11 +47,11 @@ class LLMClient:
             "final_answer(your_answer) within your Python code to finish."
         return system_instruction
 
-    def call_llm(self, task: str) -> Response:
+    def call_llm(self, task: str) -> str:
         api_key = self.get_api_key()
         model = self.get_model()
 
-        response = post(
+        request = post(
             'https://openrouter.ai/api/v1/chat/completions',
             headers={"Authorization": f"Bearer {api_key}"},
             json={
@@ -96,11 +73,12 @@ class LLMClient:
                 "presence_penalty": 0
                 }
         )
-        if not response.ok:
+        if request.ok:
+            response = Response.model_validate_json(request.content)
+            return response.choices[0].message.content
+        else:
             raise LLMClientError(
                 f"(Code {response.status_code}) : {response.text}")
-
-        return Response.model_validate_json(response.content)
 
 
 if __name__ == "__main__":

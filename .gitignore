@@ -1,7 +1,6 @@
 .venv
 .env
-.flauweri.md
-.mypy_cache/
 moulinette
 cache
+.mypy_cache/
 __pycache__/
