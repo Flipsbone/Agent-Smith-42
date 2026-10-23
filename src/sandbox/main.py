@@ -7,7 +7,8 @@ def main():
     sand_config = SandboxConfig()
     s = Sandbox(sand_config)
     code = """
-print(len("Hello world"))
+import random
+print(random.random())
     """
     s.execute_code(code)
 

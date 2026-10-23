@@ -11,7 +11,7 @@ class Sandbox:
     def __init__(self, sandbox_config: None | SandboxConfig) -> None:
         if sandbox_config is None:
             self.sandbox_config = SandboxConfig()
-        self.safe_modules = SandboxConfig.authorized_imports
+        self.safe_modules = SandboxConfig().authorized_imports
         main = sys.modules["__main__"].__dict__
         orig_builtins = dict(main["__builtins__"].__dict__)
         orig_builtins["__import__"] = self._safe_import(__import__, self.safe_modules)
@@ -23,19 +23,15 @@ class Sandbox:
                     "__builtins__": orig_builtins
                     }
 
-    def execute_code(self, code_str: str):
-        exec(code_str, self.restrict_env)
-
-    def _safe_import(__import__, module_whitelist):
+    def _safe_import(self, __import__, module_whitelist):
         def safe_import(module_name, globals={}, locals={}, fromlist=[], level=-1):
             if module_name in module_whitelist:
-                  return __import__(module_name, globals, locals, fromlist, level)
+                  return self.my_importer(module_name, globals, locals, fromlist, level)
             else:
                 raise ImportError(f"Blocked import of {module_name}")
         return safe_import
 
-
-    def my_importer(module_name, globals={} , locals={}, fromlist=[], level=-1):
+    def my_importer(self, module_name, globals={} , locals={}, fromlist=[], level=-1):
         print ("Using my importer!")
         return __import__(
             module_name,
@@ -44,3 +40,6 @@ class Sandbox:
             fromlist,
             level
         )
+
+    def execute_code(self, code_str: str):
+        exec(code_str, self.restrict_env)
