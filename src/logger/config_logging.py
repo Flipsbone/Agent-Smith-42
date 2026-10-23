@@ -35,7 +35,7 @@ def get_logging_config(
             },
             "file_main": {
                 "class": "logging.handlers.RotatingFileHandler",
-                "filename": str(log_dir / "pacman.log"),
+                "filename": str(log_dir / "agent.log"),
                 "maxBytes": 5242880,  # 5 Mo : 5 * 1024 * 1024,
                 "backupCount": 1,
                 "level": "DEBUG",
