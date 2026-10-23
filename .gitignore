@@ -3,3 +3,4 @@
 .flauweri.md
 .mypy_cache
 moulinette
+*pyc*
