@@ -1,38 +1,14 @@
 
 import logging
-from enum import Enum
 from os import environ
 from dotenv import load_dotenv
-from pydantic import BaseModel
 from typing import Iterator, Any
 from requests import post, get, RequestException
 
-from ..models import Response
 from ..errors import LLMClientError
+from ..models import Response, Role, Message, LLMParamaters
 
 logger = logging.getLogger(__name__)
-
-
-class Role(str, Enum):
-    SYSTEM = "system"
-    USER = "user"
-    ASSISTANT = "assistant"
-
-
-class Message(BaseModel):
-    role: Role
-    content: str
-
-
-class LLMParamaters(BaseModel):
-    model: str
-    messages: list[Message]
-    temperature: int
-    max_tokens: int
-    top_p: float
-    frequency_penalty: int
-    presence_penalty: int
-    stop: list[str] = ["<end_code>"]
 
 
 class LLMClient:
