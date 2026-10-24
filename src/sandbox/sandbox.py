@@ -85,15 +85,23 @@ class Sandbox:
             level
         )
 
-    def execute(self, code_str: str) -> str:
+    def execute(self, code_str: str) -> tuple[str, str]:
         stdout_buf = io.StringIO()
-        with contextlib.redirect_stdout(stdout_buf):
+        stderr_buf = io.StringIO()
+
+        with (
+            contextlib.redirect_stdout(stdout_buf),
+            contextlib.redirect_stderr(stderr_buf)
+        ):
             try:
                 exec(code_str, self.restrict_env)
-                output_stdout = stdout_buf.getvalue()
             except Exception:
-                return traceback.format_exc()
-        return output_stdout
+                stderr_buf.write(traceback.format_exc())
+
+        output_stdout = stdout_buf.getvalue()
+        output_stderr = stderr_buf.getvalue()
+
+        return output_stdout, output_stderr
 
 
 if __name__ == "__main__":
