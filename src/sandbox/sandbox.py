@@ -23,10 +23,12 @@ class Sandbox:
 
     def __init__(self, config: None | SandboxConfig = None) -> None:
         self.sandbox_config = config if config is not None else SandboxConfig()
-
         self.finished: bool = False
-        self.safe_modules: list[str] = SandboxConfig().authorized_imports
+        self.final_value: str | None = None
+        self.safe_modules: list[str] = self.sandbox_config.authorized_imports
+        self.restrict_env: dict = self._create_restricted_env()
 
+    def _create_restricted_env(self) -> dict:
         main = sys.modules["__main__"].__dict__
 
         orig_builtins: dict[str, Callable[..., ModuleType]] = dict(
@@ -37,13 +39,13 @@ class Sandbox:
             __import__,
             self.safe_modules
             )
-
         for builtin in list(orig_builtins.keys()):
             if builtin not in builtins_whitelist:
                 del orig_builtins[builtin]
-        self.restrict_env = {
-                    "__builtins__": orig_builtins
-                    }
+        return {
+            "__builtins__": orig_builtins,
+            "final_answer": self._final_answer
+            }
 
     def _safe_import(
             self,
@@ -85,7 +87,11 @@ class Sandbox:
             level
         )
 
-    def execute(self, code_str: str) -> tuple[str, str]:
+    def _final_answer(self, answer: str) -> None:
+        self.final_value = str(answer)
+        self.finished = True
+
+    def execute(self, code_str: str) -> tuple[str, str, bool, str | None]:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
 
@@ -101,7 +107,7 @@ class Sandbox:
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
-        return output_stdout, output_stderr
+        return output_stdout, output_stderr, self.finished, self.final_value
 
 
 if __name__ == "__main__":

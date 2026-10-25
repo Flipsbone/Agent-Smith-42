@@ -17,7 +17,9 @@ def main() -> int:
 
     try:
         agent = Agent(LLMClient(), Extractor(), Sandbox())
-        agent.run('write a python block function that print hello word')
+        agent.run(
+            "Calculate 5 + 5, then add 5 to the result, and call "
+            "final_answer() when you are finished.")
         return 0
 
     except AgentError as error:

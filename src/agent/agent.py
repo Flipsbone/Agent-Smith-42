@@ -17,7 +17,7 @@ class Agent:
         self._client: LLMClient = client
         self._extractor: Extractor = extractor
         self._sandbox: Sandbox = sandbox
-        self.max_iteration: int = 1
+        self.max_iteration: int = 5
 
     @staticmethod
     def _build_prompt() -> str:
@@ -26,8 +26,9 @@ class Agent:
             "Briefly explain your approach with Thought:, then write "
             "a Python function in a ```python ... ``` block, followed "
             "by <end_code>.\n"
-            "when code is valid call final_answer(your_solution_code):"
-            "pass your Python code as the argument"
+            "when code is valid just call `final_answer(answer)`."
+            "`final_answer(answer)` is already defined as a built-in in"
+            "your environment"
         )
 
     def run(self, task: str) -> str | None:
@@ -56,19 +57,22 @@ class Agent:
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
+            print("Extract code :\n", code)
+            stdout, stderr, is_finished, final_value = (
+                self._sandbox.execute(code))
+            print("STDOUT:", stdout, "STDERR:", stderr)
 
-            # elif code.startswith("final_answer(```python") and code.endswith("```"):
-                # print(code)
-                # return
+            if is_finished:
+                print("Finished :", final_value)
+                return final_value
 
-            print(code)
-            stdout, stderr = self._sandbox.execute(code)
-            print(stdout, stderr)
-            # is_finished, output_code = self._sandbox.execute(code)
-            # print(is_finished, output_code)
-            # if is_finished:
-            #     return str(output_code)
-            # observation_msg = f"Observation:\n{output_code}"
+            output = stdout + stderr
+            if not output:
+                output = "Code executed successfully with no output." \
+                    "Use print() to see results or final_answer() to finish."
+
+            observation_msg = f"Observation:\n{output}"
+            messages.append(Message(role=Role.USER, content=observation_msg))
 
         return None
 
