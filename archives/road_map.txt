@@ -1,0 +1,98 @@
++-----------------------------------------------------------------------------------+
+|                               1. ORCHESTRATEUR                                    |
+|                    (orchestrator.py - Le Chef d'Orchestre)                        |
+|  • Envoie le System Prompt (Énoncé + Manuel des outils de la Sandbox)             |
+|  • Gère la boucle : Thought -> Code -> Observation (jusqu'à max_iterations)       |
+|  • Génère des feedbacks explicites en cas d'erreur et produit solution.json       |
++-----------------------------------------+-----------------------------------------+
+                                          |
+           [1. Thought : Réponse brute]   |   [4. Observation : stdout / erreurs]
+                                          v
++-----------------------------------------------------------------------------------+
+|                              MODÈLE D'IA (LLM API)                                |
++-----------------------------------------+-----------------------------------------+
+                                          |
+           [2. Texte + Balises (Markdown, XML, JSON, ReAct, Git Diff)]
+                                          v
++-----------------------------------------------------------------------------------+
+|                            2. EXTRACTEUR DE CODE                                  |
+|                   (code_extractor.py - Le Traducteur Universel)                   |
+|  • Filtre le texte et convertit tous les formats d'appels en code Python pur      |
++-----------------------------------------+-----------------------------------------+
+                                          |
+                          [3. Code Python propre & valide]
+                                          v
++-----------------------------------------------------------------------------------+
+|                                 3. SANDBOX                                        |
+|                     (sandbox.py - Le Bac à Sable Sécurisé)                        |
+|  • Exécute le code de manière isolée (Bibliothèque standard Python uniquement)    |
+|  • Maintient la mémoire à court terme (Dictionnaire `namespace` persistant)       |
+|  • 5 Verrous : Allowlist imports, Dossiers isolés, Zéro réseau, Timeout/RAM,      |
+|    Builtins filtrés                                                               |
+|                                                                                   |
+|  +----------------------------------+       +----------------------------------+  |
+|  | 4. final_answer(answer_string)   |       |          CLIENT MCP              |  |
+|  | (Bouton d'arrêt interne statique)|       | (Expose les outils dynamiquement)|  |
+|  +----------------------------------+       +-----------------+----------------+  |
++---------------------------------------------------------------|-------------------+
+                                                                | [stdio / HTTP]
+                                                                v
++-----------------------------------------------------------------------------------+
+|                               5. SERVEURS MCP                                     |
+|              (mcp_tools_mbpp.py / mcp_tools_swebench.py - Processus séparé)       |
+|  • Exécute les vrais outils : read_file, edit_file, search_code, run_tests, etc.  |
++-----------------------------------------------------------------------------------+
+
+
+
+Agent utilise le Code-Based Tool Calling (Thought → Code → Observation).
+
+Codrestral de mistral entraîné sur un large corpus comprenant plus de 80 langages de programmation
+Openrouter utilisation : BYOK Bring Your Own Key
+Le format des réponses JSON renvoyés par OpenRouter est rigoureusement identiques 
+à ceux de l'API officielle d'OpenAI.
+Fastmcp
+
+
+agent-smith/
+│
+├── README.md                 # Documentation complète et architecture du projet
+├── pyproject.toml            # Gestionnaire de projet et dépendances (uv)
+├── .env                      # Clés d'API pour les LLM (avec rotation de clés)
+│
+├── models.py                 # Modèles Pydantic : StepMetrics, SolutionOutput, SandboxConfig, etc.
+├── code_extractor.py         # Traducteur universel (Markdown, XML, JSON, ReAct, Git Diff -> Python) 
+├── sandbox.py                # Bac à sable sécurisé, mémoire namespace, bouton final_answer() et CLI REPL
+├── orchestrator.py           # Boucle centrale (Thought -> Code -> Observation) et gestion des feedbacks
+│
+├── mcp_tools_mbpp.py         # Serveur MCP et outils dédiés à MBPP (ex: run_tests)
+├── mcp_tools_swebench.py     # Serveur MCP et outils dédiés à SWE-bench (read/edit_file, search_code, get_patch)
+│
+├── agent_mbpp.py             # Point d'entrée autonome pour résoudre les tâches MBPP
+└── agent_swebench.py         # Point d'entrée
+
+
+
+
+
+Vue d'ensemble du découpage en 6 Milestones
+1️⃣ Milestone 2 : Le "Hello World" de la Boucle Agentique
+Objectif : Mettre en place la boucle centrale minimale Thought → Code → Observation en console avec un LLM, un extracteur Markdown basique et une Sandbox simple avec persistance de variables et final_answer().
+Temps estimé : 2 à 3 jours pour l'équipe.
+2️⃣ Milestone 3 : Le Contrat de Données & l'Exécution MBPP (Sans MCP)
+Objectif : Intégrer les modèles Pydantic officiels (MBPPTaskInput, StepMetrics, SolutionOutput), créer la CLI agent_mbpp pour lire un fichier task.json et générer solution.json, rendre l'extracteur tolérant aux balises mal fermées, et ajouter le mode interactif REPL (uv run sandbox).
+Temps estimé : 3 à 4 jours.
+3️⃣ Milestone 4 : Le Protocole MCP & le Premier Benchmark Réel (MBPP)
+Objectif : Développer le serveur MCP pour MBPP (mcp_tools_mbpp.py) avec l'outil run_tests, connecter dynamiquement le client MCP dans la Sandbox, et valider la résolution autonome de tâches MBPP dans les limites fixées (10 tours, tokens, timeout).
+Temps estimé : 3 à 4 jours.
+4️⃣ Milestone 5 : La Forteresse Sandbox (Sécurité & Robustesse)
+Objectif : Implémenter les 5 verrous de sécurité de la Sandbox (allowlist d'imports, isolation des dossiers /testbed et /tmp/agent, blocage du réseau, limites de temps/RAM, filtrage des builtins), étendre l'extracteur aux formats multiples (XML, JSON, ReAct, Git Diff), et réussir les tests de sécurité de l'examen (./exam_sandbox.sh).
+Temps estimé : 3 à 4 jours.
+5️⃣ Milestone 6 : L'Agent SWE-bench & Intégration Docker
+Objectif : Implémenter la CLI agent_swebench, gérer le cycle de vie des conteneurs Docker et le nettoyage sur signal (SIGTERM/SIGKILL), et développer les 9 outils MCP obligatoires pour SWE-bench (fichiers, recherche de code, exécution de tests et patchs git).
+Temps estimé : 5 à 7 jours (le morceau le plus technique du projet).
+6️⃣ Milestone 7 : Résilience Multi-Providers, Benchmarking & Étude d'Ablation
+Objectif : Gérer la rotation des clés API, les retries et le fallback multi-providers sur quotas gratuits, mener la campagne de test comparative, rédiger l'étude d'ablation, et valider les scripts finaux de l'examen (exam_mbpp.sh, exam_swebench.sh).
+Temps estimé : 3 à 4 jours.
+
+
