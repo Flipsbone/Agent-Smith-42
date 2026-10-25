@@ -1,8 +1,9 @@
 import logging
-from .llm_client import LLMClient, Message, Role
+from .llm_client import LLMClient
 from ..sandbox.sandbox import Sandbox
 from ..extractor.extractor import Extractor
 from ..errors import LLMClientError
+from ..models import Message, Role
 
 logger = logging.getLogger(__name__)
 

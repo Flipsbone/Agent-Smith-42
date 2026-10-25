@@ -132,7 +132,7 @@ class LLMClient:
             logger.warning("Empty choices list received.")
             return ""
 
-        return response.choices[0].message.content
+        return response.choices[0].message.content or ""
 
 
 if __name__ == "__main__":
