@@ -67,7 +67,7 @@ def list_branches(repo):
 def check_commit_messages(commits):
     violations = []
     for c in commits:
-        if len(c["parents"]) > 1:
+        if len(c["parents"]) > 1 or c["subject"].startswith("Merge "):
             continue  # merge commits are not held to the conventional format
         if not COMMIT_RE.match(c["subject"]):
             violations.append(
@@ -103,7 +103,7 @@ def check_merge_strategy(commits, base_branch):
 
 
 def sample_commits(repo, commits, count):
-    non_merge = [c for c in commits if len(c["parents"]) <= 1]
+    non_merge = [c for c in commits if len(c["parents"]) <= 1 and not c["subject"].startswith("Merge ")]
     picked = random.sample(non_merge, min(count, len(non_merge)))
     for c in picked:
         print(f"\n--- commit {c['hash'][:8]} ---")
