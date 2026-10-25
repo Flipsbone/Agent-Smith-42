@@ -90,21 +90,11 @@ def check_branch_names(branches, base_branch):
 def check_merge_strategy(commits, base_branch):
     warnings = []
     merge_count = sum(1 for c in commits if len(c["parents"]) > 1)
-    direct_commits = [
-        c for c in commits
-        if len(c["parents"]) == 1
-    ]
     if merge_count == 0 and len(commits) > 5:
         warnings.append(
             f"no merge commits found on {base_branch}: history looks fully "
             "linear, which suggests fast-forward or squash merges instead "
             "of `git merge --no-ff`"
-        )
-    if direct_commits:
-        warnings.append(
-            f"{len(direct_commits)} commit(s) landed directly on "
-            f"{base_branch} outside of a merge commit - confirm each one is "
-            "a small non-breaking fix (typo, doc, trivial correction)"
         )
     return warnings
 

@@ -23,3 +23,12 @@ class LLMParamaters(BaseModel):
     frequency_penalty: int
     presence_penalty: int
     stop: list[str] = ["<end_code>"]
+
+
+class ErrorDetail(BaseModel):
+    code: int | str | None = None
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
