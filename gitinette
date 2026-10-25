@@ -42,7 +42,10 @@ def git(repo, *args):
 
 
 def list_commits(repo, base_branch):
-    log = git(repo, "log", base_branch, "--pretty=format:%H%x01%P%x01%s")
+    try:
+        log = git(repo, "log", base_branch, "--pretty=format:%H%x01%P%x01%s")
+    except subprocess.CalledProcessError:
+        log = git(repo, "log", "HEAD", "--pretty=format:%H%x01%P%x01%s")
     commits = []
     if not log:
         return commits
