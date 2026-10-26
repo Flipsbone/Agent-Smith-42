@@ -13,10 +13,13 @@ from .white_list import builtins_whitelist
 logger = logging.getLogger(__name__)
 
 
-class Status(Enum):
+class OutputStatus(Enum):
     VALID = "No error occurs."
     ERR = "One assert or more failed."
     CRASH = "Error occurs."
+    STOP = "Ctrl + C or Ctrl + d"
+    # to see what to do witch ctrl + c and d adapt behavior
+    FINISHED = "Finished the whole exercise"
 
 
 class Sandbox:
@@ -24,7 +27,6 @@ class Sandbox:
     def __init__(self, config: None | SandboxConfig = None) -> None:
         self.sandbox_config = config if config is not None else SandboxConfig()
         self.finished: bool = False
-        self.final_value: str | None = None
         self.safe_modules: list[str] = self.sandbox_config.authorized_imports
         self.restrict_env: dict = self._create_restricted_env()
 
@@ -91,9 +93,15 @@ class Sandbox:
         self.final_value = str(answer)
         self.finished = True
 
-    def execute(self, code_str: str) -> tuple[str, str, bool, str | None]:
+    def execute(
+        self,
+        code_str: str
+    ) -> tuple[str, str, OutputStatus]:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
+        output_status = OutputStatus.VALID
+        if self.finished:
+            output_status = OutputStatus.FINISHED
 
         with (
             contextlib.redirect_stdout(stdout_buf),
@@ -102,12 +110,18 @@ class Sandbox:
             try:
                 exec(code_str, self.restrict_env)
             except Exception:
+                output_status = OutputStatus.CRASH
                 stderr_buf.write(traceback.format_exc())
+
+        # if ctrl c or ctrl d return directly STOP to see
+
+        # to take the assert and test them
+        # if the assert test error returh ERR
 
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
-        return output_stdout, output_stderr, self.finished, self.final_value
+        return output_stdout, output_stderr, output_status
 
 
 if __name__ == "__main__":

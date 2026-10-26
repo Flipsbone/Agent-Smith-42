@@ -1,6 +1,6 @@
 import logging
 from .llm_client import LLMClient
-from ..sandbox.sandbox import Sandbox
+from ..sandbox.sandbox import Sandbox, OutputStatus
 from ..extractor.extractor import Extractor
 from ..errors import LLMClientError
 from ..models import Message, Role
@@ -65,13 +65,13 @@ class Agent:
                 continue
 
             logger.info("Extract code :\n%s", code)
-            stdout, stderr, is_finished, final_value = (
+            stdout, stderr, output_status = (
                 self._sandbox.execute(code))
             logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
 
-            if is_finished:
-                logger.info("Finished: %s", final_value)
-                return final_value
+            if output_status == OutputStatus.FINISHED:
+                logger.info("Finished: %s", output_status)
+                return code
 
             output = stdout + stderr
             if not output:
