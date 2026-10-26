@@ -56,10 +56,7 @@ class Sandbox:
             main["__builtins__"].__dict__
             )
 
-        orig_builtins["__import__"] = self._safe_import(
-            __import__,
-            self.safe_modules
-            )
+        orig_builtins["__import__"] = self._secure_importer
         for builtin in list(orig_builtins.keys()):
             if builtin not in builtins_whitelist:
                 del orig_builtins[builtin]
@@ -68,45 +65,24 @@ class Sandbox:
             "final_answer": self._final_answer
             }
 
-    def _safe_import(
-            self,
-            __import__: Callable[..., ModuleType],
-            module_whitelist: list[str]
-            ) -> Callable[..., ModuleType]:
-        def safe_import(
-                module_name: str,
-                globals: dict = {},
-                locals: dict = {},
-                fromlist: list = [],
-                level: int = (-1)
-                ) -> ModuleType:
-            if module_name in module_whitelist:
-                return self.my_importer(
+    def _secure_importer(
+        self,
+        module_name: str,
+        globals: dict = {},
+        locals: dict = {},
+        fromlist: list = [],
+        level: int = (-1)
+    ) -> ModuleType:
+            if module_name in self.safe_modules:
+                return __import__(
                     module_name,
                     globals,
                     locals,
                     fromlist,
                     level
-                    )
+                )
             else:
                 raise ImportError(f"Blocked import of {module_name}")
-        return safe_import
-
-    def my_importer(
-            self,
-            module_name: str,
-            globals: dict = {},
-            locals: dict = {},
-            fromlist: list = [],
-            level: int = (-1)
-            ) -> ModuleType:
-        return __import__(
-            module_name,
-            globals,
-            locals,
-            fromlist,
-            level
-        )
 
     def _final_answer(self, answer: str) -> None:
         self.final_value = str(answer)
