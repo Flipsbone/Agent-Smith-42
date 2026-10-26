@@ -1,7 +1,9 @@
 import logging
-from ..extractor.extractor import Extractor
-from .llm_client import LLMClient, Message, Role
+from .llm_client import LLMClient
 from ..sandbox.sandbox import Sandbox
+from ..extractor.extractor import Extractor
+from ..errors import LLMClientError
+from ..models import Message, Role
 
 logger = logging.getLogger(__name__)
 
@@ -37,8 +39,13 @@ class Agent:
         messages: list[Message] = [system, user]
 
         for _ in range(self.max_iteration):
-            content = self._client.call_llm(messages)
-            if not content:
+            try:
+                api_response = self._client.call_llm(messages)
+            except LLMClientError as e:
+                logger.error(f"LLM execution failed: {e}")
+                raise LLMClientError(f"LLM execution failed: {e}")
+
+            if not api_response:
                 obs_msg = (
                     "Observation: Your previous response was empty."
                     "Please provide your Thought and a ```python code block."
@@ -46,9 +53,9 @@ class Agent:
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
-            messages.append(Message(role=Role.ASSISTANT, content=content))
+            messages.append(Message(role=Role.ASSISTANT, content=api_response))
 
-            code = self._extractor.extract_code(content)
+            code = self._extractor.extract_code(api_response)
             if not code:
                 obs_msg = (
                     "Observation: No Python code block detected. "
@@ -57,13 +64,13 @@ class Agent:
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
-            print("Extract code :\n", code)
+            logger.info("Extract code :\n%s", code)
             stdout, stderr, is_finished, final_value = (
                 self._sandbox.execute(code))
-            print("STDOUT:", stdout, "STDERR:", stderr)
+            logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
 
             if is_finished:
-                print("Finished :", final_value)
+                logger.info("Finished: %s", final_value)
                 return final_value
 
             output = stdout + stderr

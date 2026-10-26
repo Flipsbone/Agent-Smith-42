@@ -3,7 +3,7 @@ from .step_metrics import StepMetrics
 from .sandbox_config import SandboxConfig
 from .solution_output import SolutionOutput
 from .task_input import MBPPTaskInput, SWEBenchTaskInput
-from .llm_client_model import Role, Message, LLMParamaters
+from .llm_client_model import Role, Message, LLMParamaters, ErrorResponse
 
 
 __all__ = [
@@ -15,5 +15,6 @@ __all__ = [
     "SWEBenchTaskInput",
     "Role",
     "Message",
-    "LLMParamaters"
+    "LLMParamaters",
+    "ErrorResponse"
 ]
