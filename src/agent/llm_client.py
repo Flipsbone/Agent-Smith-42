@@ -3,16 +3,16 @@ import logging
 from os import environ
 from dotenv import load_dotenv
 from typing import Iterator, Any
-from requests import post, Response as HttpResponse, RequestException
 from pydantic import ValidationError
+from requests import post, Response as HttpResponse, RequestException
+
 from ..errors import LLMClientError
-from ..models import Response, Role, Message, LLMParamaters, ErrorResponse
+from ..models import MyResponse, Role, Message, LLMParamaters, ErrorResponse
 
 logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    # must handle max repetition, tokens limits, keys switching
 
     def __init__(
             self,
@@ -40,9 +40,6 @@ class LLMClient:
             presence_penalty=0,
             stop=["<end_code>"]
             )
-
-    # def set_model(self, model: str) -> None:
-    #     self.model = model
 
     @staticmethod
     def _list_api_keys() -> list[str]:
@@ -83,18 +80,15 @@ class LLMClient:
             return response.text
 
     def _send_with_retry(self, messages: list[Message]) -> HttpResponse:
-        server_retries = 0
-
-        while server_retries < self.max_retries:
+        for server_retries in range(self.max_retries):
             try:
                 api_response = post(**self._build_request(messages))
             except RequestException as e:
-                server_retries += 1
                 logger.warning(f"Network error ({server_retries}/"
                                f"{self.max_retries}): {e}")
                 continue
 
-            if api_response.ok:
+            if api_response.ok:  # maybe we could move it into last try/except
                 return api_response
 
             status = api_response.status_code
@@ -107,7 +101,6 @@ class LLMClient:
                 continue
 
             if status == 408 or (500 <= status < 600):
-                server_retries += 1
                 logger.warning(
                     f"Code {status} ({error_msg}) -> Server retry"
                     f"({server_retries}/{self.max_retries})."
@@ -123,8 +116,8 @@ class LLMClient:
         http_response = self._send_with_retry(messages)
 
         try:
-            response = Response.model_validate_json(http_response.content)
-        except ValidationError as error:
+            response = MyResponse.model_validate_json(http_response.content)
+        except ValidationError as error:  # could this error occurs ?
             logger.warning(f"Invalid API response format: {error}")
             return ""
 
@@ -132,7 +125,7 @@ class LLMClient:
             logger.warning("Empty choices list received.")
             return ""
 
-        return response.choices[0].message.content or ""
+        return response.choices[0].message.content or ""  # return Message
 
 
 if __name__ == "__main__":

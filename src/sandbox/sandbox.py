@@ -24,7 +24,7 @@ class Sandbox:
     def __init__(self, config: None | SandboxConfig = None) -> None:
         self.sandbox_config = config if config is not None else SandboxConfig()
         self.finished: bool = False
-        self.final_value: str | None = None
+        self.final_value: str = ""
         self.safe_modules: list[str] = self.sandbox_config.authorized_imports
         self.restrict_env: dict = self._create_restricted_env()
 
@@ -91,7 +91,7 @@ class Sandbox:
         self.final_value = str(answer)
         self.finished = True
 
-    def execute(self, code_str: str) -> tuple[str, str, bool, str | None]:
+    def execute(self, code_str: str) -> tuple[bool, str, str, str]:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
 
@@ -107,7 +107,7 @@ class Sandbox:
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
-        return output_stdout, output_stderr, self.finished, self.final_value
+        return self.finished, output_stdout, output_stderr, self.final_value
 
 
 if __name__ == "__main__":

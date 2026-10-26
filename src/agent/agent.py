@@ -65,27 +65,28 @@ class Agent:
                 continue
 
             logger.info("Extract code :\n%s", code)
-            stdout, stderr, is_finished, final_value = (
-                self._sandbox.execute(code))
+            is_finished, stdout, stderr, final_value = (
+                self._sandbox.execute(code)
+            )
             logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
 
             if is_finished:
                 logger.info("Finished: %s", final_value)
                 return final_value
 
-            output = stdout + stderr
+            output = stdout + stderr  # differencier stdout et stderr pour
+            # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"
             if not output:
                 output = "Code executed successfully with no output." \
                     "Use print() to see results or final_answer() to finish."
 
-            observation_msg = f"Observation:\n{output}"
-            messages.append(Message(role=Role.USER, content=observation_msg))
+            obs_msg = f"Observation:\n{output}"
+            messages.append(Message(role=Role.USER, content=obs_msg))
 
         return None
 
 
 if __name__ == "__main__":
-    task = "Calculate 5 + 5, then add 5 to the result, and call " \
-        "final_answer() when you are finished."
     agent = Agent(LLMClient(), Extractor(), Sandbox())
-    agent.run(task)
+    agent.run("Calculate 5 + 5, then add 5 to the result, and call "
+              "final_answer() when you are finished.")

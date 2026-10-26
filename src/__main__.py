@@ -5,6 +5,7 @@ from .agent import Agent
 from .errors import AgentError
 from .logger import setup_logging
 
+from .parsing.task_input import parsing_mbpp_tasks
 from .extractor.extractor import Extractor
 from .agent.llm_client import LLMClient
 from .sandbox.sandbox import Sandbox
@@ -17,6 +18,7 @@ def main() -> int:
 
     try:
         agent = Agent(LLMClient(), Extractor(), Sandbox())
+
         agent.run(
             "Calculate 5 + 5, then add 5 to the result, and call "
             "final_answer() when you are finished.")
