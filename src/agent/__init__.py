@@ -1,7 +1,7 @@
-from .agent import Agent
+from .agent import MBPPAgent
 from .llm_client import LLMClient
 
 __all__ = [
-    "Agent",
+    "MBPPAgent",
     "LLMClient"
 ]

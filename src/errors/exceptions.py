@@ -4,3 +4,7 @@ class AgentError(Exception):
 
 class LLMClientError(AgentError):
     """Raised when the LLM client cannot complete a request."""
+
+
+class ParsingError(AgentError):
+    """Raised when a input file can't be parsed."""

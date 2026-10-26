@@ -1,4 +1,4 @@
-from .response import Response
+from .response import MyResponse
 from .step_metrics import StepMetrics
 from .sandbox_config import SandboxConfig
 from .solution_output import SolutionOutput
@@ -7,7 +7,7 @@ from .llm_client_model import Role, Message, LLMParamaters, ErrorResponse
 
 
 __all__ = [
-    "Response",
+    "MyResponse",
     "StepMetrics",
     "SandboxConfig",
     "SolutionOutput",
