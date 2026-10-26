@@ -1,22 +1,26 @@
-import io
-import sys
-import logging
-import traceback
 import contextlib
+import io
+import logging
+import sys
+import traceback
+from collections.abc import Callable
 from enum import Enum
-from typing import Callable
 from types import ModuleType
 
 from src.models import SandboxConfig
+
 from .white_list import builtins_whitelist
 
 logger = logging.getLogger(__name__)
 
 
-class Status(Enum):
+class OutputStatus(Enum):
     VALID = "No error occurs."
     ERR = "One assert or more failed."
     CRASH = "Error occurs."
+    STOP = "Ctrl + C or Ctrl + d"
+    # to see what to do witch ctrl + c and d adapt behavior
+    FINISHED = "Finished the whole exercise"
 
 
 class Sandbox:
@@ -24,9 +28,26 @@ class Sandbox:
     def __init__(self, config: None | SandboxConfig = None) -> None:
         self.sandbox_config = config if config is not None else SandboxConfig()
         self.finished: bool = False
-        self.final_value: str = ""
         self.safe_modules: list[str] = self.sandbox_config.authorized_imports
         self.restrict_env: dict = self._create_restricted_env()
+
+    def interactive(self) -> None:
+        while True:
+            try:
+                user_input = input("sandbox>>> ")
+                output_stdout, output_stderr, _ = self.execute(user_input)
+
+                if output_stdout:
+                    print(output_stdout, end="")
+                if output_stderr:
+                    print(output_stderr, end="")
+
+            except KeyboardInterrupt:
+                print("\nCTRl + D to exit")
+                continue
+            except EOFError:
+                print("\nExiting sandbox.")
+                break
 
     def _create_restricted_env(self) -> dict:
         main = sys.modules["__main__"].__dict__
@@ -91,9 +112,15 @@ class Sandbox:
         self.final_value = str(answer)
         self.finished = True
 
-    def execute(self, code_str: str) -> tuple[bool, str, str, str]:
+    def execute(
+        self,
+        code_str: str
+    ) -> tuple[str, str, OutputStatus]:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
+        output_status = OutputStatus.VALID
+        if self.finished:
+            output_status = OutputStatus.FINISHED
 
         with (
             contextlib.redirect_stdout(stdout_buf),
@@ -102,23 +129,15 @@ class Sandbox:
             try:
                 exec(code_str, self.restrict_env)
             except Exception:
+                output_status = OutputStatus.CRASH
                 stderr_buf.write(traceback.format_exc())
+
+        # if ctrl c or ctrl d return directly STOP to see
+
+        # to take the assert and test them
+        # if the assert test error returh ERR
 
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
-        return self.finished, output_stdout, output_stderr, self.final_value
-
-
-if __name__ == "__main__":
-    sand_config = SandboxConfig()
-    s = Sandbox(sand_config)
-
-    code = """
-a = 1
-print(a)
-# print(b)
-a += 21
-    """
-    output = s.execute(code)
-    print(output)
+        return output_stdout, output_stderr, output_status

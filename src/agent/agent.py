@@ -2,7 +2,7 @@ import logging
 
 from .llm_client import LLMClient
 from ..errors import LLMClientError
-from ..sandbox.sandbox import Sandbox
+from ..sandbox.sandbox import Sandbox, OutputStatus
 from ..extractor.extractor import Extractor
 from ..models import Message, Role, MBPPTaskInput
 
@@ -69,14 +69,13 @@ class MBPPAgent:
                 continue
 
             logger.info("Extract code :\n%s", code)
-            is_finished, stdout, stderr, final_value = (
-                self.sandbox.execute(code)
-            )
+            stdout, stderr, output_status = (
+                self._sandbox.execute(code))
             logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
 
-            if is_finished:
-                logger.info("Finished: %s", final_value)
-                return final_value
+            if output_status == OutputStatus.FINISHED:
+                logger.info("Finished: %s", output_status)
+                return code
 
             output = stdout + stderr  # differencier stdout et stderr pour
             # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"
