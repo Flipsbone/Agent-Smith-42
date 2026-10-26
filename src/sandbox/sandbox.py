@@ -30,6 +30,24 @@ class Sandbox:
         self.safe_modules: list[str] = self.sandbox_config.authorized_imports
         self.restrict_env: dict = self._create_restricted_env()
 
+    def interactive(self) -> None:
+        while True:
+            try:
+                user_input = input("sandbox>>> ")
+                output_stdout, output_stderr, _ = self.execute(user_input)
+
+                if output_stdout:
+                    print(output_stdout, end="")
+                if output_stderr:
+                    print(output_stderr, end="")
+
+            except KeyboardInterrupt:
+                print("\nCTRl + D to exit")
+                continue
+            except EOFError:
+                print("\nExiting sandbox.")
+                break
+
     def _create_restricted_env(self) -> dict:
         main = sys.modules["__main__"].__dict__
 
@@ -122,17 +140,3 @@ class Sandbox:
         output_stderr = stderr_buf.getvalue()
 
         return output_stdout, output_stderr, output_status
-
-
-if __name__ == "__main__":
-    sand_config = SandboxConfig()
-    s = Sandbox(sand_config)
-
-    code = """
-a = 1
-print(a)
-# print(b)
-a += 21
-    """
-    output = s.execute(code)
-    print(output)
