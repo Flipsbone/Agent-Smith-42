@@ -1,13 +1,13 @@
 import sys
 import logging
+from tqdm import tqdm
 
-from .agent import Agent
 from .errors import AgentError
+from .extractor import Extractor
 from .logger import setup_logging
-
-from .extractor.extractor import Extractor
-from .agent.llm_client import LLMClient
 from .sandbox.sandbox import Sandbox
+from .agent import MBPPAgent, LLMClient
+from .parsing import parsing_mbpp_tasks
 
 
 def main() -> int:
@@ -16,10 +16,15 @@ def main() -> int:
     logger.info("Starting the application Agent...")
 
     try:
-        agent = Agent(LLMClient(), Extractor(), Sandbox())
-        agent.run(
-            "Calculate 5 + 5, then add 5 to the result, and call "
-            "final_answer() when you are finished.")
+        tasks_file = "moulinette/moulinette/mbpp/data/sanitized_tasks.json"
+        tasks = parsing_mbpp_tasks(tasks_file)
+        agent = MBPPAgent(LLMClient(), Extractor(), Sandbox())
+
+        for task in tqdm(tasks):
+            agent.run(task)
+
+        agent.client.session.close()
+
         return 0
 
     except AgentError as error:

@@ -1,5 +1,5 @@
 
-from enum import Enum
+from enum import Enum, auto
 from pydantic import BaseModel
 
 
@@ -32,3 +32,10 @@ class ErrorDetail(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorDetail
+
+
+class AttemptOutput(Enum):
+    SUCCESS = auto()
+    SWITCH_KEY = auto()
+    RETRY = auto()
+    FAIL = auto()
