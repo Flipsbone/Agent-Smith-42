@@ -1,13 +1,14 @@
-import io
-import sys
-import logging
-import traceback
 import contextlib
+import io
+import logging
+import sys
+import traceback
+from collections.abc import Callable
 from enum import Enum
-from typing import Callable
 from types import ModuleType
 
 from src.models import SandboxConfig
+
 from .white_list import builtins_whitelist
 
 logger = logging.getLogger(__name__)
