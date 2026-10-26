@@ -70,7 +70,7 @@ class MBPPAgent:
 
             logger.info("Extract code :\n%s", code)
             stdout, stderr, output_status = (
-                self._sandbox.execute(code))
+                self.sandbox.execute(code))
             logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
 
             if output_status == OutputStatus.FINISHED:
