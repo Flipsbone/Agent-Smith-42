@@ -1,14 +1,15 @@
 import logging
+
 from .llm_client import LLMClient
+from ..errors import LLMClientError
 from ..sandbox.sandbox import Sandbox
 from ..extractor.extractor import Extractor
-from ..errors import LLMClientError
-from ..models import Message, Role
+from ..models import Message, Role, MBPPTaskInput
 
 logger = logging.getLogger(__name__)
 
 
-class Agent:
+class MBPPAgent:
 
     def __init__(
             self,
@@ -16,31 +17,34 @@ class Agent:
             extractor: Extractor,
             sandbox: Sandbox
             ) -> None:
-        self._client: LLMClient = client
-        self._extractor: Extractor = extractor
-        self._sandbox: Sandbox = sandbox
-        self.max_iteration: int = 5
+        self.client: LLMClient = client
+        self.extractor: Extractor = extractor
+        self.sandbox: Sandbox = sandbox
+        self.max_iteration: int = 3
 
     @staticmethod
     def _build_prompt() -> str:
         return (
             "You solve MBPP Python programming problems.\n"
             "Briefly explain your approach with Thought:, then write "
-            "a Python function in a ```python ... ``` block, followed "
+            "a Python function without comment or docstring,"
+            " in a ```python ... ``` block, followed "
             "by <end_code>.\n"
             "when code is valid just call `final_answer(answer)`."
             "`final_answer(answer)` is already defined as a built-in in"
             "your environment"
         )
 
-    def run(self, task: str) -> str | None:
+    def run(self, task: MBPPTaskInput) -> str | None:
+        content = task.task_definition + task.function_definition
+
         system = Message(role=Role.SYSTEM, content=self._build_prompt())
-        user = Message(role=Role.USER, content=task)
+        user = Message(role=Role.USER, content=content)
         messages: list[Message] = [system, user]
 
         for _ in range(self.max_iteration):
             try:
-                api_response = self._client.call_llm(messages)
+                api_response = self.client.call_llm(messages)
             except LLMClientError as e:
                 logger.error(f"LLM execution failed: {e}")
                 raise LLMClientError(f"LLM execution failed: {e}")
@@ -55,7 +59,7 @@ class Agent:
 
             messages.append(Message(role=Role.ASSISTANT, content=api_response))
 
-            code = self._extractor.extract_code(api_response)
+            code = self.extractor.extract_code(api_response)
             if not code:
                 obs_msg = (
                     "Observation: No Python code block detected. "
@@ -66,7 +70,7 @@ class Agent:
 
             logger.info("Extract code :\n%s", code)
             is_finished, stdout, stderr, final_value = (
-                self._sandbox.execute(code)
+                self.sandbox.execute(code)
             )
             logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
 
@@ -84,9 +88,3 @@ class Agent:
             messages.append(Message(role=Role.USER, content=obs_msg))
 
         return None
-
-
-if __name__ == "__main__":
-    agent = Agent(LLMClient(), Extractor(), Sandbox())
-    agent.run("Calculate 5 + 5, then add 5 to the result, and call "
-              "final_answer() when you are finished.")
