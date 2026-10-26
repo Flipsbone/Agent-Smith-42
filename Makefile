@@ -22,7 +22,7 @@ run-swebench:
 	uv run python -m srcs/agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 sandbox:
-	uv run sandbox
+	PYTHONPATH=src uv run python -m src.sandbox
 
 custom_sandbox:
 	uv run sandbox $(SANDBOX_CONFIG)
