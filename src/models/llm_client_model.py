@@ -3,6 +3,15 @@ from enum import Enum, auto
 from pydantic import BaseModel
 
 
+class ErrorDetail(BaseModel):
+    code: int | str | None = None
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
 class ActionOnError(Enum):
     SWITCH_KEY = auto()
     RETRY = auto()
@@ -30,10 +39,19 @@ class LLMParamaters(BaseModel):
     stop: list[str] = ["<end_code>"]
 
 
-class ErrorDetail(BaseModel):
-    code: int | str | None = None
-    message: str
+class Usage(BaseModel):
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
 
 
-class ErrorResponse(BaseModel):
-    error: ErrorDetail
+class Choice(BaseModel):
+    index: int
+    message: Message
+
+
+class MyResponse(BaseModel):
+    id: str
+    model: str
+    choices: list[Choice]
+    usage: Usage
