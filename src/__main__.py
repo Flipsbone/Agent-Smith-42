@@ -1,6 +1,6 @@
 import sys
 import logging
-from tqdm import tqdm
+# from tqdm import tqdm
 
 from .errors import AgentError
 from .extractor import Extractor
@@ -20,7 +20,7 @@ def main() -> int:
         tasks = parsing_mbpp_tasks(tasks_file)
         agent = MBPPAgent(LLMClient(), Extractor(), Sandbox())
 
-        for task in tqdm(tasks):
+        for task in tasks:
             agent.run(task)
 
         agent.client.session.close()
@@ -33,6 +33,7 @@ def main() -> int:
 
     except KeyboardInterrupt:
         logger.warning("Manual interruption by the user.")
+        agent.client.session.close()
         return 130
 
 
