@@ -17,7 +17,8 @@ class OutputStatus(Enum):
     VALID = "No error occurs."
     ERR = "One assert or more failed."
     CRASH = "Error occurs."
-    STOP = "Ctrl + C or Ctrl + d"  #to see what to do witch ctrl + c and d adapt behavior
+    STOP = "Ctrl + C or Ctrl + d"
+    # to see what to do witch ctrl + c and d adapt behavior
     FINISHED = "Finished the whole exercise"
 
 
@@ -92,7 +93,10 @@ class Sandbox:
         self.final_value = str(answer)
         self.finished = True
 
-    def execute(self, code_str: str) -> tuple[str, str, bool, str | None, OutputStatus]:
+    def execute(
+        self,
+        code_str: str
+    ) -> tuple[str, str, OutputStatus]:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
         output_status = OutputStatus.VALID
