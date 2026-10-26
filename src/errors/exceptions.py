@@ -3,4 +3,4 @@ class AgentError(Exception):
 
 
 class LLMClientError(AgentError):
-    """Raised during a data read or validation error."""
+    """Raised when the LLM client cannot complete a request."""

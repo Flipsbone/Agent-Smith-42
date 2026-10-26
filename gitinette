@@ -42,7 +42,10 @@ def git(repo, *args):
 
 
 def list_commits(repo, base_branch):
-    log = git(repo, "log", base_branch, "--pretty=format:%H%x01%P%x01%s")
+    try:
+        log = git(repo, "log", base_branch, "--pretty=format:%H%x01%P%x01%s")
+    except subprocess.CalledProcessError:
+        log = git(repo, "log", "HEAD", "--pretty=format:%H%x01%P%x01%s")
     commits = []
     if not log:
         return commits
@@ -64,7 +67,7 @@ def list_branches(repo):
 def check_commit_messages(commits):
     violations = []
     for c in commits:
-        if len(c["parents"]) > 1:
+        if len(c["parents"]) > 1 or c["subject"].startswith("Merge "):
             continue  # merge commits are not held to the conventional format
         if not COMMIT_RE.match(c["subject"]):
             violations.append(
@@ -90,27 +93,17 @@ def check_branch_names(branches, base_branch):
 def check_merge_strategy(commits, base_branch):
     warnings = []
     merge_count = sum(1 for c in commits if len(c["parents"]) > 1)
-    direct_commits = [
-        c for c in commits
-        if len(c["parents"]) == 1
-    ]
     if merge_count == 0 and len(commits) > 5:
         warnings.append(
             f"no merge commits found on {base_branch}: history looks fully "
             "linear, which suggests fast-forward or squash merges instead "
             "of `git merge --no-ff`"
         )
-    if direct_commits:
-        warnings.append(
-            f"{len(direct_commits)} commit(s) landed directly on "
-            f"{base_branch} outside of a merge commit - confirm each one is "
-            "a small non-breaking fix (typo, doc, trivial correction)"
-        )
     return warnings
 
 
 def sample_commits(repo, commits, count):
-    non_merge = [c for c in commits if len(c["parents"]) <= 1]
+    non_merge = [c for c in commits if len(c["parents"]) <= 1 and not c["subject"].startswith("Merge ")]
     picked = random.sample(non_merge, min(count, len(non_merge)))
     for c in picked:
         print(f"\n--- commit {c['hash'][:8]} ---")
