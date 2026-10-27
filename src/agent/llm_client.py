@@ -1,5 +1,6 @@
 
 import os
+import json
 import dotenv
 import logging
 
@@ -136,12 +137,20 @@ class LLMClient:
         raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
 
     def call_llm(self, messages: list[Message]) -> Message | None:
-        http_response = self._post_with_retry(messages)
+        http_response: Response = self._post_with_retry(messages)
 
         try:
+            logger.debug(
+                "HTTP response:\n%s",
+                json.dumps(http_response.json(), indent=4, ensure_ascii=False)
+            )
             response = MyResponse.model_validate_json(http_response.content)
-        except ValidationError as error:
-            logger.warning(f"Invalid API response format: {error}")
+        except ValidationError as e:
+            for error in e.errors():
+                field = ".".join(map(str, error["loc"]))
+                message = error["msg"]
+
+            logger.warning(f"Invalid API response format: {field}: {message}")
             return None
 
         if not response.choices:

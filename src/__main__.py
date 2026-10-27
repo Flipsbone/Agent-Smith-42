@@ -4,8 +4,10 @@ import sys
 from .errors import AgentError
 from .extractor.extractor import Extractor
 from .logger import setup_logging
-from .parsers.sandbox_config_parser import load_sandbox_config_from_json
-from .models import MBPPTaskInput
+from .parsers import (
+    parsing_mbpp_tasks,
+    load_sandbox_config_from_json
+)
 from .sandbox.sandbox import Sandbox
 from .agent import MBPPAgent, LLMClient
 
@@ -17,13 +19,14 @@ def main() -> int:
     sandbox_cfg = load_sandbox_config_from_json("configs/sandbox_config.json")
 
     try:
+        tasks_file = "moulinette/moulinette/mbpp/data/sanitized_tasks.json"
+        tasks = parsing_mbpp_tasks(tasks_file)
         agent = MBPPAgent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
-        task = MBPPTaskInput(
-            task_id=0,
-            task_definition="Calculate 5 + 5, then add 5 to the result.",
-            function_definition="Return the final value with final_answer().",
-        )
-        agent.run(task)
+
+        print("result for task =", agent.run(tasks[100]))  # between 0 and 426
+
+        agent.client.session.close()
+
         return 0
 
     except AgentError as error:

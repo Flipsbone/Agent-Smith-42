@@ -27,24 +27,58 @@ class MBPPAgent:
     @staticmethod
     def _build_prompt() -> str:
         return (
-            "You solve MBPP Python programming problems.\n"
-            "Briefly explain your approach with Thought:, then write "
-            "a Python function without comment or docstring,"
-            " in a ```python ... ``` block, followed "
-            "by <end_code>.\n"
-            "when code is valid just call `final_answer(answer)`."
-            "`final_answer(answer)` is already defined as a built-in in"
-            "your environment"
+            """You are a Python agent solving MBPP tasks.
+
+Write executable Python code in a ```python block ending with
+``` and `<end_code>`. No comments, docstrings, or explanations.
+
+Your code runs in a sandbox. You receive stdout and stderr.
+
+If tests fail, fix the code and retry.
+
+Once the solution is verified, call `final_answer(code)` with the
+complete Python function source as a string.
+
+Every response must contain a Python code block followed by `<end_code>`.
+
+Example:
+
+Step 1 - Generate the function:
+```python
+def add(a: int, b: int) -> int:
+    return a + b```<end_code>
+
+Sandbox observation:
+STDOUT:
+STDERR:
+
+Step 2 - Submit the final solution:
+```python
+final_answer('''
+def add(a: int, b: int) -> int:
+    return a + b
+''')```<end_code>
+"""
+            # "You are a MBPP agent.\n"
+            # "Write a Python function without comment or docstring,"
+            # " in a ```python ... ``` block, followed by <end_code>.\n"
+            # "Your function will be call in a sandbox environment."
+            # "The result stdout and stderr will be return to you."
+            # "If no error occurs, "
+            # "call ```python\nfinal_answer(your_function_here)```."
         )
 
     def run(self, task: MBPPTaskInput) -> str | None:
-        content = task.task_definition + task.function_definition
+        content = task.task_definition + '\n' + task.function_definition
+
+        logger.info("new mbpp task: %s", content)
 
         system = Message(role=Role.SYSTEM, content=self._build_prompt())
         user = Message(role=Role.USER, content=content)
         messages: list[Message] = [system, user]
 
-        for _ in range(self.max_iteration):
+        for i in range(self.max_iteration):
+            logger.info("next llm call (%d/%d)", (i + 1), self.max_iteration)
             try:
                 api_response = self.client.call_llm(messages)
             except LLMClientError as e:
@@ -53,9 +87,11 @@ class MBPPAgent:
 
             if api_response is None:
                 obs_msg = (
-                    "Observation: Your previous response was empty."
+                    "Observation: Your previous response was empty. "
                     "Please provide your Thought and a ```python code block."
                 )
+                logger.info("api_response is None")
+                logger.info("adding obs_msg : %s", obs_msg)
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
@@ -67,10 +103,17 @@ class MBPPAgent:
                     "Observation: No Python code block detected. "
                     "Write some code within a ```python block to continue."
                 )
+                logger.info("No code extracted.")
+                logger.info("adding obs_msg : %s", obs_msg)
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
             logger.info("Extract code :\n%s", code)
+
+            code += '\n'
+            code += '\n'.join(task.test_list)
+
+            logger.info("adding tests to code %s", code)
 
             stdout, stderr, output_status = (self.sandbox.execute(code))
 
@@ -83,8 +126,8 @@ class MBPPAgent:
             output = stdout + stderr  # differencier stdout et stderr pour
             # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"
             if not output:
-                output = "Code executed successfully with no output." \
-                    "Use print() to see results or final_answer() to finish."
+                output = ("Code executed successfully with no output."
+                          "Use final_answer() to finish.")
 
             obs_msg = f"Observation:\n{output}"
             messages.append(Message(role=Role.USER, content=obs_msg))
