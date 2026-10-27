@@ -135,20 +135,20 @@ class LLMClient:
 
         raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
 
-    def call_llm(self, messages: list[Message]) -> str:
+    def call_llm(self, messages: list[Message]) -> Message | None:
         http_response = self._post_with_retry(messages)
 
         try:
             response = MyResponse.model_validate_json(http_response.content)
         except ValidationError as error:
             logger.warning(f"Invalid API response format: {error}")
-            return ""
+            return None
 
         if not response.choices:
             logger.warning("Empty choices list received.")
-            return ""
+            return None
 
-        return response.choices[0].message.content or ""  # return Message
+        return response.choices[0].message
 
 
 if __name__ == "__main__":
