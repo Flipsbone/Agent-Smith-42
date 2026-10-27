@@ -1,6 +1,6 @@
 
 from enum import Enum, auto
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ErrorDetail(BaseModel):
@@ -26,6 +26,7 @@ class Role(str, Enum):
 class Message(BaseModel):
     role: Role
     content: str | None
+    reasoning: str | None = Field(default=None)
 
 
 class LLMParamaters(BaseModel):
