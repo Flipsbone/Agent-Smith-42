@@ -2,13 +2,20 @@
 import os
 import dotenv
 import logging
-import requests
 
 from typing import Iterator, Any
 from pydantic import ValidationError
+from requests import Session, Response, RequestException
 
 from ..errors import LLMClientError
-from ..models import MyResponse, Role, Message, LLMParamaters, ErrorResponse
+from ..models import (
+    MyResponse,
+    Role,
+    Message,
+    LLMParamaters,
+    ErrorResponse,
+    ActionOnError
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +34,7 @@ class LLMClient:
         self.url: str = url
         self.max_retries: int = max_retries
 
-        self.session: requests.Session = requests.Session()
+        self.session: Session = Session()
         self.parameters: LLMParamaters = self._init_parameters()
         self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
         self.api_key: str = self._get_next_api_key()
@@ -58,18 +65,19 @@ class LLMClient:
         return api_keys
 
     @staticmethod
-    def _extract_error(response: requests.Response) -> str:
+    def _extract_error(response: Response) -> str:
         try:
             return ErrorResponse.model_validate_json(
                 response.content).error.message
         except ValidationError:
+            print("code is not used.")
             return response.text
 
     def _get_next_api_key(self) -> str:
         try:
             return next(self.api_key_iterator)
         except StopIteration:
-            raise LLMClientError("No available API_KEY.")
+            raise LLMClientError("No available API_KEY.") from None
 
     def _build_request(self, messages: list[Message]) -> dict[str, Any]:
         self.parameters.messages = messages
@@ -83,49 +91,52 @@ class LLMClient:
             "timeout": (5, 60)
             }
 
-    def _send_with_retry(self, messages: list[Message]) -> requests.Response:
-        server_retries = 0
+    def _handle_error(self, response: Response) -> ActionOnError:
+        status = response.status_code
+        error_msg = self._extract_error(response)
 
-        while server_retries < self.max_retries:
-            try:
-                api_response = self.session.post(
-                    **self._build_request(messages)
-                )
+        if status in {401, 402, 429}:
+            logger.warning(f"Code {status} ({error_msg}) -> switching API key")
+            return ActionOnError.SWITCH_KEY
 
-            except requests.RequestException as e:
-                server_retries += 1
-                logger.warning(f"Network error ({server_retries}/"
-                               f"{self.max_retries}): {e}")
-                continue
+        elif 500 <= status < 600 or status == 408:
+            logger.warning(f"Code {status} ({error_msg}) -> server error")
+            return ActionOnError.RETRY
 
-            else:
-                if api_response.ok:
-                    return api_response
+        raise LLMClientError(f"(Code {status}): {error_msg}")
 
-            status = api_response.status_code
-            error_msg = self._extract_error(api_response)
+    def _attempt(self, messages: list[Message]) -> ActionOnError | Response:
 
-            if status in (401, 402, 429):
-                logger.warning(
-                    f"Code {status} ({error_msg}) -> Switching API key.")
-                self.api_key = self._get_next_api_key()
-                continue
+        try:
+            response = self.session.post(**self._build_request(messages))
+        except RequestException as e:
+            logger.warning("Network error: %s", e)
+            return ActionOnError.RETRY
 
-            if status == 408 or (500 <= status < 600):
-                server_retries += 1
-                logger.warning(
-                    f"Code {status} ({error_msg}) -> Server retry"
-                    f"({server_retries}/{self.max_retries})."
-                )
-                continue
+        if response.ok:
+            return response
 
-            raise LLMClientError(f"(Code {status}) : {error_msg}")
+        return self._handle_error(response)
 
-        raise LLMClientError(
-            f"Max server retries ({self.max_retries}) exceeded.")
+    def _post_with_retry(self, messages: list[Message]) -> Response:
+        retries = 0
+
+        while retries < self.max_retries:
+            match self._attempt(messages):
+                case Response() as response:
+                    return response
+
+                case ActionOnError.RETRY:
+                    retries += 1
+                    logger.warning(f"Retry ({retries}/{self.max_retries})")
+
+                case ActionOnError.SWITCH_KEY:
+                    self.api_key = self._get_next_api_key()
+
+        raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
 
     def call_llm(self, messages: list[Message]) -> str:
-        http_response = self._send_with_retry(messages)
+        http_response = self._post_with_retry(messages)
 
         try:
             response = MyResponse.model_validate_json(http_response.content)
