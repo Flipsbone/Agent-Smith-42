@@ -106,14 +106,20 @@ def add(a: int, b: int) -> int:
                 print(each_assert.status)
                 if each_assert.status != ExitStatus.VALID:
                     new_prompt = f"""
-                    The code executed was incorrect, it crashes with the following assert:
+                    The code executed was incorrect,
+                    it crashes with the following assert:
                     \n
                     {each_assert.code_check}
                     \n
                     Here is the traceback:
                     {each_assert.stderr}
                     """
-                    messages.append(Message(role=Role.USER, content=new_prompt))
+                    messages.append(
+                        Message(
+                            role=Role.USER,
+                            content=new_prompt
+                        )
+                    )
                     # add to the message all the required element
                     continue
 
