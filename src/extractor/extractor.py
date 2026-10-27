@@ -9,15 +9,16 @@ class Extractor:
     def __init__(self) -> None:
         self.pattern: Pattern[str] = compile(r"```python\n(.*?)```", DOTALL)
 
-    def extract_code(self, answer: str) -> str | None:
+    def extract_code(self, answer: str | None) -> str | None:
+        if not answer:
+            return None
         groups = self.pattern.search(answer)
-        # findall() to search all in case of multiple patterns found
 
         if not groups:
             return None
 
-        code = groups.group(1)  # group(1) return only content in (.*?)
-        return dedent(code).strip()  # used to remove unexpected indent/ws
+        code = groups.group(1)
+        return dedent(code).strip()
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ class Role(str, Enum):
 
 class Message(BaseModel):
     role: Role
-    content: str
+    content: str | None
 
 
 class LLMParamaters(BaseModel):
