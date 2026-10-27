@@ -3,7 +3,7 @@ import logging
 from ..errors import LLMClientError
 from ..extractor.extractor import Extractor
 from ..models import MBPPTaskInput, Message, Role
-from ..sandbox.sandbox import OutputStatus, Sandbox
+from ..sandbox.sandbox import ExitStatus, Sandbox
 from .llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -31,7 +31,7 @@ class MBPPAgent:
             '''You are a Python agent solving MBPP tasks.
 
 Write executable Python code in a ```python block ending with
-``` and `<end_code>`. No comments, docstrings, or explanations.
+``` and `<end_code>`. NO comments, NO docstrings and NO explanations.
 
 Your code runs in a sandbox. You receive stdout and stderr.
 
@@ -101,11 +101,30 @@ def add(a: int, b: int) -> int:
             logger.info("Extract code :\n%s", code)
 
             stdout, stderr, output_status = self.sandbox.execute(code)
+            # print(f"out: {stdout}, err: {stderr}, status: {output_status}")
+            result_asserts = self.sandbox.run_asserts(task.test_list)
+            for each_assert in result_asserts:
+                print(each_assert.status)
+                if each_assert.status != ExitStatus.VALID:
+                    new_prompt = f"""
+                    The code executed was incorrect,
+                    it crashes with the following assert:
+                    \n
+                    {each_assert.code_check}
+                    \n
+                    Here is the traceback:
+                    {each_assert.stderr}
+                    """
+                    messages.append(
+                        Message(
+                            role=Role.USER,
+                            content=new_prompt
+                        )
+                    )
+                    # add to the message all the required element
+                    continue
 
-            logger.info("\nSTDOUT: %s\nSTDERR: %s", stdout, stderr)
-
-            if output_status == OutputStatus.FINISHED:
-                logger.info("Finished: %s", output_status)
+            if output_status == ExitStatus.FINISHED:
                 return self.sandbox.final_value
 
             output = stdout + stderr  # differencier stdout et stderr pour
