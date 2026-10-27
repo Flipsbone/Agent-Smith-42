@@ -73,16 +73,16 @@ class Sandbox:
         fromlist: list = [],
         level: int = (-1)
     ) -> ModuleType:
-            if module_name in self.safe_modules:
-                return __import__(
-                    module_name,
-                    globals,
-                    locals,
-                    fromlist,
-                    level
-                )
-            else:
-                raise ImportError(f"Blocked import of {module_name}")
+        if module_name in self.safe_modules:
+            return __import__(
+                module_name,
+                globals,
+                locals,
+                fromlist,
+                level
+            )
+        else:
+            raise ImportError(f"Blocked import of {module_name}")
 
     def _final_answer(self, answer: str) -> None:
         self.final_value = str(answer)

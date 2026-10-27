@@ -1,9 +1,12 @@
 import logging
-from .llm_client import LLMClient
-from ..sandbox.sandbox import Sandbox, OutputStatus
-from ..extractor.extractor import Extractor
+
+from parsers.sandbox_config_parser import load_sandbox_config_from_json
+
 from ..errors import LLMClientError
+from ..extractor.extractor import Extractor
 from ..models import Message, Role
+from ..sandbox.sandbox import OutputStatus, Sandbox
+from .llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
 
@@ -87,5 +90,6 @@ class Agent:
 if __name__ == "__main__":
     task = "Calculate 5 + 5, then add 5 to the result, and call " \
         "final_answer() when you are finished."
-    agent = Agent(LLMClient(), Extractor(), Sandbox())
+    sandbox_cfg = load_sandbox_config_from_json("configs/sandbox_config.json")
+    agent = Agent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
     agent.run(task)
