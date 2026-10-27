@@ -157,4 +157,3 @@ class Sandbox:
                         (each_check, stderr_buf.write(traceback.format_exc()))
                     )
         return err
-
