@@ -1,6 +1,6 @@
 import logging
 
-from parsers.sandbox_config_parser import load_sandbox_config_from_json
+from src.parsers.sandbox_config_parser import load_sandbox_config_from_json
 
 from ..errors import LLMClientError
 from ..extractor.extractor import Extractor
