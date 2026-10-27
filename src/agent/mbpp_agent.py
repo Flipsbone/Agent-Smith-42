@@ -27,7 +27,7 @@ class MBPPAgent:
     @staticmethod
     def _build_prompt() -> str:
         return (
-            """You are a Python agent solving MBPP tasks.
+            '''You are a Python agent solving MBPP tasks.
 
 Write executable Python code in a ```python block ending with
 ``` and `<end_code>`. No comments, docstrings, or explanations.
@@ -48,24 +48,13 @@ Step 1 - Generate the function:
 def add(a: int, b: int) -> int:
     return a + b```<end_code>
 
-Sandbox observation:
-STDOUT:
-STDERR:
-
 Step 2 - Submit the final solution:
 ```python
-final_answer('''
+final_answer("""
 def add(a: int, b: int) -> int:
     return a + b
-''')```<end_code>
-"""
-            # "You are a MBPP agent.\n"
-            # "Write a Python function without comment or docstring,"
-            # " in a ```python ... ``` block, followed by <end_code>.\n"
-            # "Your function will be call in a sandbox environment."
-            # "The result stdout and stderr will be return to you."
-            # "If no error occurs, "
-            # "call ```python\nfinal_answer(your_function_here)```."
+""")```<end_code>
+'''
         )
 
     def run(self, task: MBPPTaskInput) -> str | None:
@@ -78,7 +67,7 @@ def add(a: int, b: int) -> int:
         messages: list[Message] = [system, user]
 
         for i in range(self.max_iteration):
-            logger.info("next llm call (%d/%d)", (i + 1), self.max_iteration)
+            logger.info("llm call (%d/%d)", (i + 1), self.max_iteration)
             try:
                 api_response = self.client.call_llm(messages)
             except LLMClientError as e:
@@ -90,8 +79,8 @@ def add(a: int, b: int) -> int:
                     "Observation: Your previous response was empty. "
                     "Please provide your Thought and a ```python code block."
                 )
-                logger.info("api_response is None")
-                logger.info("adding obs_msg : %s", obs_msg)
+                logger.debug("api_response is None")
+                logger.debug("adding obs_msg : %s", obs_msg)
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
@@ -103,25 +92,20 @@ def add(a: int, b: int) -> int:
                     "Observation: No Python code block detected. "
                     "Write some code within a ```python block to continue."
                 )
-                logger.info("No code extracted.")
-                logger.info("adding obs_msg : %s", obs_msg)
+                logger.debug("No code extracted.")
+                logger.debug("adding obs_msg : %s", obs_msg)
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
             logger.info("Extract code :\n%s", code)
 
-            code += '\n'
-            code += '\n'.join(task.test_list)
-
-            logger.info("adding tests to code %s", code)
-
-            stdout, stderr, output_status = (self.sandbox.execute(code))
+            stdout, stderr, output_status = self.sandbox.execute(code)
 
             logger.info("\nSTDOUT: %s\nSTDERR: %s", stdout, stderr)
 
             if output_status == OutputStatus.FINISHED:
                 logger.info("Finished: %s", output_status)
-                return code
+                return self.sandbox.final_value
 
             output = stdout + stderr  # differencier stdout et stderr pour
             # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"

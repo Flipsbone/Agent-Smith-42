@@ -140,11 +140,11 @@ class LLMClient:
         http_response: Response = self._post_with_retry(messages)
 
         try:
-            logger.debug(
-                "HTTP response:\n%s",
-                json.dumps(http_response.json(), indent=4, ensure_ascii=False)
-            )
             response = MyResponse.model_validate_json(http_response.content)
+            logger.debug(
+                "Response:\n%s",
+                response.model_dump_json(indent=4)
+            )
         except ValidationError as e:
             for error in e.errors():
                 field = ".".join(map(str, error["loc"]))

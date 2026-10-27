@@ -86,7 +86,7 @@ class Sandbox:
             raise ImportError(f"Blocked import of {module_name}")
 
     def _final_answer(self, answer: str) -> None:
-        self.final_value = str(answer)
+        self.final_value = answer
         self.finished = True
 
     def execute(
@@ -96,8 +96,6 @@ class Sandbox:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
         output_status = OutputStatus.VALID
-        if self.finished:
-            output_status = OutputStatus.FINISHED
 
         with (
             contextlib.redirect_stdout(stdout_buf),
@@ -114,6 +112,9 @@ class Sandbox:
         # to take the assert and test them
         # if the assert test error returh ERR
         # no calling them together but separate later clearer and cleaner
+
+        if self.finished:
+            output_status = OutputStatus.FINISHED
 
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
