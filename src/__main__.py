@@ -1,12 +1,12 @@
-import sys
 import logging
+import sys
 
 from .agent import Agent
-from .errors import AgentError
-from .logger import setup_logging
-
-from .extractor.extractor import Extractor
 from .agent.llm_client import LLMClient
+from .errors import AgentError
+from .extractor.extractor import Extractor
+from .logger import setup_logging
+from .parsers.sandbox_config_parser import load_sandbox_config_from_json
 from .sandbox.sandbox import Sandbox
 
 
@@ -14,9 +14,10 @@ def main() -> int:
     setup_logging()
     logger = logging.getLogger(__name__)
     logger.info("Starting the application Agent...")
+    sandbox_cfg = load_sandbox_config_from_json("configs/sandbox_config.json")
 
     try:
-        agent = Agent(LLMClient(), Extractor(), Sandbox())
+        agent = Agent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
         agent.run(
             "Calculate 5 + 5, then add 5 to the result, and call "
             "final_answer() when you are finished.")

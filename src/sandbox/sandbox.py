@@ -25,8 +25,8 @@ class OutputStatus(Enum):
 
 class Sandbox:
 
-    def __init__(self, config: None | SandboxConfig = None) -> None:
-        self.sandbox_config = config if config is not None else SandboxConfig()
+    def __init__(self, config: SandboxConfig) -> None:
+        self.sandbox_config = config
         self.finished: bool = False
         self.safe_modules: list[str] = self.sandbox_config.authorized_imports
         self.restrict_env: dict = self._create_restricted_env()
