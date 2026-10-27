@@ -1,4 +1,4 @@
-from .mbpp_agent import MBPPAgent
+from .agent_mbpp import MBPPAgent
 from .llm_client import LLMClient
 
 __all__ = [

@@ -16,10 +16,10 @@ install: Makefile
 	mkdir -p cache
 
 run-mbpp:
-	uv run python -m srcs/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	uv run python -m src/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 run-swebench:
-	uv run python -m srcs/agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	uv run python -m src/agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 sandbox:
 	PYTHONPATH=src uv run python -m src.sandbox

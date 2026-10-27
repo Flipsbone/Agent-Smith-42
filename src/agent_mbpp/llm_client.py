@@ -25,13 +25,14 @@ class LLMClient:
     def __init__(
             self,
             model: str = "openrouter/free",
-            url: str = 'https://openrouter.ai/api/v1/chat/completions',
+            url: str = "https://openrouter.ai/api/v1/chat/completions",
             max_retries: int = 3
             ) -> None:
         dotenv.load_dotenv()
 
-        self.model: str = model
-        self.url: str = url
+        self.model: str = model if model else "openrouter/free"
+        if not url:
+            self.url = "https://openrouter.ai/api/v1/chat/completions"
         self.max_retries: int = max_retries
 
         self.session: Session = Session()
