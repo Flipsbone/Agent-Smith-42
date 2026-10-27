@@ -103,8 +103,8 @@ class Sandbox:
             contextlib.redirect_stderr(stderr_buf)
         ):
             try:
-                exec(code_str, self.restrict_env)
-            except Exception:
+                exec(code_str, self.restrict_env)  # noqa: S102
+            except Exception:  # noqa: BLE001
                 output_status = OutputStatus.CRASH
                 stderr_buf.write(traceback.format_exc())
 
@@ -112,8 +112,24 @@ class Sandbox:
 
         # to take the assert and test them
         # if the assert test error returh ERR
+        # no calling them together but separate later clearer and cleaner
 
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
         return output_stdout, output_stderr, output_status
+
+    def run_asserts(self, checks: list[str]) -> list:
+
+        err = []
+        stderr_buf = io.StringIO()
+
+        with (contextlib.redirect_stderr(stderr_buf)):
+            for each_check in checks:
+                try:
+                    exec(each_check)  # noqa: S102
+                except BaseException:  # noqa: BLE001
+                    err.append(
+                        (each_check, stderr_buf.write(traceback.format_exc()))
+                    )
+        return err
