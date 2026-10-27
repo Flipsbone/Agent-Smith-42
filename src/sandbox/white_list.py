@@ -21,5 +21,6 @@ builtins_whitelist = {
         'print',
         'len',
         'range',
-        'type'
+        'type',
+        'sum'
         }
