@@ -1,7 +1,5 @@
 import logging
 
-from src.parsers.sandbox_config_parser import load_sandbox_config
-
 from ..errors import LLMClientError
 from ..extractor.extractor import Extractor
 from ..models import MBPPTaskInput, Message, Role
@@ -17,11 +15,14 @@ class MBPPAgent:
             self,
             client: LLMClient,
             extractor: Extractor,
-            sandbox: Sandbox
+            sandbox: Sandbox,
+            output_file: str
             ) -> None:
         self.client: LLMClient = client
         self.extractor: Extractor = extractor
         self.sandbox: Sandbox = sandbox
+        self.output_file: str = output_file
+
         self.max_iteration: int = 3
 
     @staticmethod
@@ -117,14 +118,3 @@ def add(a: int, b: int) -> int:
             messages.append(Message(role=Role.USER, content=obs_msg))
 
         return None
-
-
-if __name__ == "__main__":
-    task = MBPPTaskInput(
-        task_id=0,
-        task_definition="Calculate 5 + 5, then add 5 to the result.",
-        function_definition="Return the final value with final_answer().",
-    )
-    sandbox_cfg = load_sandbox_config("configs/sandbox_config.json")
-    agent = MBPPAgent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
-    agent.run(task)

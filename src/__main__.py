@@ -9,7 +9,7 @@ from .parsers import (
     load_sandbox_config
 )
 from .sandbox.sandbox import Sandbox
-from .agent import MBPPAgent, LLMClient
+from .agent_mbpp import MBPPAgent, LLMClient
 
 
 def main() -> int:
@@ -21,7 +21,9 @@ def main() -> int:
     try:
         tasks_file = "moulinette/moulinette/mbpp/data/sanitized_tasks.json"
         tasks = parsing_mbpp_tasks(tasks_file)
-        agent = MBPPAgent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
+        agent = MBPPAgent(
+            LLMClient(), Extractor(), Sandbox(sandbox_cfg), "solution.json"
+        )
 
         print("result for task =", agent.run(tasks[100]))  # between 0 and 426
 

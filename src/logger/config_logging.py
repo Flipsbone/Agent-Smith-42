@@ -69,5 +69,5 @@ def setup_logging(
         log_dir = project_root / "logs"
 
     log_dir.mkdir(parents=True, exist_ok=True)
-    config = get_logging_config(log_dir)
+    config = get_logging_config(log_dir, default_level)
     logging.config.dictConfig(config)
