@@ -51,7 +51,7 @@ class MBPPAgent:
                 logger.error(f"LLM execution failed: {e}")
                 raise LLMClientError(f"LLM execution failed: {e}")
 
-            if not api_response:
+            if api_response is None:
                 obs_msg = (
                     "Observation: Your previous response was empty."
                     "Please provide your Thought and a ```python code block."
@@ -59,9 +59,9 @@ class MBPPAgent:
                 messages.append(Message(role=Role.USER, content=obs_msg))
                 continue
 
-            messages.append(Message(role=Role.ASSISTANT, content=api_response))
+            messages.append(api_response)
 
-            code = self.extractor.extract_code(api_response)
+            code = self.extractor.extract_code(api_response.content)
             if not code:
                 obs_msg = (
                     "Observation: No Python code block detected. "
@@ -71,9 +71,10 @@ class MBPPAgent:
                 continue
 
             logger.info("Extract code :\n%s", code)
-            stdout, stderr, output_status = (
-                self.sandbox.execute(code))
-            logger.info("STDOUT: %s STDERR: %s", stdout, stderr)
+
+            stdout, stderr, output_status = (self.sandbox.execute(code))
+
+            logger.info("\nSTDOUT: %s\nSTDERR: %s", stdout, stderr)
 
             if output_status == OutputStatus.FINISHED:
                 logger.info("Finished: %s", output_status)
