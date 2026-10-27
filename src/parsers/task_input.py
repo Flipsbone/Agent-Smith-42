@@ -4,8 +4,8 @@ from json import JSONDecodeError, load
 
 from pydantic import ValidationError
 
-from ..errors import ParsingError
-from ..models import MBPPTaskInput
+from src.errors import ParsingError
+from src.models import MBPPTaskInput
 
 logger = logging.getLogger(__name__)
 

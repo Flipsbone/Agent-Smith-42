@@ -3,8 +3,8 @@ import io
 import logging
 import sys
 import traceback
-
 from collections.abc import Callable
+from dataclasses import dataclass
 from enum import Enum
 from types import ModuleType
 
@@ -15,13 +15,17 @@ from .white_list import builtins_whitelist
 logger = logging.getLogger(__name__)
 
 
-class OutputStatus(Enum):
+class ExitStatus(Enum):
     VALID = "No error occurs."
-    ERR = "One assert or more failed."
-    CRASH = "Error occurs."
-    STOP = "Ctrl + C or Ctrl + d"
-    # to see what to do witch ctrl + c and d adapt behavior
+    CRASH = "Error occurs"
     FINISHED = "Finished the whole exercise"
+
+
+@dataclass
+class AssertOutput:
+    code_check: str
+    status: ExitStatus
+    stderr: str | None = None
 
 
 class Sandbox:
@@ -92,10 +96,10 @@ class Sandbox:
     def execute(
         self,
         code_str: str
-    ) -> tuple[str, str, OutputStatus]:
+    ) -> tuple[str, str, ExitStatus]:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
-        output_status = OutputStatus.VALID
+        output_status = ExitStatus.VALID
 
         with (
             contextlib.redirect_stdout(stdout_buf),
@@ -104,34 +108,38 @@ class Sandbox:
             try:
                 exec(code_str, self.restrict_env)  # noqa: S102
             except Exception:  # noqa: BLE001
-                output_status = OutputStatus.CRASH
+                output_status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc())
 
-        # if ctrl c or ctrl d return directly STOP to see
-
-        # to take the assert and test them
-        # if the assert test error returh ERR
-        # no calling them together but separate later clearer and cleaner
-
         if self.finished:
-            output_status = OutputStatus.FINISHED
+            output_status = ExitStatus.FINISHED
 
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
         return output_stdout, output_stderr, output_status
 
-    def run_asserts(self, checks: list[str]) -> list:
+    def run_asserts(self, checks: list[str]) -> list[AssertOutput]:
 
-        err = []
+        output = []
         stderr_buf = io.StringIO()
 
+        build = None
         with (contextlib.redirect_stderr(stderr_buf)):
             for each_check in checks:
                 try:
                     exec(each_check)  # noqa: S102
-                except BaseException:  # noqa: BLE001
-                    err.append(
-                        (each_check, stderr_buf.write(traceback.format_exc()))
+                    build = AssertOutput(
+                        each_check,
+                        ExitStatus.VALID,
                     )
-        return err
+                except BaseException:  # noqa: BLE001
+                    build = AssertOutput(
+                        each_check,
+                        ExitStatus.CRASH,
+                        traceback.format_exc()
+                    )
+                finally:
+                    if build is not None:
+                        output.append(build)
+        return output
