@@ -5,7 +5,7 @@ from src.parsers.sandbox_config_parser import load_sandbox_config_from_json
 from ..errors import LLMClientError
 from ..extractor.extractor import Extractor
 from ..models import MBPPTaskInput, Message, Role
-from ..sandbox.sandbox import OutputStatus, Sandbox
+from ..sandbox.sandbox import ExitStatus, Sandbox
 from .llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -103,7 +103,7 @@ def add(a: int, b: int) -> int:
 
             logger.info("\nSTDOUT: %s\nSTDERR: %s", stdout, stderr)
 
-            if output_status == OutputStatus.FINISHED:
+            if output_status == ExitStatus.FINISHED:
                 logger.info("Finished: %s", output_status)
                 return self.sandbox.final_value
 
