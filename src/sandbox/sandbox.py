@@ -25,8 +25,8 @@ class OutputStatus(Enum):
 
 class Sandbox:
 
-    def __init__(self, config: None | SandboxConfig = None) -> None:
-        self.sandbox_config = config if config is not None else SandboxConfig()
+    def __init__(self, config: SandboxConfig) -> None:
+        self.sandbox_config = config
         self.finished: bool = False
         self.safe_modules: list[str] = self.sandbox_config.authorized_imports
         self.restrict_env: dict = self._create_restricted_env()
@@ -56,10 +56,7 @@ class Sandbox:
             main["__builtins__"].__dict__
             )
 
-        orig_builtins["__import__"] = self._safe_import(
-            __import__,
-            self.safe_modules
-            )
+        orig_builtins["__import__"] = self._secure_importer
         for builtin in list(orig_builtins.keys()):
             if builtin not in builtins_whitelist:
                 del orig_builtins[builtin]
@@ -68,45 +65,24 @@ class Sandbox:
             "final_answer": self._final_answer
             }
 
-    def _safe_import(
-            self,
-            __import__: Callable[..., ModuleType],
-            module_whitelist: list[str]
-            ) -> Callable[..., ModuleType]:
-        def safe_import(
-                module_name: str,
-                globals: dict = {},
-                locals: dict = {},
-                fromlist: list = [],
-                level: int = (-1)
-                ) -> ModuleType:
-            if module_name in module_whitelist:
-                return self.my_importer(
-                    module_name,
-                    globals,
-                    locals,
-                    fromlist,
-                    level
-                    )
-            else:
-                raise ImportError(f"Blocked import of {module_name}")
-        return safe_import
-
-    def my_importer(
-            self,
-            module_name: str,
-            globals: dict = {},
-            locals: dict = {},
-            fromlist: list = [],
-            level: int = (-1)
-            ) -> ModuleType:
-        return __import__(
-            module_name,
-            globals,
-            locals,
-            fromlist,
-            level
-        )
+    def _secure_importer(
+        self,
+        module_name: str,
+        globals: dict = {},
+        locals: dict = {},
+        fromlist: list = [],
+        level: int = (-1)
+    ) -> ModuleType:
+        if module_name in self.safe_modules:
+            return __import__(
+                module_name,
+                globals,
+                locals,
+                fromlist,
+                level
+            )
+        else:
+            raise ImportError(f"Blocked import of {module_name}")
 
     def _final_answer(self, answer: str) -> None:
         self.final_value = str(answer)
