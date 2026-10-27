@@ -1,11 +1,11 @@
 
 import logging
+from json import JSONDecodeError, load
+
 from pydantic import ValidationError
-from json import load, JSONDecodeError
 
 from ..errors import ParsingError
 from ..models import MBPPTaskInput
-
 
 logger = logging.getLogger(__name__)
 
