@@ -1,4 +1,3 @@
-from .response import MyResponse
 from .step_metrics import StepMetrics
 from .sandbox_config import SandboxConfig
 from .solution_output import SolutionOutput
@@ -8,7 +7,8 @@ from .llm_client_model import (
     Message,
     LLMParamaters,
     ErrorResponse,
-    ActionOnError
+    ActionOnError,
+    MyResponse
 )
 
 
