@@ -4,7 +4,7 @@ from src.parsers.sandbox_config_parser import load_sandbox_config_from_json
 
 from ..errors import LLMClientError
 from ..extractor.extractor import Extractor
-from ..models import Message, Role
+from ..models import MBPPTaskInput, Message, Role
 from ..sandbox.sandbox import OutputStatus, Sandbox
 from .llm_client import LLMClient
 
@@ -92,8 +92,11 @@ class MBPPAgent:
 
 
 if __name__ == "__main__":
-    task = "Calculate 5 + 5, then add 5 to the result, and call " \
-        "final_answer() when you are finished."
+    task = MBPPTaskInput(
+        task_id=0,
+        task_definition="Calculate 5 + 5, then add 5 to the result.",
+        function_definition="Return the final value with final_answer().",
+    )
     sandbox_cfg = load_sandbox_config_from_json("configs/sandbox_config.json")
-    agent = Agent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
+    agent = MBPPAgent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
     agent.run(task)

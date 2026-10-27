@@ -1,20 +1,13 @@
 import logging
 import sys
 
-from .agent import Agent
-from .agent.llm_client import LLMClient
 from .errors import AgentError
 from .extractor.extractor import Extractor
 from .logger import setup_logging
 from .parsers.sandbox_config_parser import load_sandbox_config_from_json
-# from tqdm import tqdm
-
-from .errors import AgentError
-from .extractor import Extractor
-from .logger import setup_logging
+from .models import MBPPTaskInput
 from .sandbox.sandbox import Sandbox
 from .agent import MBPPAgent, LLMClient
-from .parsing import parsing_mbpp_tasks
 
 
 def main() -> int:
@@ -24,10 +17,13 @@ def main() -> int:
     sandbox_cfg = load_sandbox_config_from_json("configs/sandbox_config.json")
 
     try:
-        agent = Agent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
-        agent.run(
-            "Calculate 5 + 5, then add 5 to the result, and call "
-            "final_answer() when you are finished.")
+        agent = MBPPAgent(LLMClient(), Extractor(), Sandbox(sandbox_cfg))
+        task = MBPPTaskInput(
+            task_id=0,
+            task_definition="Calculate 5 + 5, then add 5 to the result.",
+            function_definition="Return the final value with final_answer().",
+        )
+        agent.run(task)
         return 0
 
     except AgentError as error:
