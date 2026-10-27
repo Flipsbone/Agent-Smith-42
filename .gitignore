@@ -6,6 +6,7 @@
 __pycache__/
 *.py[cod]
 .mypy_cache/
+.ruff*/
 cache/
 
 moulinette
