@@ -128,7 +128,7 @@ class Sandbox:
         with (contextlib.redirect_stderr(stderr_buf)):
             for each_check in checks:
                 try:
-                    exec(each_check)  # noqa: S102
+                    exec(each_check, self.restrict_env)  # noqa: S102
                     build = AssertOutput(
                         each_check,
                         ExitStatus.VALID,
