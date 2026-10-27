@@ -1,6 +1,11 @@
 
-from enum import Enum
+from enum import Enum, auto
 from pydantic import BaseModel
+
+
+class ActionOnError(Enum):
+    SWITCH_KEY = auto()
+    RETRY = auto()
 
 
 class Role(str, Enum):

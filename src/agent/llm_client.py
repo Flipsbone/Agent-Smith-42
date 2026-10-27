@@ -1,18 +1,26 @@
 
+import os
+import dotenv
 import logging
-from os import environ
-from dotenv import load_dotenv
+
 from typing import Iterator, Any
-from requests import post, Response as HttpResponse, RequestException
 from pydantic import ValidationError
+from requests import Session, Response, RequestException
+
 from ..errors import LLMClientError
-from ..models import Response, Role, Message, LLMParamaters, ErrorResponse
+from ..models import (
+    MyResponse,
+    Role,
+    Message,
+    LLMParamaters,
+    ErrorResponse,
+    ActionOnError
+    )
 
 logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    # must handle max repetition, tokens limits, keys switching
 
     def __init__(
             self,
@@ -20,11 +28,13 @@ class LLMClient:
             url: str = 'https://openrouter.ai/api/v1/chat/completions',
             max_retries: int = 3
             ) -> None:
-        load_dotenv()
+        dotenv.load_dotenv()
+
         self.model: str = model
         self.url: str = url
         self.max_retries: int = max_retries
 
+        self.session: Session = Session()
         self.parameters: LLMParamaters = self._init_parameters()
         self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
         self.api_key: str = self._get_next_api_key()
@@ -41,14 +51,11 @@ class LLMClient:
             stop=["<end_code>"]
             )
 
-    # def set_model(self, model: str) -> None:
-    #     self.model = model
-
     @staticmethod
     def _list_api_keys() -> list[str]:
         api_keys: list[str] = []
 
-        for k, v in sorted(environ.items(), key=lambda x: x[0]):
+        for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
             if k.startswith("API_KEY") and v.strip():
                 api_keys.append(v)
 
@@ -57,11 +64,20 @@ class LLMClient:
 
         return api_keys
 
+    @staticmethod
+    def _extract_error(response: Response) -> str:
+        try:
+            return ErrorResponse.model_validate_json(
+                response.content).error.message
+        except ValidationError:
+            print("code is not used.")
+            return response.text
+
     def _get_next_api_key(self) -> str:
         try:
             return next(self.api_key_iterator)
         except StopIteration:
-            raise LLMClientError("No available API_KEY.")
+            raise LLMClientError("No available API_KEY.") from None
 
     def _build_request(self, messages: list[Message]) -> dict[str, Any]:
         self.parameters.messages = messages
@@ -71,59 +87,59 @@ class LLMClient:
         return {
             "url": self.url,
             "headers": headers,
-            "json": parameters
+            "json": parameters,
+            "timeout": (5, 60)
             }
 
-    @staticmethod
-    def _extract_error(response: HttpResponse) -> str:
+    def _handle_error(self, response: Response) -> ActionOnError:
+        status = response.status_code
+        error_msg = self._extract_error(response)
+
+        if status in {401, 402, 429}:
+            logger.warning(f"Code {status} ({error_msg}) -> switching API key")
+            return ActionOnError.SWITCH_KEY
+
+        elif 500 <= status < 600 or status == 408:
+            logger.warning(f"Code {status} ({error_msg}) -> server error")
+            return ActionOnError.RETRY
+
+        raise LLMClientError(f"(Code {status}): {error_msg}")
+
+    def _attempt(self, messages: list[Message]) -> ActionOnError | Response:
+
         try:
-            return ErrorResponse.model_validate_json(
-                response.content).error.message
-        except ValidationError:
-            return response.text
+            response = self.session.post(**self._build_request(messages))
+        except RequestException as e:
+            logger.warning("Network error: %s", e)
+            return ActionOnError.RETRY
 
-    def _send_with_retry(self, messages: list[Message]) -> HttpResponse:
-        server_retries = 0
+        if response.ok:
+            return response
 
-        while server_retries < self.max_retries:
-            try:
-                api_response = post(**self._build_request(messages))
-            except RequestException as e:
-                server_retries += 1
-                logger.warning(f"Network error ({server_retries}/"
-                               f"{self.max_retries}): {e}")
-                continue
+        return self._handle_error(response)
 
-            if api_response.ok:
-                return api_response
+    def _post_with_retry(self, messages: list[Message]) -> Response:
+        retries = 0
 
-            status = api_response.status_code
-            error_msg = self._extract_error(api_response)
+        while retries < self.max_retries:
+            match self._attempt(messages):
+                case Response() as response:
+                    return response
 
-            if status in (401, 402, 429):
-                logger.warning(
-                    f"Code {status} ({error_msg}) -> Switching API key.")
-                self.api_key = self._get_next_api_key()
-                continue
+                case ActionOnError.RETRY:
+                    retries += 1
+                    logger.warning(f"Retry ({retries}/{self.max_retries})")
 
-            if status == 408 or (500 <= status < 600):
-                server_retries += 1
-                logger.warning(
-                    f"Code {status} ({error_msg}) -> Server retry"
-                    f"({server_retries}/{self.max_retries})."
-                )
-                continue
+                case ActionOnError.SWITCH_KEY:
+                    self.api_key = self._get_next_api_key()
 
-            raise LLMClientError(f"(Code {status}) : {error_msg}")
-
-        raise LLMClientError(
-            f"Max server retries ({self.max_retries}) exceeded.")
+        raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
 
     def call_llm(self, messages: list[Message]) -> str:
-        http_response = self._send_with_retry(messages)
+        http_response = self._post_with_retry(messages)
 
         try:
-            response = Response.model_validate_json(http_response.content)
+            response = MyResponse.model_validate_json(http_response.content)
         except ValidationError as error:
             logger.warning(f"Invalid API response format: {error}")
             return ""
@@ -132,7 +148,7 @@ class LLMClient:
             logger.warning("Empty choices list received.")
             return ""
 
-        return response.choices[0].message.content or ""
+        return response.choices[0].message.content or ""  # return Message
 
 
 if __name__ == "__main__":

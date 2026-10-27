@@ -7,7 +7,14 @@ from .errors import AgentError
 from .extractor.extractor import Extractor
 from .logger import setup_logging
 from .parsers.sandbox_config_parser import load_sandbox_config_from_json
+# from tqdm import tqdm
+
+from .errors import AgentError
+from .extractor import Extractor
+from .logger import setup_logging
 from .sandbox.sandbox import Sandbox
+from .agent import MBPPAgent, LLMClient
+from .parsing import parsing_mbpp_tasks
 
 
 def main() -> int:
@@ -29,6 +36,7 @@ def main() -> int:
 
     except KeyboardInterrupt:
         logger.warning("Manual interruption by the user.")
+        agent.client.session.close()
         return 130
 
 

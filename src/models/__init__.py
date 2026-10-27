@@ -1,13 +1,19 @@
-from .response import Response
+from .response import MyResponse
 from .step_metrics import StepMetrics
 from .sandbox_config import SandboxConfig
 from .solution_output import SolutionOutput
 from .task_input import MBPPTaskInput, SWEBenchTaskInput
-from .llm_client_model import Role, Message, LLMParamaters, ErrorResponse
+from .llm_client_model import (
+    Role,
+    Message,
+    LLMParamaters,
+    ErrorResponse,
+    ActionOnError
+)
 
 
 __all__ = [
-    "Response",
+    "MyResponse",
     "StepMetrics",
     "SandboxConfig",
     "SolutionOutput",
@@ -16,5 +22,6 @@ __all__ = [
     "Role",
     "Message",
     "LLMParamaters",
-    "ErrorResponse"
+    "ErrorResponse",
+    "ActionOnError"
 ]

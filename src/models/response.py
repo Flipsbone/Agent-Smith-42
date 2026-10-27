@@ -18,7 +18,7 @@ class Choice(BaseModel):
     message: Message
 
 
-class Response(BaseModel):
+class MyResponse(BaseModel):
     id: str
     model: str
     choices: list[Choice]
