@@ -1,6 +1,9 @@
 
 import logging
 import time
+from enum import Enum
+from functools import wraps
+from typing import Any, Callable
 
 from src.agent_mbpp.llm_client import LLMClient
 from src.errors import LLMClientError
@@ -15,6 +18,25 @@ from src.models import (
 from src.sandbox.sandbox import ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
+
+
+class Answer(Enum):
+    NoAnswer = """
+Observation: Your previous response was empty.
+Please provide your Thought and a ```python code block.
+"""
+    NoCode = """
+Observation: No Python code block detected.
+Write some code within a ```python block to continue.
+"""
+
+
+def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
+    @wraps(run)
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+        self.start_time = time.time()
+        return run(self, *args, **kwargs)
+    return wrapper
 
 
 class MBPPAgent:
@@ -33,6 +55,10 @@ class MBPPAgent:
 
         self.start_time: float = 0
         self.max_iteration: int = 3
+        self.llm_no_answer: Message = Message(
+            role=Role.USER,
+            content=Answer.NoAnswer.value
+        )
 
     @staticmethod
     def _system_prompt() -> str:
@@ -91,51 +117,48 @@ def add(a: int, b: int) -> int:
         )
         return output
 
-    def run(self, task: MBPPTaskInput) -> SolutionOutput:
-        self.start_time = time.time()
+    def get_message(self, task: MBPPTaskInput) -> list[Message]:
         content = task.task_definition + '\n' + task.function_definition
-
-        logger.info("new mbpp task: %s", content)
-
         system = Message(role=Role.SYSTEM, content=self._system_prompt())
         user = Message(role=Role.USER, content=content)
-        messages: list[Message] = [system, user]
+        return [system, user]
 
-        for i in range(self.max_iteration):
-            logger.info("llm call (%d/%d)", (i + 1), self.max_iteration)
-            try:
-                api_response = self.client.call_llm(messages)
-            except LLMClientError as e:
-                logger.error(f"LLM execution failed: {e}")
-                raise LLMClientError(f"LLM execution failed: {e}")
+    def handle_api_response(self,  messages: list[Message]) -> Message:
+        try:
+            api_response = self.client.call_llm(messages)
+        except LLMClientError as e:
+            raise LLMClientError(f"LLM execution failed: {e}")
+        if api_response is None:
+            return self.llm_no_answer
+        return api_response
 
-            if api_response is None:
-                obs_msg = (
-                    "Observation: Your previous response was empty. "
-                    "Please provide your Thought and a ```python code block."
-                )
-                logger.debug("api_response is None")
-                logger.debug("adding obs_msg : %s", obs_msg)
-                messages.append(Message(role=Role.USER, content=obs_msg))
+    def get_code(self, answer: str) -> str | Message:
+        code = self.extractor.extract_code(answer)
+        if code is None:
+            return Message(
+                role=Role.USER,
+                content=Answer.NoCode.value
+            )
+        return code
+
+    @init_timer
+    def run(self, task: MBPPTaskInput) -> SolutionOutput:
+
+        messages: list[Message] = self.get_message(task)
+
+        for _ in range(self.max_iteration):
+            llm_answer = self.handle_api_response(messages)
+            if llm_answer.content is self.llm_no_answer:
+                messages.append(llm_answer)
                 continue
 
-            messages.append(api_response)
-
-            code = self.extractor.extract_code(api_response.content)
-            if not code:
-                obs_msg = (
-                    "Observation: No Python code block detected. "
-                    "Write some code within a ```python block to continue."
-                )
-                logger.debug("No code extracted.")
-                logger.debug("adding obs_msg : %s", obs_msg)
-                messages.append(Message(role=Role.USER, content=obs_msg))
+            code = self.get_code(llm_answer.content)
+            if isinstance(code, Message):
+                messages.append(code)
                 continue
 
-            logger.info("Extract code :\n%s", code)
-
+            print(code)
             stdout, stderr, output_status = self.sandbox.execute(code)
-            # print(f"out: {stdout}, err: {stderr}, status: {output_status}")
             result_asserts = self.sandbox.run_asserts(task.test_list)
             for each_assert in result_asserts:
                 print(each_assert.status)
@@ -155,7 +178,6 @@ def add(a: int, b: int) -> int:
                             content=new_prompt
                         )
                     )
-                    # add to the message all the required element
                     continue
 
             if output_status == ExitStatus.FINISHED:
@@ -171,4 +193,5 @@ def add(a: int, b: int) -> int:
             obs_msg = f"Observation:\n{output}"
             messages.append(Message(role=Role.USER, content=obs_msg))
 
-        return self._generate_solution(task, self.client.steps, "", stderr)
+        return self._generate_solution(task, self.client.steps, "", "")
+        # add stderr output if error of max iteration
