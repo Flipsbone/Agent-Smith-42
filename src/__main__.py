@@ -25,7 +25,7 @@ def main() -> int:
             LLMClient(), Extractor(), Sandbox(sandbox_cfg), "solution.json"
         )
 
-        print("result for task =", agent.run(tasks[100]))  # between 0 and 426
+        print("result for task =", agent.run(tasks[98]).model_dump_json(indent=4))  # between 0 and 426
 
         agent.client.session.close()
 

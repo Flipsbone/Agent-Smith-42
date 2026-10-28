@@ -39,6 +39,7 @@ class LLMClient:
             self.url = url
         self.max_retries: int = max_retries
 
+        self.total_requests: int = 0
         self.session: Session = Session()
         self.steps: list[StepMetrics] = []
         self.parameters: LLMParamaters = self._init_parameters()
@@ -122,6 +123,7 @@ class LLMClient:
         self.steps.append(step)
 
     def _attempt(self, messages: list[Message]) -> ActionOnError | Response:
+        self.total_requests += 1
 
         try:
             response = self.session.post(**self._build_request(messages))
@@ -158,7 +160,6 @@ class LLMClient:
         try:
             response = MyResponse.model_validate_json(http_response.content)
             self._save_step(response, (time.time() - start))
-            print(self.steps)
             logger.debug(
                 "Response:\n%s",
                 response.model_dump_json(indent=4)
