@@ -180,6 +180,7 @@ def add(a: int, b: int) -> int:
             if output_status is ExitStatus.CRASH:
                 self.custom_append(messages, stderr)
                 continue
+
             result_asserts = self.sandbox.run_asserts(task.test_list)
             for each_assert in result_asserts:
                 print(f"Assert status: {each_assert.status}")
@@ -200,6 +201,7 @@ def add(a: int, b: int) -> int:
                         )
                     )
                     continue
+                # to the same system as before
 
             if output_status == ExitStatus.FINISHED:
                 return self._generate_solution(
@@ -214,6 +216,6 @@ def add(a: int, b: int) -> int:
             obs_msg = f"Observation:\n{output}"
             messages.append(Message(role=Role.USER, content=obs_msg))
 
+# to do this part out of the for i in max iter
         return self._generate_solution(task, self.client.steps, "", "")
-        # for the last call must call sandbox.execute with final_answer
         # add stderr output if error of max iteration
