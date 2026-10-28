@@ -1,10 +1,18 @@
+
+import time
 import logging
 
+from .llm_client import LLMClient
 from ..errors import LLMClientError
 from ..extractor.extractor import Extractor
-from ..models import MBPPTaskInput, Message, Role
 from ..sandbox.sandbox import ExitStatus, Sandbox
-from .llm_client import LLMClient
+from ..models import (
+    SolutionOutput,
+    MBPPTaskInput,
+    StepMetrics,
+    Message,
+    Role,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -23,10 +31,11 @@ class MBPPAgent:
         self.sandbox: Sandbox = sandbox
         self.output_file: str = output_file
 
+        self.start_time: float = 0
         self.max_iteration: int = 3
 
     @staticmethod
-    def _build_prompt() -> str:
+    def _system_prompt() -> str:
         return (
             '''You are a Python agent solving MBPP tasks.
 
@@ -58,12 +67,37 @@ def add(a: int, b: int) -> int:
 '''
         )
 
-    def run(self, task: MBPPTaskInput) -> str | None:
+    def _generate_solution(
+            self,
+            task: MBPPTaskInput,
+            steps: list[StepMetrics],
+            solution: str,
+            error: str
+            ) -> SolutionOutput:
+
+        output = SolutionOutput(
+            task_id=str(task.task_id),
+            benchmark="mbpp",
+            success=(solution != ""),
+            solution=solution,
+            iterations=max([s.step for s in steps]),
+            total_requests=self.client.total_requests,
+            total_input_tokens=sum([s.input_tokens for s in steps]),
+            total_output_tokens=sum([s.output_tokens for s in steps]),
+            total_time_seconds=time.time() - self.start_time,
+            steps=steps,
+            system_prompt=self._system_prompt(),
+            error=error
+        )
+        return output
+
+    def run(self, task: MBPPTaskInput) -> SolutionOutput:
+        self.start_time = time.time()
         content = task.task_definition + '\n' + task.function_definition
 
         logger.info("new mbpp task: %s", content)
 
-        system = Message(role=Role.SYSTEM, content=self._build_prompt())
+        system = Message(role=Role.SYSTEM, content=self._system_prompt())
         user = Message(role=Role.USER, content=content)
         messages: list[Message] = [system, user]
 
@@ -125,7 +159,8 @@ def add(a: int, b: int) -> int:
                     continue
 
             if output_status == ExitStatus.FINISHED:
-                return self.sandbox.final_value
+                return self._generate_solution(
+                    task, self.client.steps, self.sandbox.final_value, "")
 
             output = stdout + stderr  # differencier stdout et stderr pour
             # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"
@@ -136,4 +171,4 @@ def add(a: int, b: int) -> int:
             obs_msg = f"Observation:\n{output}"
             messages.append(Message(role=Role.USER, content=obs_msg))
 
-        return None
+        return self._generate_solution(task, self.client.steps, "", stderr)

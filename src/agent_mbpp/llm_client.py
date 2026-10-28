@@ -1,5 +1,6 @@
 
 import os
+import time
 import dotenv
 import logging
 
@@ -14,7 +15,8 @@ from ..models import (
     Message,
     LLMParamaters,
     ErrorResponse,
-    ActionOnError
+    ActionOnError,
+    StepMetrics
     )
 
 logger = logging.getLogger(__name__)
@@ -33,9 +35,13 @@ class LLMClient:
         self.model: str = model if model else "openrouter/free"
         if not url:
             self.url = "https://openrouter.ai/api/v1/chat/completions"
+        else:
+            self.url = url
         self.max_retries: int = max_retries
 
+        self.total_requests: int = 0
         self.session: Session = Session()
+        self.steps: list[StepMetrics] = []
         self.parameters: LLMParamaters = self._init_parameters()
         self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
         self.api_key: str = self._get_next_api_key()
@@ -106,7 +112,18 @@ class LLMClient:
 
         raise LLMClientError(f"(Code {status}): {error_msg}")
 
+    def _save_step(self, response: MyResponse, time: float) -> None:
+        step = StepMetrics(
+            step=0,
+            input_tokens=response.usage.prompt_tokens,
+            output_tokens=response.usage.completion_tokens,
+            request_time_ms=time,
+            api_url=self.url
+        )
+        self.steps.append(step)
+
     def _attempt(self, messages: list[Message]) -> ActionOnError | Response:
+        self.total_requests += 1
 
         try:
             response = self.session.post(**self._build_request(messages))
@@ -137,10 +154,12 @@ class LLMClient:
         raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
 
     def call_llm(self, messages: list[Message]) -> Message | None:
+        start = time.time()
         http_response: Response = self._post_with_retry(messages)
 
         try:
             response = MyResponse.model_validate_json(http_response.content)
+            self._save_step(response, (time.time() - start))
             logger.debug(
                 "Response:\n%s",
                 response.model_dump_json(indent=4)
