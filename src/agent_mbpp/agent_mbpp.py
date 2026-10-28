@@ -73,7 +73,7 @@ def add(a: int, b: int) -> int:
             steps: list[StepMetrics],
             solution: str,
             error: str
-        ) -> SolutionOutput:
+            ) -> SolutionOutput:
 
         output = SolutionOutput(
             task_id=str(task.task_id),
@@ -82,15 +82,14 @@ def add(a: int, b: int) -> int:
             solution=solution,
             iterations=max([s.step for s in steps]),
             total_requests=self.client.total_requests,
-            total_input_tokens= sum([s.input_tokens for s in steps]),
-            total_output_tokens = sum([s.output_tokens for s in steps]),
-            total_time_seconds = time.time() - self.start_time,
+            total_input_tokens=sum([s.input_tokens for s in steps]),
+            total_output_tokens=sum([s.output_tokens for s in steps]),
+            total_time_seconds=time.time() - self.start_time,
             steps=steps,
             system_prompt=self._system_prompt(),
             error=error
         )
         return output
-
 
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
         self.start_time = time.time()
@@ -160,7 +159,8 @@ def add(a: int, b: int) -> int:
                     continue
 
             if output_status == ExitStatus.FINISHED:
-                return self._generate_solution(task, self.client.steps, self.sandbox.final_value, "")
+                return self._generate_solution(
+                    task, self.client.steps, self.sandbox.final_value, "")
 
             output = stdout + stderr  # differencier stdout et stderr pour
             # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"
