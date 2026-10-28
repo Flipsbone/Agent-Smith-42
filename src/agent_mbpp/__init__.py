@@ -1,7 +1,7 @@
-from .agent_mbpp import MBPPAgent
-from .llm_client import LLMClient
+from src.agent_mbpp.agent_mbpp import MBPPAgent
+from src.agent_mbpp.llm_client import LLMClient
 
 __all__ = [
-    "MBPPAgent",
-    "LLMClient"
+    "LLMClient",
+    "MBPPAgent"
 ]

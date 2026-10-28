@@ -1,15 +1,12 @@
 import logging
 import sys
 
-from .errors import AgentError
-from .extractor.extractor import Extractor
-from .logger import setup_logging
-from .parsers import (
-    parsing_mbpp_tasks,
-    load_sandbox_config
-)
-from .sandbox.sandbox import Sandbox
-from .agent_mbpp import MBPPAgent, LLMClient
+from src.agent_mbpp import LLMClient, MBPPAgent
+from src.errors import AgentError
+from src.extractor.extractor import Extractor
+from src.logger import setup_logging
+from src.parsers import load_sandbox_config, parsing_mbpp_tasks
+from src.sandbox.sandbox import Sandbox
 
 
 def main() -> int:
@@ -25,8 +22,8 @@ def main() -> int:
             LLMClient(), Extractor(), Sandbox(sandbox_cfg), "solution.json"
         )
 
-        output = agent.run(tasks[98])  # between 0 and 426
-        print("result for task =", output.model_dump_json(indent=4))
+        agent.run(tasks[98])  # between 0 and 426
+        # print("result for task =", output.model_dump_json(indent=4))
 
         agent.client.session.close()
 
