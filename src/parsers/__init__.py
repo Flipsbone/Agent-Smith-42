@@ -1,8 +1,7 @@
-from .task_input import parsing_mbpp_tasks
-from .sandbox_config_parser import load_sandbox_config
-
+from src.parsers.sandbox_config_parser import load_sandbox_config
+from src.parsers.task_input import parsing_mbpp_tasks
 
 __all__ = [
-    "parsing_mbpp_tasks",
-    "load_sandbox_config"
+    "load_sandbox_config",
+    "parsing_mbpp_tasks"
 ]
