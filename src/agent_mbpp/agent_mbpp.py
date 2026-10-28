@@ -1,9 +1,10 @@
 
 import logging
 import time
+from collections.abc import Callable
 from enum import Enum
 from functools import wraps
-from typing import Any, Callable
+from typing import Any
 
 from src.agent_mbpp.llm_client import LLMClient
 from src.errors import LLMClientError
@@ -28,6 +29,10 @@ Please provide your Thought and a ```python code block.
     NoCode = """
 Observation: No Python code block detected.
 Write some code within a ```python block to continue.
+"""
+    CodeCrash = """
+Observation: Your python code is crashing.
+Here is the stderr:\n
 """
 
 
@@ -58,6 +63,14 @@ class MBPPAgent:
         self.llm_no_answer: Message = Message(
             role=Role.USER,
             content=Answer.NoAnswer.value
+        )
+        self.llm_no_code = Message(
+            role=Role.USER,
+            content=Answer.NoCode.value
+        )
+        self.llm_code_crash = Message(
+            role=Role.USER,
+            content=Answer.CodeCrash.value
         )
 
     @staticmethod
@@ -135,11 +148,13 @@ def add(a: int, b: int) -> int:
     def get_code(self, answer: str) -> str | Message:
         code = self.extractor.extract_code(answer)
         if code is None:
-            return Message(
-                role=Role.USER,
-                content=Answer.NoCode.value
-            )
+            return self.llm_no_code
         return code
+
+    def custom_append(self, messages: list[Message], stderr: str) -> None:
+        temp_mess = self.llm_code_crash.model_copy()
+        temp_mess.content += stderr
+        messages.append(temp_mess)
 
     @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
@@ -157,11 +172,17 @@ def add(a: int, b: int) -> int:
                 messages.append(code)
                 continue
 
-            print(code)
+            print(f"Code: {code}")
             stdout, stderr, output_status = self.sandbox.execute(code)
+            print(
+                f"\n========\nOutputStatus runned: {output_status}\n=======\n"
+            )
+            if output_status is ExitStatus.CRASH:
+                self.custom_append(messages, stderr)
+                continue
             result_asserts = self.sandbox.run_asserts(task.test_list)
             for each_assert in result_asserts:
-                print(each_assert.status)
+                print(f"Assert status: {each_assert.status}")
                 if each_assert.status != ExitStatus.VALID:
                     new_prompt = f"""
                     The code executed was incorrect,
@@ -194,4 +215,5 @@ def add(a: int, b: int) -> int:
             messages.append(Message(role=Role.USER, content=obs_msg))
 
         return self._generate_solution(task, self.client.steps, "", "")
+        # for the last call must call sandbox.execute with final_answer
         # add stderr output if error of max iteration
