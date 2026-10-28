@@ -1,23 +1,24 @@
 
+import logging
 import os
 import time
+from collections.abc import Iterator
+from typing import Any
+
 import dotenv
-import logging
-
-from typing import Iterator, Any
 from pydantic import ValidationError
-from requests import Session, Response, RequestException
+from requests import RequestException, Response, Session
 
-from ..errors import LLMClientError
-from ..models import (
+from src.errors import LLMClientError
+from src.models import (
+    ActionOnError,
+    ErrorResponse,
+    LLMParamaters,
+    Message,
     MyResponse,
     Role,
-    Message,
-    LLMParamaters,
-    ErrorResponse,
-    ActionOnError,
-    StepMetrics
-    )
+    StepMetrics,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -187,4 +188,4 @@ if __name__ == "__main__":
         )
 
     answer = client.call_llm([message])
-    print(answer)
+    # print(answer)
