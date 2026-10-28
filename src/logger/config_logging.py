@@ -60,7 +60,7 @@ def get_logging_config(
 
 
 def setup_logging(
-        log_dir: Path | None = None, default_level: str = "INFO") -> None:
+        log_dir: Path | None = None, default_level: str = "CRITICAL") -> None:
     """
     Applies the logging configuration using dictConfig.
     """

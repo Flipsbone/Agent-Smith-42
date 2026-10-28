@@ -9,8 +9,7 @@ from enum import Enum
 from types import ModuleType
 
 from src.models import SandboxConfig
-
-from .white_list import builtins_whitelist
+from src.sandbox.white_list import builtins_whitelist
 
 logger = logging.getLogger(__name__)
 

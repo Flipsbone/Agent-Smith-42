@@ -1,5 +1,5 @@
 
-from . import StepMetrics
+from src.models.step_metrics import StepMetrics
 
 from datetime import datetime
 from typing import List, Optional
