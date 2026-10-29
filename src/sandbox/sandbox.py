@@ -88,7 +88,7 @@ class Sandbox:
         else:
             raise ImportError(f"Blocked import of {module_name}")
 
-    def _final_answer(self, final_code: str) -> str:
+    def _final_answer(self, final_code: str) -> None:
         self.finished = True
         self.final_code = final_code
 

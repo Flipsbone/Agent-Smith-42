@@ -40,7 +40,8 @@ it crashes with the following assert:
                 """
     AssertPassed = """
 The code is working fine.
-Now you must call the function final answer function with the code you produced.
+Now you must call the function final answer
+function with the code you produced.
 EX: final_answer('''CODE_YOU_MADE''')
 """
 
@@ -86,6 +87,67 @@ class MBPPAgent:
             content=Answer.AssertCrash.value
         )
 
+    @init_timer
+    def run(self, task: MBPPTaskInput) -> SolutionOutput:
+
+        messages: list[Message] = self.get_message(task)
+
+        for _ in range(self.max_iteration):
+            llm_answer = self.handle_api_response(messages)
+            if llm_answer.content is self.llm_no_answer:
+                messages.append(llm_answer)
+                continue
+
+            code = self.get_code(llm_answer.content)
+            if isinstance(code, Message):
+                messages.append(code)
+                continue
+
+            _, stderr, output_status = self.sandbox.execute(code)
+            if output_status is ExitStatus.CRASH:
+                self.custom_append(messages, stderr)
+                continue
+
+            result_asserts = self.sandbox.run_asserts(task.test_list)
+            count_valid = 0
+            for asserts in result_asserts:
+                if asserts.status != ExitStatus.VALID:
+                    self.assert_message(
+                        messages,
+                        asserts.code_check,
+                        asserts.stderr
+                    )
+                else:
+                    count_valid += 1
+
+            if count_valid != len(result_asserts):
+                continue
+
+            if self.sandbox.finished is False:
+                messages.append(
+                    Message(
+                        role=Role.USER,
+                        content=Answer.AssertPassed.value
+                    )
+                )
+                continue
+            elif self.sandbox.finished:
+                return self._generate_solution(
+                    task,
+                    self.client.steps,
+                    self.sandbox.final_code,
+                    "",
+                    True
+                )
+
+        return self._generate_solution(
+            task,
+            self.client.steps,
+            "",
+            "",
+            False
+        )
+
     @staticmethod
     def _system_prompt() -> str:
         return (
@@ -101,31 +163,6 @@ If tests fail, fix the code and retry.
 Every response must contain a Python code block followed by `<end_code>`.
 '''
         )
-
-    def _generate_solution(
-            self,
-            task: MBPPTaskInput,
-            steps: list[StepMetrics],
-            solution: str,
-            error: str,
-            sucess: bool
-            ) -> SolutionOutput:
-
-        output = SolutionOutput(
-            task_id=str(task.task_id),
-            benchmark="mbpp",
-            success=sucess,
-            solution=solution,
-            iterations=max([s.step for s in steps]),
-            total_requests=self.client.total_requests,
-            total_input_tokens=sum([s.input_tokens for s in steps]),
-            total_output_tokens=sum([s.output_tokens for s in steps]),
-            total_time_seconds=time.time() - self.start_time,
-            steps=steps,
-            system_prompt=self._system_prompt(),
-            error=error
-        )
-        return output
 
     def get_message(self, task: MBPPTaskInput) -> list[Message]:
         content = task.task_definition + '\n' + task.function_definition
@@ -153,7 +190,12 @@ Every response must contain a Python code block followed by `<end_code>`.
         temp_mess.content += stderr
         messages.append(temp_mess)
 
-    def assert_message(self, messages: list[Message], code_check: str, stderr: str):
+    def assert_message(
+            self,
+            messages: list[Message],
+            code_check: str,
+            stderr: str
+    ) -> None:
         output_txt = f"""\n
 The code you runned:
 {code_check}
@@ -164,76 +206,27 @@ Here is the traceback:
         temp_mess.content += output_txt
         messages.append(temp_mess)
 
-    @init_timer
-    def run(self, task: MBPPTaskInput) -> SolutionOutput:
+    def _generate_solution(
+            self,
+            task: MBPPTaskInput,
+            steps: list[StepMetrics],
+            solution: str,
+            error: str,
+            sucess: bool
+            ) -> SolutionOutput:
 
-        messages: list[Message] = self.get_message(task)
-
-        for _ in range(self.max_iteration):
-            llm_answer = self.handle_api_response(messages)
-            if llm_answer.content is self.llm_no_answer:
-                messages.append(llm_answer)
-                continue
-
-            code = self.get_code(llm_answer.content)
-            if isinstance(code, Message):
-                messages.append(code)
-                continue
-
-            print(f"Code: {code}")
-            _, stderr, output_status = self.sandbox.execute(code)
-            print(
-                f"\n========\nOutputStatus runned: {output_status}\n stderr: {stderr}\n=======\n"
-            )
-            if output_status is ExitStatus.CRASH:
-                self.custom_append(messages, stderr)
-                continue
-
-            result_asserts = self.sandbox.run_asserts(task.test_list)
-            count_valid = 0
-            for asserts in result_asserts:
-                print(asserts.status)
-                print(asserts.stderr)
-                # should reset the mess list before here to clean the context
-                # of the AI
-                if asserts.status != ExitStatus.VALID:
-                    self.assert_message(
-                        messages,
-                        asserts.code_check,
-                        asserts.stderr
-                    )
-                else:
-                    count_valid += 1
-
-            if count_valid != len(result_asserts):
-                continue
-
-            print(f"Finished : {self.sandbox.finished}")
-            if self.sandbox.finished is False:
-                print("Telling LLM to call final answer")
-                messages.append(
-                    Message(
-                        role=Role.USER,
-                        content=Answer.AssertPassed.value
-                    )
-                )
-                continue
-            elif self.sandbox.finished:
-                print("==================")
-                print("Returning sucesfully")
-                print("==================")
-                return self._generate_solution(
-                    task,
-                    self.client.steps,
-                    self.sandbox.final_code,
-                    "",
-                    True
-                )
-
-        return self._generate_solution(
-            task,
-            self.client.steps,
-            "",
-            "",
-            False
+        output = SolutionOutput(
+            task_id=str(task.task_id),
+            benchmark="mbpp",
+            success=sucess,
+            solution=solution,
+            iterations=max([s.step for s in steps]),
+            total_requests=self.client.total_requests,
+            total_input_tokens=sum([s.input_tokens for s in steps]),
+            total_output_tokens=sum([s.output_tokens for s in steps]),
+            total_time_seconds=time.time() - self.start_time,
+            steps=steps,
+            system_prompt=self._system_prompt(),
+            error=error
         )
+        return output
