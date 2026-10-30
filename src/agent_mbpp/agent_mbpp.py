@@ -40,9 +40,11 @@ it crashes with the following assert:
                 """
     AssertPassed = """
 The code is working fine.
-Now you must call the function `final_answer(final_code: str)` with the code you produced.
+Now you must call the function `final_answer(final_code: str)`
+with the code you produced.
 Pass the code as a triple-quoted string to the function.
-You must write valid Python code in a ```python block ending with ``` and `<end_code>`.
+You must write
+valid Python code in a ```python block ending with ``` and `<end_code>`.
 
 Example:
 ```python
@@ -129,6 +131,7 @@ class MBPPAgent:
                     )
                 )
                 continue
+
             elif self.sandbox.finished:
                 print("==========")
                 print("Returning with Sucess")
@@ -141,13 +144,9 @@ class MBPPAgent:
                     True
                 )
 
-        return self._generate_solution(
-            task,
-            self.client.steps,
-            "",
-            "",
-            False
-        )
+        return self._generate_solution(task, self.client.steps)
+        # to see how to handle properly the Error var each time
+        # passing "" by default for now
 
     def assert_check(
             self,
@@ -241,9 +240,9 @@ Here is the traceback:
             self,
             task: MBPPTaskInput,
             steps: list[StepMetrics],
-            solution: str,
-            error: str,
-            sucess: bool
+            solution: str = "",
+            error: str = "",
+            sucess: bool = False
             ) -> SolutionOutput:
 
         output = SolutionOutput(
