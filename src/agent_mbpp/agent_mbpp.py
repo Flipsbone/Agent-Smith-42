@@ -16,7 +16,7 @@ from src.models import (
     SolutionOutput,
     StepMetrics,
 )
-from src.sandbox.sandbox import ExitStatus, Sandbox
+from src.sandbox.sandbox import AssertOutput, ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +40,14 @@ it crashes with the following assert:
                 """
     AssertPassed = """
 The code is working fine.
-Now you must call the function final answer
-function with the code you produced.
-EX: final_answer('''CODE_YOU_MADE''')
+Now you must call the function `final_answer(final_code: str)` with the code you produced.
+Pass the code as a triple-quoted string to the function.
+You must write valid Python code in a ```python block ending with ``` and `<end_code>`.
+
+Example:
+```python
+final_answer(\"\"\"def your_function():
+    return True\"\"\")
 """
 
 
@@ -94,8 +99,8 @@ class MBPPAgent:
 
         for _ in range(self.max_iteration):
             llm_answer = self.handle_api_response(messages)
-            if llm_answer.content is self.llm_no_answer:
-                messages.append(llm_answer)
+            if llm_answer is None or llm_answer.content is None:
+                messages.append(self.llm_no_answer)
                 continue
 
             code = self.get_code(llm_answer.content)
@@ -103,27 +108,20 @@ class MBPPAgent:
                 messages.append(code)
                 continue
 
-            _, stderr, output_status = self.sandbox.execute(code)
+            stdout, stderr, output_status = self.sandbox.execute(code)
             if output_status is ExitStatus.CRASH:
-                self.custom_append(messages, stderr)
+                self.custom_append(messages, stderr, stdout)
                 continue
 
             result_asserts = self.sandbox.run_asserts(task.test_list)
-            count_valid = 0
-            for asserts in result_asserts:
-                if asserts.status != ExitStatus.VALID:
-                    self.assert_message(
-                        messages,
-                        asserts.code_check,
-                        asserts.stderr
-                    )
-                else:
-                    count_valid += 1
-
-            if count_valid != len(result_asserts):
+            if self.assert_check(result_asserts, messages) is False:
                 continue
 
+            print("Sandbox finished ?", self.sandbox.finished)
             if self.sandbox.finished is False:
+                print("==========")
+                print("Telling llm to call final_answer")
+                print("==========")
                 messages.append(
                     Message(
                         role=Role.USER,
@@ -132,6 +130,9 @@ class MBPPAgent:
                 )
                 continue
             elif self.sandbox.finished:
+                print("==========")
+                print("Returning with Sucess")
+                print("==========")
                 return self._generate_solution(
                     task,
                     self.client.steps,
@@ -147,6 +148,25 @@ class MBPPAgent:
             "",
             False
         )
+
+    def assert_check(
+            self,
+            result_asserts: list[AssertOutput],
+            messages: list[Message]
+    ) -> bool:
+        count_valid = 0
+        for asserts in result_asserts:
+            print("Status assert", asserts.status)
+            print("STDERR assert", asserts.stderr)
+            if asserts.status != ExitStatus.VALID:
+                self.assert_message(
+                    messages,
+                    asserts.code_check,
+                    asserts.stderr
+                )
+            else:
+                count_valid += 1
+        return count_valid == len(result_asserts)
 
     @staticmethod
     def _system_prompt() -> str:
@@ -170,24 +190,34 @@ Every response must contain a Python code block followed by `<end_code>`.
         user = Message(role=Role.USER, content=content)
         return [system, user]
 
-    def handle_api_response(self,  messages: list[Message]) -> Message:
+    def handle_api_response(self,  messages: list[Message]) -> Message | None:
         try:
             api_response = self.client.call_llm(messages)
         except LLMClientError as e:
             raise LLMClientError(f"LLM execution failed: {e}")
-        if api_response is None:
-            return self.llm_no_answer
         return api_response
 
     def get_code(self, answer: str) -> str | Message:
+        print("LLm Answer:", answer)
         code = self.extractor.extract_code(answer)
+        print("LLm CODE:", code)
         if code is None:
             return self.llm_no_code
         return code
 
-    def custom_append(self, messages: list[Message], stderr: str) -> None:
+    def custom_append(
+            self,
+            messages: list[Message],
+            stderr: str,
+            stdout: str
+    ) -> None:
         temp_mess = self.llm_code_crash.model_copy()
-        temp_mess.content += stderr
+        if temp_mess.content is not None:
+            temp_mess.content += stderr
+            temp_mess.content += f"""
+Here is the stdout:
+{stdout}
+"""
         messages.append(temp_mess)
 
     def assert_message(
@@ -202,8 +232,9 @@ The code you runned:
 Here is the traceback:
 {stderr}
 """
-        temp_mess = self.llm_assert_crash
-        temp_mess.content += output_txt
+        temp_mess = self.llm_assert_crash.model_copy()
+        if temp_mess.content is not None:
+            temp_mess.content += output_txt
         messages.append(temp_mess)
 
     def _generate_solution(

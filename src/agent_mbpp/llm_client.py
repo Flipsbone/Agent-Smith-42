@@ -27,7 +27,7 @@ class LLMClient:
 
     def __init__(
             self,
-            model: str = "openrouter/free",
+            model: str = "deepseek/deepseek-v4.1-flash-1017",
             url: str = "https://openrouter.ai/api/v1/chat/completions",
             max_retries: int = 3
             ) -> None:

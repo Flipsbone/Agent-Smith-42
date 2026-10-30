@@ -23,5 +23,6 @@ builtins_whitelist = {
         'range',
         'type',
         'sum',
-        'set'
+        'set',
+        'sorted'
         }
