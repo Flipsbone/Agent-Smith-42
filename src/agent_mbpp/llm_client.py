@@ -89,7 +89,10 @@ class LLMClient:
 
     def _build_request(self, messages: list[Message]) -> dict[str, Any]:
         self.parameters.messages = messages
-        headers = {"Authorization": f"Bearer {self.api_key}"}
+        headers = {
+             "Authorization": f"Bearer {self.api_key}",
+             "X-OpenRouter-Cache-Clear": "true"
+                }
         parameters = self.parameters.model_dump(mode="json")
 
         return {
