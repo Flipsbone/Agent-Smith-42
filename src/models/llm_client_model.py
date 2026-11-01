@@ -25,7 +25,7 @@ class Role(str, Enum):
 
 class Message(BaseModel):
     role: Role
-    content: str | None
+    content: str | None = None
     reasoning: str | None = Field(default=None)
 
 
