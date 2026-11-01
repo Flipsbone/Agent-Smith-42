@@ -24,5 +24,6 @@ builtins_whitelist = {
         'type',
         'sum',
         'set',
-        'sorted'
+        'sorted',
+        'zip'
         }

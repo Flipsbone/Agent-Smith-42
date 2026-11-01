@@ -10,24 +10,27 @@ from pydantic import ValidationError
 from requests import RequestException, Response, Session
 
 from src.errors import LLMClientError
-from src.models import (
+from src.models.llm_client_model import (
     ActionOnError,
     ErrorResponse,
     LLMParamaters,
     Message,
     MyResponse,
     Role,
-    StepMetrics,
 )
+from src.models.step_metrics import StepMetrics
 
 logger = logging.getLogger(__name__)
 
 
 class LLMClient:
 
+    # model: str = "google/gemma-4-26b-a4b-it:free",
+    # to see because not wokring fow now
+
     def __init__(
             self,
-            model: str = "deepseek/deepseek-v4.1-flash-1017",
+            model: str = "openrouter/free",
             url: str = "https://openrouter.ai/api/v1/chat/completions",
             max_retries: int = 3
             ) -> None:
@@ -188,4 +191,4 @@ if __name__ == "__main__":
         )
 
     answer = client.call_llm([message])
-    # print(answer)
+    print(answer)
