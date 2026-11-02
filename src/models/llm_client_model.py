@@ -32,11 +32,8 @@ class Message(BaseModel):
 class LLMParamaters(BaseModel):
     model: str
     messages: list[Message]
-    temperature: int
+    temperature: float
     max_tokens: int
-    top_p: float
-    frequency_penalty: int
-    presence_penalty: int
     stop: list[str] = ["<end_code>"]
 
 

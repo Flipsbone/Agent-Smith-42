@@ -1,13 +1,13 @@
-
 import logging
 import os
 import time
+import dotenv
+
 from collections.abc import Iterator
 from typing import Any
 
-import dotenv
 from pydantic import ValidationError
-from requests import RequestException, Response, Session
+from requests import HTTPError, RequestException, Response, Session
 
 from src.errors import LLMClientError
 from src.models.llm_client_model import (
@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-
     # model: str = "google/gemma-4-26b-a4b-it:free",
     # to see because not wokring fow now
 
@@ -36,17 +35,15 @@ class LLMClient:
             ) -> None:
         dotenv.load_dotenv()
 
-        self.model: str = model if model else "openrouter/free"
-        if not url:
-            self.url = "https://openrouter.ai/api/v1/chat/completions"
-        else:
-            self.url = url
+        self.model: str = model
+        self.url: str = url
         self.max_retries: int = max_retries
 
         self.total_requests: int = 0
-        self.session: Session = Session()
         self.steps: list[StepMetrics] = []
         self.parameters: LLMParamaters = self._init_parameters()
+
+        self.session: Session = Session()
         self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
         self.api_key: str = self._get_next_api_key()
 
@@ -56,9 +53,6 @@ class LLMClient:
             messages=[],
             temperature=0,
             max_tokens=1000,
-            top_p=0.1,
-            frequency_penalty=0,
-            presence_penalty=0,
             stop=["<end_code>"]
             )
 
@@ -81,23 +75,26 @@ class LLMClient:
             return ErrorResponse.model_validate_json(
                 response.content).error.message
         except ValidationError:
-            print("code is not used.")
-            return response.text
+            return response.text or ""
 
     def _get_next_api_key(self) -> str:
         try:
-            return next(self.api_key_iterator)
+            api_key = next(self.api_key_iterator)
+
+            self.session.headers.update({
+                "Authorization": f"Bearer {api_key}"
+            })
+            return api_key
+
         except StopIteration:
-            raise LLMClientError("No available API_KEY.") from None
+            raise LLMClientError("No available API_KEY.")
 
     def _build_request(self, messages: list[Message]) -> dict[str, Any]:
         self.parameters.messages = messages
-        headers = {"Authorization": f"Bearer {self.api_key}"}
         parameters = self.parameters.model_dump(mode="json")
 
         return {
             "url": self.url,
-            "headers": headers,
             "json": parameters,
             "timeout": (5, 60)
             }
@@ -106,22 +103,24 @@ class LLMClient:
         status = response.status_code
         error_msg = self._extract_error(response)
 
-        if status in {401, 402, 429}:
-            logger.warning(f"Code {status} ({error_msg}) -> switching API key")
-            return ActionOnError.SWITCH_KEY
+        match response.status_code:
+            case 401 | 402 | 429:
+                logger.warning(f"Code {status} ({error_msg}) ->switch API key")
+                return ActionOnError.SWITCH_KEY
 
-        elif 500 <= status < 600 or status == 408:
-            logger.warning(f"Code {status} ({error_msg}) -> server error")
-            return ActionOnError.RETRY
+            case _ if 500 <= status < 600 or status == 408:
+                logger.warning(f"Code {status} ({error_msg}) -> server error")
+                return ActionOnError.RETRY
 
-        raise LLMClientError(f"(Code {status}): {error_msg}")
+            case _:
+                raise LLMClientError(f"(Code {status}): {error_msg}")
 
-    def _save_step(self, response: MyResponse, time: float) -> None:
+    def _save_step(self, response: MyResponse, elapsed_time: float) -> None:
         step = StepMetrics(
-            step=0,
+            step=len(self.steps) + 1,
             input_tokens=response.usage.prompt_tokens,
             output_tokens=response.usage.completion_tokens,
-            request_time_ms=time,
+            request_time_ms=elapsed_time,
             api_url=self.url
         )
         self.steps.append(step)
@@ -131,14 +130,17 @@ class LLMClient:
 
         try:
             response = self.session.post(**self._build_request(messages))
-        except RequestException as e:
-            logger.warning("Network error: %s", e)
-            return ActionOnError.RETRY
-
-        if response.ok:
+            response.raise_for_status()
             return response
 
-        return self._handle_error(response)
+        except HTTPError as e:
+            if e.response is not None:
+                return self._handle_error(e.response)
+            raise LLMClientError("HTTP error")
+
+        except RequestException as e:
+            logger.warning(f"Network error: {e}")
+            return ActionOnError.RETRY
 
     def _post_with_retry(self, messages: list[Message]) -> Response:
         retries = 0
@@ -151,6 +153,8 @@ class LLMClient:
                 case ActionOnError.RETRY:
                     retries += 1
                     logger.warning(f"Retry ({retries}/{self.max_retries})")
+                    if retries < self.max_retries:
+                        time.sleep(2)
 
                 case ActionOnError.SWITCH_KEY:
                     self.api_key = self._get_next_api_key()
@@ -164,16 +168,13 @@ class LLMClient:
         try:
             response = MyResponse.model_validate_json(http_response.content)
             self._save_step(response, (time.time() - start))
-            logger.debug(
-                "Response:\n%s",
-                response.model_dump_json(indent=4)
-            )
+            logger.debug(f"Response:\n {response.model_dump_json(indent=4)}")
         except ValidationError as e:
             for error in e.errors():
                 field = ".".join(map(str, error["loc"]))
                 message = error["msg"]
-
-            logger.warning(f"Invalid API response format: {field}: {message}")
+                logger.warning("Invalid API response format: "
+                               f"{field}: {message}")
             return None
 
         if not response.choices:
