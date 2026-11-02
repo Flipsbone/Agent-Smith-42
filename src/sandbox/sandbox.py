@@ -24,7 +24,7 @@ class ExitStatus(Enum):
 class AssertOutput:
     code_check: str
     status: ExitStatus
-    stderr: str | None = None
+    stderr: str
 
 
 class Sandbox:
@@ -88,9 +88,9 @@ class Sandbox:
         else:
             raise ImportError(f"Blocked import of {module_name}")
 
-    def _final_answer(self, answer: str) -> None:
-        self.final_value = answer
+    def _final_answer(self, final_code: str) -> None:
         self.finished = True
+        self.final_code = final_code
 
     def execute(
         self,
@@ -131,6 +131,7 @@ class Sandbox:
                     build = AssertOutput(
                         each_check,
                         ExitStatus.VALID,
+                        ""
                     )
                 except BaseException:  # noqa: BLE001
                     build = AssertOutput(

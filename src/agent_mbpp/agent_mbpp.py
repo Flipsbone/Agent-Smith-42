@@ -1,6 +1,10 @@
 
 import logging
 import time
+from collections.abc import Callable
+from enum import Enum
+from functools import wraps
+from typing import Any
 
 from src.agent_mbpp.llm_client import LLMClient
 from src.errors import LLMClientError
@@ -12,9 +16,49 @@ from src.models import (
     SolutionOutput,
     StepMetrics,
 )
-from src.sandbox.sandbox import ExitStatus, Sandbox
+from src.sandbox.sandbox import AssertOutput, ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
+
+
+class Answer(Enum):
+    NoAnswer = """
+Observation: Your previous response was empty.
+Please provide your Thought and a ```python code block.
+"""
+    NoCode = """
+Observation: No Python code block detected.
+Write some code within a ```python block to continue.
+"""
+    CodeCrash = """
+Observation: Your python code is crashing.
+Here is the stderr:\n
+"""
+    AssertCrash = """
+The code executed was incorrect,
+it crashes with the following assert:
+                """
+    AssertPassed = """
+The code is working fine.
+Now you must call the function `final_answer(final_code: str)`
+with the code you produced.
+Pass the code as a triple-quoted string to the function.
+You must write
+valid Python code in a ```python block ending with ``` and `<end_code>`.
+
+Example:
+```python
+final_answer(\"\"\"def your_function():
+    return True\"\"\")
+"""
+
+
+def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
+    @wraps(run)
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+        self.start_time = time.time()
+        return run(self, *args, **kwargs)
+    return wrapper
 
 
 class MBPPAgent:
@@ -32,7 +76,96 @@ class MBPPAgent:
         self.output_file: str = output_file
 
         self.start_time: float = 0
-        self.max_iteration: int = 3
+        self.max_iteration: int = 10
+        self.llm_no_answer: Message = Message(
+            role=Role.USER,
+            content=Answer.NoAnswer.value
+        )
+        self.llm_no_code = Message(
+            role=Role.USER,
+            content=Answer.NoCode.value
+        )
+        self.llm_code_crash = Message(
+            role=Role.USER,
+            content=Answer.CodeCrash.value
+        )
+        self.llm_assert_crash = Message(
+            role=Role.USER,
+            content=Answer.AssertCrash.value
+        )
+
+    @init_timer
+    def run(self, task: MBPPTaskInput) -> SolutionOutput:
+
+        messages: list[Message] = self.get_message(task)
+
+        for _ in range(self.max_iteration):
+            llm_answer = self.handle_api_response(messages)
+            if llm_answer is None or llm_answer.content is None:
+                messages.append(self.llm_no_answer)
+                continue
+
+            code = self.get_code(llm_answer.content)
+            if isinstance(code, Message):
+                messages.append(code)
+                continue
+
+            stdout, stderr, output_status = self.sandbox.execute(code)
+            if output_status is ExitStatus.CRASH:
+                self.custom_append(messages, stderr, stdout)
+                continue
+
+            result_asserts = self.sandbox.run_asserts(task.test_list)
+            if self.assert_check(result_asserts, messages) is False:
+                continue
+
+            print("Sandbox finished ?", self.sandbox.finished)
+            if self.sandbox.finished is False:
+                print("==========")
+                print("Telling llm to call final_answer")
+                print("==========")
+                messages.append(
+                    Message(
+                        role=Role.USER,
+                        content=Answer.AssertPassed.value
+                    )
+                )
+                continue
+
+            elif self.sandbox.finished:
+                print("==========")
+                print("Returning with Sucess")
+                print("==========")
+                return self._generate_solution(
+                    task,
+                    self.client.steps,
+                    self.sandbox.final_code,
+                    "",
+                    True
+                )
+
+        return self._generate_solution(task, self.client.steps)
+        # to see how to handle properly the Error var each time
+        # passing "" by default for now
+
+    def assert_check(
+            self,
+            result_asserts: list[AssertOutput],
+            messages: list[Message]
+    ) -> bool:
+        count_valid = 0
+        for asserts in result_asserts:
+            print("Status assert", asserts.status)
+            print("STDERR assert", asserts.stderr)
+            if asserts.status != ExitStatus.VALID:
+                self.assert_message(
+                    messages,
+                    asserts.code_check,
+                    asserts.stderr
+                )
+            else:
+                count_valid += 1
+        return count_valid == len(result_asserts)
 
     @staticmethod
     def _system_prompt() -> str:
@@ -46,39 +179,76 @@ Your code runs in a sandbox. You receive stdout and stderr.
 
 If tests fail, fix the code and retry.
 
-Once the solution is verified, call `final_answer(code)` with the
-complete Python function source as a string.
-
 Every response must contain a Python code block followed by `<end_code>`.
-
-Example:
-
-Step 1 - Generate the function:
-```python
-def add(a: int, b: int) -> int:
-    return a + b```<end_code>
-
-Step 2 - Submit the final solution:
-```python
-final_answer("""
-def add(a: int, b: int) -> int:
-    return a + b
-""")```<end_code>
 '''
         )
+
+    def get_message(self, task: MBPPTaskInput) -> list[Message]:
+        content = task.task_definition + '\n' + task.function_definition
+        system = Message(role=Role.SYSTEM, content=self._system_prompt())
+        user = Message(role=Role.USER, content=content)
+        return [system, user]
+
+    def handle_api_response(self,  messages: list[Message]) -> Message | None:
+        try:
+            api_response = self.client.call_llm(messages)
+        except LLMClientError as e:
+            raise LLMClientError(f"LLM execution failed: {e}")
+        return api_response
+
+    def get_code(self, answer: str) -> str | Message:
+        print("LLm Answer:", answer)
+        code = self.extractor.extract_code(answer)
+        print("LLm CODE:", code)
+        if code is None:
+            return self.llm_no_code
+        return code
+
+    def custom_append(
+            self,
+            messages: list[Message],
+            stderr: str,
+            stdout: str
+    ) -> None:
+        temp_mess = self.llm_code_crash.model_copy()
+        if temp_mess.content is not None:
+            temp_mess.content += stderr
+            temp_mess.content += f"""
+Here is the stdout:
+{stdout}
+"""
+        messages.append(temp_mess)
+
+    def assert_message(
+            self,
+            messages: list[Message],
+            code_check: str,
+            stderr: str
+    ) -> None:
+        output_txt = f"""\n
+The code you runned:
+{code_check}
+Here is the traceback:
+{stderr}
+"""
+        temp_mess = self.llm_assert_crash.model_copy()
+        if temp_mess.content is not None:
+            temp_mess.content += output_txt
+        messages.append(temp_mess)
 
     def _generate_solution(
             self,
             task: MBPPTaskInput,
             steps: list[StepMetrics],
-            solution: str,
-            error: str
+            solution: str = "",
+            error: str = "",
+            sucess: bool = False
             ) -> SolutionOutput:
 
         output = SolutionOutput(
             task_id=str(task.task_id),
             benchmark="mbpp",
-            success=(solution != ""),
+            success=sucess,
             solution=solution,
             iterations=max([s.step for s in steps]),
             total_requests=self.client.total_requests,
@@ -90,85 +260,3 @@ def add(a: int, b: int) -> int:
             error=error
         )
         return output
-
-    def run(self, task: MBPPTaskInput) -> SolutionOutput:
-        self.start_time = time.time()
-        content = task.task_definition + '\n' + task.function_definition
-
-        logger.info("new mbpp task: %s", content)
-
-        system = Message(role=Role.SYSTEM, content=self._system_prompt())
-        user = Message(role=Role.USER, content=content)
-        messages: list[Message] = [system, user]
-
-        for i in range(self.max_iteration):
-            logger.info("llm call (%d/%d)", (i + 1), self.max_iteration)
-            try:
-                api_response = self.client.call_llm(messages)
-            except LLMClientError as e:
-                logger.error(f"LLM execution failed: {e}")
-                raise LLMClientError(f"LLM execution failed: {e}")
-
-            if api_response is None:
-                obs_msg = (
-                    "Observation: Your previous response was empty. "
-                    "Please provide your Thought and a ```python code block."
-                )
-                logger.debug("api_response is None")
-                logger.debug("adding obs_msg : %s", obs_msg)
-                messages.append(Message(role=Role.USER, content=obs_msg))
-                continue
-
-            messages.append(api_response)
-
-            code = self.extractor.extract_code(api_response.content)
-            if not code:
-                obs_msg = (
-                    "Observation: No Python code block detected. "
-                    "Write some code within a ```python block to continue."
-                )
-                logger.debug("No code extracted.")
-                logger.debug("adding obs_msg : %s", obs_msg)
-                messages.append(Message(role=Role.USER, content=obs_msg))
-                continue
-
-            logger.info("Extract code :\n%s", code)
-
-            stdout, stderr, output_status = self.sandbox.execute(code)
-            # print(f"out: {stdout}, err: {stderr}, status: {output_status}")
-            result_asserts = self.sandbox.run_asserts(task.test_list)
-            for each_assert in result_asserts:
-                print(each_assert.status)
-                if each_assert.status != ExitStatus.VALID:
-                    new_prompt = f"""
-                    The code executed was incorrect,
-                    it crashes with the following assert:
-                    \n
-                    {each_assert.code_check}
-                    \n
-                    Here is the traceback:
-                    {each_assert.stderr}
-                    """
-                    messages.append(
-                        Message(
-                            role=Role.USER,
-                            content=new_prompt
-                        )
-                    )
-                    # add to the message all the required element
-                    continue
-
-            if output_status == ExitStatus.FINISHED:
-                return self._generate_solution(
-                    task, self.client.steps, self.sandbox.final_value, "")
-
-            output = stdout + stderr  # differencier stdout et stderr pour
-            # le llm, ex: stdout: "all the stdout, stderr: "all the stderr"
-            if not output:
-                output = ("Code executed successfully with no output."
-                          "Use final_answer() to finish.")
-
-            obs_msg = f"Observation:\n{output}"
-            messages.append(Message(role=Role.USER, content=obs_msg))
-
-        return self._generate_solution(task, self.client.steps, "", stderr)

@@ -22,5 +22,8 @@ builtins_whitelist = {
         'len',
         'range',
         'type',
-        'sum'
+        'sum',
+        'set',
+        'sorted',
+        'zip'
         }
