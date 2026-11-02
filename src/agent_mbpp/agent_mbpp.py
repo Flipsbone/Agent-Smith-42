@@ -77,22 +77,14 @@ class MBPPAgent:
 
         self.start_time: float = 0
         self.max_iteration: int = 10
-        self.llm_no_answer: Message = Message(
-            role=Role.USER,
-            content=Answer.NoAnswer.value
-        )
-        self.llm_no_code = Message(
-            role=Role.USER,
-            content=Answer.NoCode.value
-        )
-        self.llm_code_crash = Message(
-            role=Role.USER,
-            content=Answer.CodeCrash.value
-        )
-        self.llm_assert_crash = Message(
-            role=Role.USER,
-            content=Answer.AssertCrash.value
-        )
+        self.llm_no_answer = self._create_message(Answer.NoAnswer)
+        self.llm_no_code = self._create_message(Answer.NoCode)
+        self.llm_code_crash = self._create_message(Answer.CodeCrash)
+        self.llm_assert_crash = self._create_message(Answer.AssertCrash)
+
+    @staticmethod
+    def _create_message(answer: Answer) -> Message:
+        return Message(role=Role.USER, content=answer.value)
 
     @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
