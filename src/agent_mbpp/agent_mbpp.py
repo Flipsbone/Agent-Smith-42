@@ -77,33 +77,14 @@ class MBPPAgent:
 
         self.start_time: float = 0
         self.max_iteration: int = 10
-        self.llm_no_answer: Message = Message(
-            role=Role.USER,
-            content=Answer.NoAnswer.value
-        )
-        self.llm_no_code = Message(
-            role=Role.USER,
-            content=Answer.NoCode.value
-        )
-        self.llm_code_crash = Message(
-            role=Role.USER,
-            content=Answer.CodeCrash.value
-        )
-        self.llm_assert_crash = Message(
-            role=Role.USER,
-            content=Answer.AssertCrash.value
-        )
+        self.llm_no_answer = self._create_message(Answer.NoAnswer)
+        self.llm_no_code = self._create_message(Answer.NoCode)
+        self.llm_code_crash = self._create_message(Answer.CodeCrash)
+        self.llm_assert_crash = self._create_message(Answer.AssertCrash)
 
     @staticmethod
-    def save_solution(
-            solution: SolutionOutput,
-            filepath: str = "solution.json"
-            ) -> None:
-        with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(solution.model_dump_json(indent=4))
-        # maybe to add each solution in a bigger class
-        # that adds all the solution in a list and write
-        # them all at once
+    def _create_message(answer: Answer) -> Message:
+        return Message(role=Role.USER, content=answer.value)
 
     @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
@@ -193,6 +174,59 @@ If tests fail, fix the code and retry.
 Every response must contain a Python code block followed by `<end_code>`.
 '''
         )
+
+    def get_message(self, task: MBPPTaskInput) -> list[Message]:
+        content = task.task_definition + '\n' + task.function_definition
+        system = Message(role=Role.SYSTEM, content=self._system_prompt())
+        user = Message(role=Role.USER, content=content)
+        return [system, user]
+
+    def handle_api_response(self,  messages: list[Message]) -> Message | None:
+        try:
+            api_response = self.client.call_llm(messages)
+        except LLMClientError as e:
+            raise LLMClientError(f"LLM execution failed: {e}")
+        return api_response
+
+    def get_code(self, answer: str) -> str | Message:
+        print("LLm Answer:", answer)
+        code = self.extractor.extract_code(answer)
+        print("LLm CODE:", code)
+        if code is None:
+            return self.llm_no_code
+        return code
+
+    def custom_append(
+            self,
+            messages: list[Message],
+            stderr: str,
+            stdout: str
+    ) -> None:
+        temp_mess = self.llm_code_crash.model_copy()
+        if temp_mess.content is not None:
+            temp_mess.content += stderr
+            temp_mess.content += f"""
+Here is the stdout:
+{stdout}
+"""
+        messages.append(temp_mess)
+
+    def assert_message(
+            self,
+            messages: list[Message],
+            code_check: str,
+            stderr: str
+    ) -> None:
+        output_txt = f"""\n
+The code you runned:
+{code_check}
+Here is the traceback:
+{stderr}
+"""
+        temp_mess = self.llm_assert_crash.model_copy()
+        if temp_mess.content is not None:
+            temp_mess.content += output_txt
+        messages.append(temp_mess)
 
     def get_message(self, task: MBPPTaskInput) -> list[Message]:
         content = task.task_definition + '\n' + task.function_definition
