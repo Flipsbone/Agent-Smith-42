@@ -86,6 +86,17 @@ class MBPPAgent:
     def _create_message(answer: Answer) -> Message:
         return Message(role=Role.USER, content=answer.value)
 
+    @staticmethod
+    def save_solution(
+            solution: SolutionOutput,
+            filepath: str = "solution.json"
+            ) -> None:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(solution.model_dump_json(indent=4))
+        # maybe to add each solution in a bigger class
+        # that adds all the solution in a list and write
+        # them all at once
+
     @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
 
