@@ -2,11 +2,11 @@
 import logging
 import time
 from collections.abc import Callable
-from enum import Enum
 from functools import wraps
 from typing import Any
 
 from src.agent_mbpp.llm_client import LLMClient
+from src.enums import Answer
 from src.errors import LLMClientError
 from src.extractor.extractor import Extractor
 from src.models import (
@@ -19,58 +19,6 @@ from src.models import (
 from src.sandbox.sandbox import AssertOutput, ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
-
-
-class Answer(Enum):
-    NoAnswer = """
-Observation: Your previous response was empty.
-Please provide some python code within a ```python block ```.
-"""
-
-    NoCode = """
-Observation: No Python code block detected.
-Write some code within a ```python block ```.
-"""
-
-    CodeCrash = """
-Observation: Your python code is crashing.
-Here is the stderr:\n
-"""
-
-    AssertCrash = """
-The code executed was incorrect,
-it crashes with the following assert:
-"""
-
-    AssertPassed = """
-The code is working fine.
-Now you must call the function `final_answer(final_code: str)`
-with the code you produced.
-Pass the code as a triple-quoted string to the function.
-You must write valid Python code in a ```python block ```.
-
-Example:
-```python
-final_answer(\"\"\"def your_function():
-    return True\"\"\")
-"""
-
-    SystemPrompt = """
-You are a Python agent solving MBPP tasks.
-Write executable Python code in a ```python block ending with
-```. NO comments, NO docstrings, NO explanations.
-Your code runs in a sandbox. You receive stdout and stderr.
-If tests fail, fix the code and retry.
-Every response must contain a Python code block.
-"""
-
-
-def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
-    @wraps(run)
-    def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-        self.start_time = time.time()
-        return run(self, *args, **kwargs)
-    return wrapper
 
 
 class MBPPAgent:
@@ -95,21 +43,12 @@ class MBPPAgent:
         self.llm_assert_crash = self._create_message(Answer.AssertCrash)
 
     @staticmethod
-    def _create_message(answer: Answer | str) -> Message:
-        if isinstance(answer, Answer):
-            return Message(role=Role.USER, content=answer.value)
-        return Message(role=Role.USER, content=answer)
-
-    @staticmethod
-    def save_solution(
-            solution: SolutionOutput,
-            filepath: str = "solution.json"
-            ) -> None:
-        with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(solution.model_dump_json(indent=4))
-        # maybe to add each solution in a bigger class
-        # that adds all the solution in a list and write
-        # them all at once
+    def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
+        @wraps(run)
+        def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+            self.start_time = time.time()
+            return run(self, *args, **kwargs)
+        return wrapper
 
     @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
@@ -164,6 +103,23 @@ class MBPPAgent:
         return self._generate_solution(task, self.client.steps)
         # to see how to handle properly the Error var each time
         # passing "" by default for now
+
+    @staticmethod
+    def _create_message(answer: Answer | str) -> Message:
+        if isinstance(answer, Answer):
+            return Message(role=Role.USER, content=answer.value)
+        return Message(role=Role.USER, content=answer)
+
+    @staticmethod
+    def save_solution(
+            solution: SolutionOutput,
+            filepath: str = "solution.json"
+            ) -> None:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(solution.model_dump_json(indent=4))
+        # maybe to add each solution in a bigger class
+        # that adds all the solution in a list and write
+        # them all at once
 
     def assert_check(
             self,

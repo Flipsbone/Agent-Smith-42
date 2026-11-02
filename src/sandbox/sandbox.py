@@ -4,27 +4,13 @@ import logging
 import sys
 import traceback
 from collections.abc import Callable
-from dataclasses import dataclass
-from enum import Enum
 from types import ModuleType
 
+from src.enums import AssertOutput, ExitStatus
 from src.models import SandboxConfig
 from src.sandbox.white_list import builtins_whitelist
 
 logger = logging.getLogger(__name__)
-
-
-class ExitStatus(Enum):
-    VALID = "No error occurs."
-    CRASH = "Error occurs"
-    FINISHED = "Finished the whole exercise"
-
-
-@dataclass
-class AssertOutput:
-    code_check: str
-    status: ExitStatus
-    stderr: str
 
 
 class Sandbox:
