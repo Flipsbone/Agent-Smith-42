@@ -24,32 +24,44 @@ logger = logging.getLogger(__name__)
 class Answer(Enum):
     NoAnswer = """
 Observation: Your previous response was empty.
-Please provide your Thought and a ```python code block.
+Please provide some python code within a ```python block ```.
 """
+
     NoCode = """
 Observation: No Python code block detected.
-Write some code within a ```python block to continue.
+Write some code within a ```python block ```.
 """
+
     CodeCrash = """
 Observation: Your python code is crashing.
 Here is the stderr:\n
 """
+
     AssertCrash = """
 The code executed was incorrect,
 it crashes with the following assert:
-                """
+"""
+
     AssertPassed = """
 The code is working fine.
 Now you must call the function `final_answer(final_code: str)`
 with the code you produced.
 Pass the code as a triple-quoted string to the function.
-You must write
-valid Python code in a ```python block ending with ``` and `<end_code>`.
+You must write valid Python code in a ```python block ```.
 
 Example:
 ```python
 final_answer(\"\"\"def your_function():
     return True\"\"\")
+"""
+
+    SystemPrompt = """
+You are a Python agent solving MBPP tasks.
+Write executable Python code in a ```python block ending with
+```. NO comments, NO docstrings, NO explanations.
+Your code runs in a sandbox. You receive stdout and stderr.
+If tests fail, fix the code and retry.
+Every response must contain a Python code block.
 """
 
 
@@ -83,8 +95,10 @@ class MBPPAgent:
         self.llm_assert_crash = self._create_message(Answer.AssertCrash)
 
     @staticmethod
-    def _create_message(answer: Answer) -> Message:
-        return Message(role=Role.USER, content=answer.value)
+    def _create_message(answer: Answer | str) -> Message:
+        if isinstance(answer, Answer):
+            return Message(role=Role.USER, content=answer.value)
+        return Message(role=Role.USER, content=answer)
 
     @staticmethod
     def save_solution(
@@ -170,26 +184,10 @@ class MBPPAgent:
                 count_valid += 1
         return count_valid == len(result_asserts)
 
-    @staticmethod
-    def _system_prompt() -> str:
-        return (
-            '''You are a Python agent solving MBPP tasks.
-
-Write executable Python code in a ```python block ending with
-``` and `<end_code>`. NO comments, NO docstrings and NO explanations.
-
-Your code runs in a sandbox. You receive stdout and stderr.
-
-If tests fail, fix the code and retry.
-
-Every response must contain a Python code block followed by `<end_code>`.
-'''
-        )
-
     def get_message(self, task: MBPPTaskInput) -> list[Message]:
         content = task.task_definition + '\n' + task.function_definition
-        system = Message(role=Role.SYSTEM, content=self._system_prompt())
-        user = Message(role=Role.USER, content=content)
+        system = self._create_message(Answer.SystemPrompt)
+        user = self._create_message(content)
         return [system, user]
 
     def handle_api_response(self,  messages: list[Message]) -> Message | None:
@@ -259,7 +257,7 @@ Here is the traceback:
             total_output_tokens=sum([s.output_tokens for s in steps]),
             total_time_seconds=time.time() - self.start_time,
             steps=steps,
-            system_prompt=self._system_prompt(),
+            system_prompt=Answer.SystemPrompt.value,
             error=error
         )
         return output

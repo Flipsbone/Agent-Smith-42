@@ -23,7 +23,7 @@ def main() -> int:
         )
 
         # between 0 and 426
-        output = agent.run(tasks[100])
+        output = agent.run(tasks[243])
         agent.save_solution(output)
 
         agent.client.session.close()
