@@ -1,12 +1,12 @@
 
 import logging
 import time
-from collections.abc import Callable
-from enum import Enum
-from functools import wraps
-from typing import Any
 
+# from collections.abc import Callable
+# from functools import wraps
+# from typing import Any
 from src.agent_mbpp.llm_client import LLMClient
+from src.enums import Answer
 from src.errors import LLMClientError
 from src.extractor.extractor import Extractor
 from src.models import (
@@ -21,58 +21,6 @@ from src.sandbox.sandbox import AssertOutput, ExitStatus, Sandbox
 logger = logging.getLogger(__name__)
 
 
-class Answer(Enum):
-    NoAnswer = """
-Observation: Your previous response was empty.
-Please provide some python code within a ```python block ```.
-"""
-
-    NoCode = """
-Observation: No Python code block detected.
-Write some code within a ```python block ```.
-"""
-
-    CodeCrash = """
-Observation: Your python code is crashing.
-Here is the stderr:\n
-"""
-
-    AssertCrash = """
-The code executed was incorrect,
-it crashes with the following assert:
-"""
-
-    AssertPassed = """
-The code is working fine.
-Now you must call the function `final_answer(final_code: str)`
-with the code you produced.
-Pass the code as a triple-quoted string to the function.
-You must write valid Python code in a ```python block ```.
-
-Example:
-```python
-final_answer(\"\"\"def your_function():
-    return True\"\"\")```
-"""
-
-    SystemPrompt = """
-You are a Python agent solving MBPP tasks.
-Write executable Python code in a ```python block ending with
-```. NO comments, NO docstrings, NO explanations.
-Your code runs in a sandbox. You receive stdout and stderr.
-If tests fail, fix the code and retry.
-Every response must contain a Python code block.
-"""
-
-
-def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
-    @wraps(run)
-    def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-        self.start_time = time.time()
-        return run(self, *args, **kwargs)
-    return wrapper
-
-
 class MBPPAgent:
 
     def __init__(
@@ -82,6 +30,7 @@ class MBPPAgent:
             sandbox: Sandbox,
             output_file: str
             ) -> None:
+
         self.client: LLMClient = client
         self.extractor: Extractor = extractor
         self.sandbox: Sandbox = sandbox
@@ -94,76 +43,77 @@ class MBPPAgent:
         self.llm_code_crash = self._create_message(Answer.CodeCrash)
         self.llm_assert_crash = self._create_message(Answer.AssertCrash)
 
-    @staticmethod
-    def _create_message(answer: Answer | str) -> Message:
-        if isinstance(answer, Answer):
-            return Message(role=Role.USER, content=answer.value)
-        return Message(role=Role.USER, content=answer)
+    # @staticmethod
+    # def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
+    #     @wraps(run)
+    #     def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+    #         self.start_time = time.time()
+    #         return run(self, *args, **kwargs)
+    #     return wrapper
 
-    @staticmethod
-    def save_solution(
-            solution: SolutionOutput,
-            filepath: str = "solution.json"
-            ) -> None:
-        with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(solution.model_dump_json(indent=4))
-        # maybe to add each solution in a bigger class
-        # that adds all the solution in a list and write
-        # them all at once
-
-    @init_timer
+    # @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
+        self.start_time = time.time()
 
-        messages: list[Message] = self.get_message(task)
+        task_content = f"{task.task_definition}\n{task.function_definition}"
+        system = self._create_message(Answer.SystemPrompt.value, Role.SYSTEM)
+        user = self._create_message(task_content)
+        messages: list[Message] = [system, user]
 
         for _ in range(self.max_iteration):
-            llm_answer = self.handle_api_response(messages)
-            if llm_answer is None or llm_answer.content is None:
+            try:
+                llm_answer = self.client.call_llm(messages)
+            except LLMClientError as e:
+                logger.error(f"Error LLM client : {e}")
+                return self._generate_solution(
+                    task=task,
+                    steps=self.client.steps,
+                    error=str(e),
+                )
+
+            if llm_answer is None or not llm_answer.content:
                 messages.append(self.llm_no_answer)
                 continue
 
-            code = self.get_code(llm_answer.content)
-            if isinstance(code, Message):
-                messages.append(code)
+            code = self.extractor.extract_code(llm_answer.content)
+            if not code:
+                messages.append(self.llm_no_code)
                 continue
 
             stdout, stderr, output_status = self.sandbox.execute(code)
             if output_status is ExitStatus.CRASH:
-                self.custom_append(messages, stderr, stdout)
+                self.crash_message(messages, stderr, stdout)
                 continue
 
             result_asserts = self.sandbox.run_asserts(task.test_list)
             if self.assert_check(result_asserts, messages) is False:
                 continue
 
-            print("Sandbox finished ?", self.sandbox.finished)
             if self.sandbox.finished is False:
-                print("==========")
-                print("Telling llm to call final_answer")
-                print("==========")
-                messages.append(
-                    Message(
-                        role=Role.USER,
-                        content=Answer.AssertPassed.value
-                    )
-                )
+                messages.append(self._create_message(Answer.AssertPassed))
                 continue
 
-            elif self.sandbox.finished:
-                print("==========")
-                print("Returning with Sucess")
-                print("==========")
-                return self._generate_solution(
-                    task,
-                    self.client.steps,
-                    self.sandbox.final_code,
-                    "",
-                    True
-                )
+            return self._generate_solution(
+                task,
+                self.client.steps,
+                self.sandbox.final_code,
+                success=True
+            )
 
-        return self._generate_solution(task, self.client.steps)
-        # to see how to handle properly the Error var each time
-        # passing "" by default for now
+        return self._generate_solution(
+            task=task,
+            steps=self.client.steps,
+            error="Max iterations reached without calling final_answer.",
+        )
+
+    @staticmethod
+    def _create_message(
+        answer: Answer | str,
+        role: Role = Role.USER
+    ) -> Message:
+        if isinstance(answer, Answer):
+            return Message(role=role, content=answer.value)
+        return Message(role=role, content=answer)
 
     def assert_check(
             self,
@@ -172,8 +122,6 @@ class MBPPAgent:
     ) -> bool:
         count_valid = 0
         for asserts in result_asserts:
-            print("Status assert", asserts.status)
-            print("STDERR assert", asserts.stderr)
             if asserts.status != ExitStatus.VALID:
                 self.assert_message(
                     messages,
@@ -184,28 +132,7 @@ class MBPPAgent:
                 count_valid += 1
         return count_valid == len(result_asserts)
 
-    def get_message(self, task: MBPPTaskInput) -> list[Message]:
-        content = task.task_definition + '\n' + task.function_definition
-        system = self._create_message(Answer.SystemPrompt)
-        user = self._create_message(content)
-        return [system, user]
-
-    def handle_api_response(self,  messages: list[Message]) -> Message | None:
-        try:
-            api_response = self.client.call_llm(messages)
-        except LLMClientError as e:
-            raise LLMClientError(f"LLM execution failed: {e}")
-        return api_response
-
-    def get_code(self, answer: str) -> str | Message:
-        print("LLm Answer:", answer)
-        code = self.extractor.extract_code(answer)
-        print("LLm CODE:", code)
-        if code is None:
-            return self.llm_no_code
-        return code
-
-    def custom_append(
+    def crash_message(
             self,
             messages: list[Message],
             stderr: str,
@@ -238,26 +165,35 @@ Here is the traceback:
         messages.append(temp_mess)
 
     def _generate_solution(
-            self,
-            task: MBPPTaskInput,
-            steps: list[StepMetrics],
-            solution: str = "",
-            error: str = "",
-            sucess: bool = False
-            ) -> SolutionOutput:
-
-        output = SolutionOutput(
+        self,
+        task: MBPPTaskInput,
+        steps: list[StepMetrics],
+        solution: str = "",
+        error: str = "",
+        success: bool = False,
+    ) -> SolutionOutput:
+        return SolutionOutput(
             task_id=str(task.task_id),
             benchmark="mbpp",
-            success=sucess,
+            success=success,
             solution=solution,
-            iterations=max([s.step for s in steps]),
+            iterations=len(steps),
             total_requests=self.client.total_requests,
-            total_input_tokens=sum([s.input_tokens for s in steps]),
-            total_output_tokens=sum([s.output_tokens for s in steps]),
-            total_time_seconds=time.time() - self.start_time,
+            total_input_tokens=sum(s.input_tokens for s in steps),
+            total_output_tokens=sum(s.output_tokens for s in steps),
+            total_time_seconds=round(time.time() - self.start_time, 2),
             steps=steps,
             system_prompt=Answer.SystemPrompt.value,
-            error=error
+            error=error or None
         )
-        return output
+
+    @staticmethod
+    def save_solution(
+            solution: SolutionOutput,
+            filepath: str = "solution.json"
+            ) -> None:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(solution.model_dump_json(indent=4))
+        # maybe to add each solution in a bigger class
+        # that adds all the solution in a list and write
+        # them all at once
