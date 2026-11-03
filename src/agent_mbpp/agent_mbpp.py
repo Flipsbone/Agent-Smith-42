@@ -52,7 +52,7 @@ You must write valid Python code in a ```python block ```.
 Example:
 ```python
 final_answer(\"\"\"def your_function():
-    return True\"\"\")
+    return True\"\"\")```
 """
 
     SystemPrompt = """
