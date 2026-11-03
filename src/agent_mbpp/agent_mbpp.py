@@ -75,9 +75,9 @@ class MBPPAgent:
                 messages.append(self.llm_no_answer)
                 continue
 
-            code = self.get_code(llm_answer.content)
-            if isinstance(code, Message):
-                messages.append(code)
+            code = self.extractor.extract_code(llm_answer.content)
+            if not code:
+                messages.append(self.llm_no_code)
                 continue
 
             stdout, stderr, output_status = self.sandbox.execute(code)
@@ -138,12 +138,6 @@ class MBPPAgent:
         except LLMClientError as e:
             raise LLMClientError(f"LLM execution failed: {e}")
         return api_response
-
-    def get_code(self, answer: str) -> str | Message:
-        code = self.extractor.extract_code(answer)
-        if code is None:
-            return self.llm_no_code
-        return code
 
     def crash_message(
             self,
