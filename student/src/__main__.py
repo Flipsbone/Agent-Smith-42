@@ -13,10 +13,12 @@ def main() -> int:
     setup_logging()
     logger = logging.getLogger(__name__)
     logger.info("Starting the application Agent...")
-    sandbox_cfg = load_sandbox_config("configs/sandbox_config.json")
+    sandbox_cfg = load_sandbox_config("../configs/sandbox_config.json")
 
     try:
-        tasks_file = "moulinette/moulinette/mbpp/data/sanitized_tasks.json"
+        tasks_file = (
+            "../moulinette/moulinette/mbpp/data/sanitized_tasks.json"
+        )
         tasks = parsing_mbpp_tasks(tasks_file)
         agent = MBPPAgent(
             LLMClient(), Extractor(), Sandbox(sandbox_cfg), "solution.json"
