@@ -132,13 +132,6 @@ class MBPPAgent:
                 count_valid += 1
         return count_valid == len(result_asserts)
 
-    def handle_api_response(self,  messages: list[Message]) -> Message | None:
-        try:
-            api_response = self.client.call_llm(messages)
-        except LLMClientError as e:
-            raise LLMClientError(f"LLM execution failed: {e}")
-        return api_response
-
     def crash_message(
             self,
             messages: list[Message],
