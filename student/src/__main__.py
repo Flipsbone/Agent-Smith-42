@@ -5,17 +5,21 @@ from src.agent_mbpp import LLMClient, MBPPAgent
 from src.errors import AgentError
 from src.extractor.extractor import Extractor
 from src.logger import setup_logging
-from src.parsers import load_sandbox_config, parsing_mbpp_tasks
+from src.parsers import (
+    SandboxConfigManager,
+    parsing_mbpp_tasks
+)
 from src.sandbox.sandbox import Sandbox
 
 
 def main() -> int:
-    setup_logging()
-    logger = logging.getLogger(__name__)
-    logger.info("Starting the application Agent...")
-    sandbox_cfg = load_sandbox_config("../configs/sandbox_config.json")
-
     try:
+        setup_logging()
+        logger = logging.getLogger(__name__)
+        logger.info("Starting the application Agent...")
+        config_manager = SandboxConfigManager("../configs/sandbox_config.json")
+        sandbox_cfg = config_manager.get_config()
+
         tasks_file = (
             "../moulinette/moulinette/mbpp/data/sanitized_tasks.json"
         )

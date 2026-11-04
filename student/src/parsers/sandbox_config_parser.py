@@ -1,17 +1,33 @@
-import json
 import logging
+from pathlib import Path
+from pydantic import ValidationError
 
-from src.models.sandbox_config import SandboxConfig
+from src.errors import SandboxConfigError
+from src.models.sandbox_config import SandboxConfig, SecureSandboxConfig
 
 logger = logging.getLogger(__name__)
 
 
-def load_sandbox_config(file_path: str) -> SandboxConfig:
-    try:
-        if file_path:
-            with open(file_path, 'r') as file:
-                config_dict = json.load(file)
-            return SandboxConfig.model_validate(config_dict)
-    except Exception as e:
-        logger.warning("File error occurred: %s", e)
-    return SandboxConfig()
+class SandboxConfigManager:
+
+    def __init__(self, file_path: str) -> None:
+        self.path = Path(file_path)
+        self.config_dir = self.path.parent
+
+    def get_config(self) -> SecureSandboxConfig:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+
+            if not self.path.exists():
+                self.path.write_text(
+                    SandboxConfig().model_dump_json(indent=4),
+                    encoding="utf-8",
+                )
+                logger.info(f"Created configuration file {self.path}")
+
+            return SecureSandboxConfig.model_validate_json(
+                self.path.read_text(encoding="utf-8"),
+                strict=True,
+            )
+        except (OSError, ValidationError, PermissionError) as error:
+            raise SandboxConfigError(f"Configuration failure: {error}")

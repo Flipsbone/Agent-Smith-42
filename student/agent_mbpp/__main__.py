@@ -7,7 +7,10 @@ from src.extractor.extractor import Extractor
 from src.sandbox.sandbox import Sandbox
 from src.errors import AgentError
 from src.logger import setup_logging
-from src.parsers import load_sandbox_config, parsing_mbpp_tasks
+from src.parsers import (
+    SandboxConfigManager,
+    parsing_mbpp_tasks
+)
 
 
 def main() -> int:
@@ -34,8 +37,9 @@ def main() -> int:
 
         client = LLMClient(model=args.model_name, url=args.provider_url)
         extractor = Extractor()
-        sandbox_cfg = load_sandbox_config("../configs/sandbox_config.json")
-        sandbox = Sandbox(sandbox_cfg)
+        config_manager = SandboxConfigManager("../configs/sandbox_config.json")
+        sandbox_config = config_manager.get_config()
+        sandbox = Sandbox(sandbox_config)
 
         mbpp_agent = MBPPAgent(
             client=client,
@@ -58,8 +62,11 @@ def main() -> int:
         logger.warning("Manual interruption by the user.")
         return 130
     finally:
-        if mbpp_agent and hasattr(mbpp_agent, "client"):
-            mbpp_agent.client.session.close()
+        try:
+            if mbpp_agent and mbpp_agent.client and mbpp_agent.client.session:
+                mbpp_agent.client.session.close()
+        except AttributeError:
+            pass
 
 
 if __name__ == "__main__":

@@ -47,6 +47,7 @@ clean:
 	@rm -rf src/logs
 	@rm -rf cache
 	@rm -rf .venv
+	@rm -rf configs
 	@uv clean
 
 lint:
