@@ -11,19 +11,19 @@ Here are some Models and Providers that works together:
 This is for open router:
     model = "openrouter/free"
     url = "https://openrouter.ai/api/v1/chat/completions"
-    api_key format: OPEN_API_KEY_1
-    api_key format: OPEN_API_KEY_2
+    api_key format: OPENROUTER_API_KEY_1
+    api_key format: OPENROUTER_API_KEY_2
     ect ...
 
 This is for Google AI such as gemini ect:
     model = "gemini-3.5-flash"
     url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-    api_key format: GEMINI_API_KEY_1
-    api_key format: GEMINI_API_KEY_2
+    api_key format: GOOGLE_API_KEY_1
+    api_key format: GOOGLE_API_KEY_2
     ect ...
 
 This is for Mistral AI:
-    model = "mistral-large-latest"
+    model = "codestral-latest"
     url = "https://api.mistral.ai/v1/chat/completions"
     api_key format: MISTAL_API_KEY_1
     api_key format: MISTAL_API_KEY_2
