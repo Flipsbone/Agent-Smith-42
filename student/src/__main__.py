@@ -1,15 +1,16 @@
 import logging
 import sys
+import json
 
 from src.agent_mbpp import LLMClient, MBPPAgent
 from src.errors import AgentError
 from src.extractor.extractor import Extractor
 from src.logger import setup_logging
 from src.parsers import (
-    SandboxConfigManager,
-    parsing_mbpp_tasks
+    SandboxConfigManager
 )
 from src.sandbox.sandbox import Sandbox
+from src.models import MBPPTaskInput
 
 
 def main() -> int:
@@ -23,13 +24,13 @@ def main() -> int:
         tasks_file = (
             "../moulinette/moulinette/mbpp/data/sanitized_tasks.json"
         )
-        tasks = parsing_mbpp_tasks(tasks_file)
+        with open(tasks_file, encoding="utf-8") as tasks_stream:
+            tasks = json.load(tasks_stream)
+        task = MBPPTaskInput.model_validate(tasks[42])
         agent = MBPPAgent(
             LLMClient(), Extractor(), Sandbox(sandbox_cfg), "solution.json"
         )
-
-        # between 0 and 426
-        output = agent.run(tasks[42])
+        output = agent.run(task)
         agent.save_solution(output)
 
         agent.client.session.close()
