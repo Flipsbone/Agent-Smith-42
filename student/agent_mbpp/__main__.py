@@ -48,10 +48,10 @@ def main() -> int:
             output_file=args.output
         )
 
-        for task in parsing_mbpp_tasks(args.task_file):
-            output = mbpp_agent.run(task)
-            logger.info(output)
-            mbpp_agent.save_solution(output)
+        task = parsing_mbpp_tasks(args.task_file)
+        output = mbpp_agent.run(task)
+        logger.info(output)
+        mbpp_agent.save_solution(output)
 
         return 0
 
