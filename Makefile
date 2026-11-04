@@ -9,17 +9,17 @@ URL := <URL>
 
 
 run:
-	uv run -m src
+	cd student && uv run -m src
 
 install: Makefile
 	uv sync
 	mkdir -p cache
 
 run-mbpp:
-	uv run python -m src/agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	cd student && uv run python -m agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 run-swebench:
-	uv run python -m src/agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	cd student && uv run python -m agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 sandbox:
 	PYTHONPATH=src uv run python -m src.sandbox
@@ -47,13 +47,14 @@ clean:
 	@rm -rf src/logs
 	@rm -rf cache
 	@rm -rf .venv
+	@rm -rf configs
 	@uv clean
 
 lint:
-	uv run -m flake8 src && uv run -m mypy $(LINT_FLAG) src
+	cd student && uv run -m flake8 src && uv run -m mypy $(LINT_FLAG) src
 
 lint-strict:
-	uv run -m flake8 src && uv run -m mypy --strict src
+	cd student && uv run -m flake8 src && uv run -m mypy --strict src
 
 help:
 	@echo "Available commands:"
