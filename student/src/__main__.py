@@ -29,7 +29,10 @@ def main() -> int:
         )
 
         # between 0 and 426
-        output = agent.run(tasks[42])
+        for elt in tasks:
+            if elt.task_id == 299:
+                good = elt
+        output = agent.run(good)
         agent.save_solution(output)
 
         agent.client.session.close()
