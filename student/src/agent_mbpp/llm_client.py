@@ -84,6 +84,7 @@ class LLMClient:
             self.session.headers.update({
                 "Authorization": f"Bearer {api_key}"
             })
+            self.session.headers["Authorization"] = f"Bearer {api_key}"
             return api_key
 
         except StopIteration:

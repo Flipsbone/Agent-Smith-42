@@ -1,7 +1,7 @@
-
 import argparse
-
-from src.parsers.sandbox_config_parser import load_sandbox_config
+from src.parsers import (
+    SandboxConfigManager,
+)
 from src.sandbox.sandbox import Sandbox
 
 
@@ -16,8 +16,9 @@ def main() -> None:
 
     args = parser.parse_intermixed_args()  # to get sandbox config anywhere
 
-    sand_config = load_sandbox_config(args.sandbox_config_file)
-    sandbox = Sandbox(sand_config)
+    config_manager = SandboxConfigManager(args.sandbox_config_file)
+    sandbox_config = config_manager.get_config()
+    sandbox = Sandbox(sandbox_config)
 
     if args.mcp_stdio:
         pass

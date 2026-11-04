@@ -30,10 +30,10 @@ jobs:
         run: uv sync 
 
       - name: Run MyPy
-        run: uv run mypy src --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+        run: uv run mypy student --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
       - name: Run Flake8
-        run: uv run flake8 src
+        run: uv run flake8 student
 
       - name: Run Gitinette
         run: |

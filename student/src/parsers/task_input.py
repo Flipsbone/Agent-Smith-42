@@ -22,8 +22,12 @@ def parsing_mbpp_tasks(file: str) -> list[MBPPTaskInput]:
     if not file_content:
         raise ParsingError(f"File {file} is empty.")
 
-    if not isinstance(file_content, list):
-        raise ParsingError(f"Expected a list of tasks in {file}.")
+    if isinstance(file_content, dict):
+        file_content = [file_content]
+    elif not isinstance(file_content, list):
+        raise ParsingError(
+            f"Expected a task object or a list of tasks in {file}."
+        )
 
     for task in file_content:
         try:
