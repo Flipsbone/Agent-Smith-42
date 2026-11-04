@@ -36,7 +36,7 @@ class LLMClient:
         dotenv.load_dotenv()
 
         self.model: str = model
-        self.url: str = self._completion_url(url)
+        self.url: str = url
         self.max_retries: int = max_retries
 
         self.total_requests: int = 0
@@ -46,13 +46,6 @@ class LLMClient:
         self.session: Session = Session()
         self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
         self.api_key: str = self._get_next_api_key()
-
-    @staticmethod
-    def _completion_url(url: str) -> str:
-        normalized_url = url.rstrip("/")
-        if normalized_url.endswith("/chat/completions"):
-            return normalized_url
-        return f"{normalized_url}/chat/completions"
 
     def _init_parameters(self) -> LLMParamaters:
         return LLMParamaters(
