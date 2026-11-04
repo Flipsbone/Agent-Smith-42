@@ -1,3 +1,4 @@
+import sys
 import logging
 import logging.config
 from pathlib import Path
@@ -59,15 +60,12 @@ def get_logging_config(
     }
 
 
-def setup_logging(
-        log_dir: Path | None = None, default_level: str = "CRITICAL") -> None:
-    """
-    Applies the logging configuration using dictConfig.
-    """
-    if log_dir is None:
-        project_root = Path(__file__).resolve().parent.parent
-        log_dir = project_root / "logs"
-
-    log_dir.mkdir(parents=True, exist_ok=True)
-    config = get_logging_config(log_dir, default_level)
-    logging.config.dictConfig(config)
+def setup_logging(default_level: str = "CRITICAL") -> None:
+    try:
+        log_dir = Path(__file__).resolve().parents[3] / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        config = get_logging_config(log_dir, default_level)
+        logging.config.dictConfig(config)
+    except (OSError, ValueError) as error:
+        print("Warning: Impossible to configure logs in"
+              f" {log_dir} ({error}).", file=sys.stderr)

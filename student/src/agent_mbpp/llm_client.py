@@ -80,10 +80,6 @@ class LLMClient:
     def _get_next_api_key(self) -> str:
         try:
             api_key = next(self.api_key_iterator)
-
-            self.session.headers.update({
-                "Authorization": f"Bearer {api_key}"
-            })
             self.session.headers["Authorization"] = f"Bearer {api_key}"
             return api_key
 

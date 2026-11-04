@@ -37,7 +37,8 @@ def main() -> int:
 
         client = LLMClient(model=args.model_name, url=args.provider_url)
         extractor = Extractor()
-        config_manager = SandboxConfigManager("../configs/sandbox_config.json")
+        config_manager = SandboxConfigManager(
+            "../configs/sandbox_template.json")
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
 
