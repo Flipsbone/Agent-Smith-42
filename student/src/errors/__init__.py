@@ -3,11 +3,13 @@ from src.errors.exceptions import (
     LLMClientError,
     ParsingError,
     SandboxConfigError,
+    MbppAgentError,
 )
 
 __all__ = [
     "AgentError",
     "LLMClientError",
     "ParsingError",
-    "SandboxConfigError"
+    "SandboxConfigError",
+    "MbppAgentError"
 ]

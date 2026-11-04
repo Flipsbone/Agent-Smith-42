@@ -1,13 +1,9 @@
-
 import logging
 import time
-
-# from collections.abc import Callable
-# from functools import wraps
-# from typing import Any
+from pathlib import Path
 from src.agent_mbpp.llm_client import LLMClient
 from src.enums import Answer
-from src.errors import LLMClientError
+from src.errors import LLMClientError, MbppAgentError
 from src.extractor.extractor import Extractor
 from src.models import (
     MBPPTaskInput,
@@ -43,15 +39,6 @@ class MBPPAgent:
         self.llm_code_crash = self._create_message(Answer.CodeCrash)
         self.llm_assert_crash = self._create_message(Answer.AssertCrash)
 
-    # @staticmethod
-    # def init_timer(run: Callable[..., Any]) -> Callable[..., Any]:
-    #     @wraps(run)
-    #     def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-    #         self.start_time = time.time()
-    #         return run(self, *args, **kwargs)
-    #     return wrapper
-
-    # @init_timer
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
         self.start_time = time.time()
 
@@ -187,13 +174,15 @@ Here is the traceback:
             error=error or None
         )
 
-    @staticmethod
     def save_solution(
-            solution: SolutionOutput,
-            filepath: str = "solution.json"
+            self,
+            solution: SolutionOutput
             ) -> None:
-        with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(solution.model_dump_json(indent=4))
-        # maybe to add each solution in a bigger class
-        # that adds all the solution in a list and write
-        # them all at once
+        try:
+            target_file = Path(self.output_file)
+            cache_dir = target_file.parent
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            with open(target_file, 'w', encoding='utf-8') as f:
+                f.write(solution.model_dump_json(indent=4))
+        except (OSError, PermissionError) as error:
+            raise MbppAgentError(f"Configuration failure: {error}")

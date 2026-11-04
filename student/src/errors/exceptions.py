@@ -12,3 +12,7 @@ class ParsingError(AgentError):
 
 class SandboxConfigError(AgentError):
     """Raised when the config as face a problem."""
+
+
+class MbppAgentError(AgentError):
+    """Raised when the config as face a problem."""
