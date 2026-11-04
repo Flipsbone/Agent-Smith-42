@@ -24,8 +24,9 @@ logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    # model: str = "google/gemma-4-26b-a4b-it:free",
-    # to see because not wokring fow now
+
+            # model: str = "gemini-3.5-flash",
+            # url: str = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
 
     def __init__(
             self,
