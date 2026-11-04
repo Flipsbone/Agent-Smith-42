@@ -1,6 +1,6 @@
 
 from enum import Enum, auto
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class ErrorDetail(BaseModel):
