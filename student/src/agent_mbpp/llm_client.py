@@ -1,11 +1,11 @@
 import logging
 import os
 import time
-import dotenv
-
 from collections.abc import Iterator
+from enum import Enum
 from typing import Any
 
+import dotenv
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 
@@ -22,16 +22,33 @@ from src.models.step_metrics import StepMetrics
 
 logger = logging.getLogger(__name__)
 
+class ApiUrl(Enum):
+    MISTRAL = "https://api.mistral.ai/v1/chat/completions"
+    OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
+    GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+
+class DefaultModel(Enum):
+    MISTRAL = "codestral-latest"
+    OPENROUTER = "openrouter/free"
+    GOOGLE = "gemini-3.5-flash"
+
+class ApiKeyFormat(Enum):
+    MISTRAL = "MISTAL_API_KEY"
+    OPENROUTER = "OPENROUTER_API_KEY"
+    GOOGLE = "GOOGLE_API_KEY"
 
 class LLMClient:
 
             # model: str = "gemini-3.5-flash",
             # url: str = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
 
+            # model = "codestral-latest",
+            # url = "https://api.mistral.ai/v1/chat/completions",
+
     def __init__(
             self,
-            model: str = "openrouter/free",
-            url: str = "https://openrouter.ai/api/v1/chat/completions",
+            model: str = DefaultModel.OPENROUTER.value,
+            url: str = ApiUrl.OPENROUTER.value,
             max_retries: int = 3
             ) -> None:
         dotenv.load_dotenv()
