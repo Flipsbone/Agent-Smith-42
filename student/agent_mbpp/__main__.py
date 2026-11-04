@@ -37,7 +37,8 @@ def main() -> int:
 
         client = LLMClient(model=args.model_name, url=args.provider_url)
         extractor = Extractor()
-        config_manager = SandboxConfigManager("../configs/sandbox_config.json")
+        config_manager = SandboxConfigManager(
+            "../configs/sandbox_template.json")
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
 
@@ -48,10 +49,10 @@ def main() -> int:
             output_file=args.output
         )
 
-        for task in parsing_mbpp_tasks(args.task_file):
-            output = mbpp_agent.run(task)
-            logger.info(output)
-            mbpp_agent.save_solution(output)
+        task = parsing_mbpp_tasks(args.task_file)
+        output = mbpp_agent.run(task)
+        logger.info(output)
+        mbpp_agent.save_solution(output)
 
         return 0
 
