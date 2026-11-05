@@ -67,3 +67,66 @@ Dans une requête HTTP (notamment en POST), le payload correspond au corps (body
   ],
   "top_p": 0.1
 }
+
+# 🔒 Secure Python Sandbox
+
+*sandbox* permet d'exécuter du code non sécurisé en toute sécurité. 
+Il s'appuie sur une liste blanche (*whitelist*) stricte des fonctions natives (`builtins`) et un intercepteur d'importation dynamique (`_secure_importer`) pour bloquer l'accès non autorisé au système et aux modules sensibles.  
+
+## Architecture et Étapes d'Implémentation
+
+Voici comment l'environnement d'exécution isolé est construit à travers la méthode `_create_restricted_env` :
+
+### 1. Récupération des built-ins officiels de Python
+On commence par dupliquer le dictionnaire des fonctions natives de Python (officiel) pour pouvoir le filtrer sans modifier l'environnement global de l'application :
+```python
+orig_builtins = dict(builtins.__dict__)
+```
+
+### 2. Personnalisation de l'importation (`__import__`)
+On remplace la fonction d'importation native par notre propre intercepteur sécurisé (`_secure_importer`) :
+```python
+orig_builtins["__import__"] = self._secure_importer
+```
+Cette étape permet de vérifier si un module demandé appartient à notre liste de modules autorisés (`self.safe_modules`), garantissant qu'aucun module système sensible ou non validé ne puisse être chargé.
+
+### 3. Protection et Immuabilité avec `MappingProxyType`
+Avant de finaliser l'environnement, on filtre les fonctions non désirées selon notre liste blanche, puis on encapsule le tout :
+* **`MappingProxyType`** : Encapsule les dictionnaires internes en **proxies en lecture seule** (`safe_builtins`). Cela garantit l'immuabilité externe — empêchant le code sandboxé de réinjecter des fonctions dangereuses comme `open` ou de modifier les built-ins à la volée — tout en reflétant dynamiquement les mises à jour internes.
+
+
+sandbox>>> __builtins__["FAKING_IT"] = "Je peux modifier l'environnement de la sandbox !"
+sandbox>>> print(__builtins__)
+tu verras le nouveau builtin /!\ donc non securiser 
+
+
+### 4. Création de l'environnement d'exécution final
+Enfin, on retourne le dictionnaire d'exécution restreint combinant les built-ins sécurisés et les outils spécifiques à l'agent (comme le *Function Calling* pour récupérer la réponse finale) :
+
+```python
+return {
+    "__builtins__": safe_builtins,
+    "final_answer": self._final_answer
+}
+```
+*Note : Étant donné que nous concevons un agent conversationnel, l'exposition de `"final_answer": self._final_answer` permet au code exécuté dans la sandbox de communiquer proprement son résultat final à l'application parente. Function Calling*
+
+
+### Méthode `execute`
+Ensuite on permet a utilisateur de pouvoir executer son code dans un environement securise juste a laide d une simple chaine de caractere STR . grace a la methode :
+``def execute(
+    self,
+    code_str: str
+) -> tuple[str, str, ExitStatus]:``
+
+
+Cette méthode permet d'exécuter du code Python dynamique de manière sécurisée et d'en capturer les résultats.
+
+1. **Création de tampons virtuels (`io.StringIO`)** : 
+   Des fichiers temporaires en mémoire (RAM) sont créés pour intercepter les affichages (`print`) et les erreurs (`stderr`) du code, évitant qu'ils ne s'impriment directement dans la console.
+2. **Redirection et exécution (`exec`)** : 
+   Le code est exécuté dans un environnement restreint (`self.restrict_env`) et ses sorties sont redirigées vers nos tampons. Si une erreur survient, elle est interceptée et stockée comme un plantage (`CRASH`).
+3. **Récupération des résultats** : 
+   Le contenu des tampons est lu sous forme de texte brut (`.getvalue()`) pour être retourné dans un tuple avec le statut final de l'exécution.
+
+

@@ -10,6 +10,7 @@ from src.models.sandbox_config import SandboxConfig
 from src.models.solution_output import SolutionOutput
 from src.models.step_metrics import StepMetrics
 from src.models.task_input import MBPPTaskInput, SWEBenchTaskInput
+from src.models.sandbox_model import ExecutionResult
 
 __all__ = [
     "ActionOnError",
@@ -22,5 +23,6 @@ __all__ = [
     "SWEBenchTaskInput",
     "SandboxConfig",
     "SolutionOutput",
-    "StepMetrics"
+    "StepMetrics",
+    "ExecutionResult"
 ]

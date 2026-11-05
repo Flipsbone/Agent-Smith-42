@@ -1,16 +1,12 @@
 import contextlib
 import io
 import logging
-import sys
+import builtins
 import traceback
-from collections.abc import Callable
-from types import ModuleType
-try:
-    from sandbox.white_list import builtins_whitelist
-except ModuleNotFoundError:
-    from white_list import builtins_whitelist
+from types import ModuleType, MappingProxyType
 from src.enums import AssertOutput, ExitStatus
 from src.models import SandboxConfig
+from src.models import ExecutionResult
 
 logger = logging.getLogger(__name__)
 
@@ -20,19 +16,22 @@ class Sandbox:
     def __init__(self, config: SandboxConfig) -> None:
         self.sandbox_config = config
         self.finished: bool = False
-        self.safe_modules: list[str] = self.sandbox_config.authorized_imports
+        self.safe_modules: list[str] = (
+            self.sandbox_config.sandbox.authorized_imports)
+        self.white_list: list[str] = (
+           self.sandbox_config.white_list.whitelist)
         self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
         while True:
             try:
                 user_input = input("sandbox>>> ")
-                output_stdout, output_stderr, _ = self.execute(user_input)
+                result = self.execute(user_input)
 
-                if output_stdout:
-                    print(output_stdout, end="")
-                if output_stderr:
-                    print(output_stderr, end="")
+                if result.stdout:
+                    print(result.stdout, end="")
+                if result.stderr:
+                    print(result.stderr, end="")
 
             except KeyboardInterrupt:
                 print("\nCTRl + D to exit")
@@ -42,18 +41,14 @@ class Sandbox:
                 break
 
     def _create_restricted_env(self) -> dict:
-        main = sys.modules["__main__"].__dict__
-
-        orig_builtins: dict[str, Callable[..., ModuleType]] = dict(
-            main["__builtins__"].__dict__
-            )
-
+        orig_builtins = dict(builtins.__dict__)
         orig_builtins["__import__"] = self._secure_importer
         for builtin in list(orig_builtins.keys()):
-            if builtin not in builtins_whitelist:
+            if builtin not in self.white_list:
                 del orig_builtins[builtin]
+        safe_builtins = MappingProxyType(orig_builtins)
         return {
-            "__builtins__": orig_builtins,
+            "__builtins__": safe_builtins,
             "final_answer": self._final_answer
             }
 
@@ -63,7 +58,7 @@ class Sandbox:
         globals: dict = {},
         locals: dict = {},
         fromlist: list = [],
-        level: int = (-1)
+        level: int = 0
     ) -> ModuleType:
         if module_name in self.safe_modules:
             return __import__(
@@ -83,7 +78,7 @@ class Sandbox:
     def execute(
         self,
         code_str: str
-    ) -> tuple[str, str, ExitStatus]:
+    ) -> ExecutionResult:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
         output_status = ExitStatus.VALID
@@ -104,7 +99,7 @@ class Sandbox:
         output_stdout = stdout_buf.getvalue()
         output_stderr = stderr_buf.getvalue()
 
-        return output_stdout, output_stderr, output_status
+        return ExecutionResult(output_stdout, output_stderr, output_status)
 
     def run_asserts(self, checks: list[str]) -> list[AssertOutput]:
 
