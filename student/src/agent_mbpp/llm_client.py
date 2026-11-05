@@ -26,7 +26,8 @@ logger = logging.getLogger(__name__)
 class ApiUrl(Enum):
     MISTRAL = "https://api.mistral.ai/v1/chat/completions"
     OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
-    GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    GOOGLE = "https://generativelanguage.googleapis.com" \
+        "/v1beta/openai/chat/completions"
 
 
 class DefaultModel(Enum):
