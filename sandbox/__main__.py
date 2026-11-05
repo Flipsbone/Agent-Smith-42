@@ -1,18 +1,18 @@
 import argparse
-from src.parsers import (
+from student.src.parsers import (
     SandboxConfigManager,
 )
-from src.sandbox.sandbox import Sandbox
+from sandbox.sandbox import Sandbox
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
 
-    parser.add_argument("sandbox_config_file", nargs="?", default='')
+    parser.add_argument("sandbox_config_file", nargs="?")
 
-    parser.add_argument("--mcp-stdio", type=str)
+    parser.add_argument("--mcp-stdio")
 
-    parser.add_argument("--mcp-server", type=str)
+    parser.add_argument("--mcp-server")
 
     args = parser.parse_intermixed_args()  # to get sandbox config anywhere
 

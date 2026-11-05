@@ -2,7 +2,7 @@ import logging
 import time
 from pathlib import Path
 from src.agent_mbpp.llm_client import LLMClient
-from src.enums import Answer
+from src.enums import Answer, AssertOutput, ExitStatus
 from src.errors import LLMClientError, MbppAgentError
 from src.extractor.extractor import Extractor
 from src.models import (
@@ -12,7 +12,7 @@ from src.models import (
     SolutionOutput,
     StepMetrics,
 )
-from src.sandbox.sandbox import AssertOutput, ExitStatus, Sandbox
+from sandbox.sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
 

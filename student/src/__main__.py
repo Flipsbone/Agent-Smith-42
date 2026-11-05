@@ -9,7 +9,7 @@ from src.logger import setup_logging
 from src.parsers import (
     SandboxConfigManager
 )
-from src.sandbox.sandbox import Sandbox
+from sandbox.sandbox import Sandbox
 from src.models import MBPPTaskInput
 
 
