@@ -26,7 +26,7 @@ class SandboxConfig(BaseModel):
     max_memory_mb: int = 512
 
 
-class BuiltinsConfig(BaseModel):
+class BuiltinsPolicy(BaseModel):
     whitelist: set[str] = Field(default_factory=lambda: {
         "True", "False", "None", "int", "float", "str", "bool",
         "list", "dict", "set", "tuple", "bytes", "bytearray", "complex",
@@ -43,23 +43,28 @@ class BuiltinsConfig(BaseModel):
     })
 
 
-class ForbiddenAtributes(BaseModel):
-    forbiddenattributes: list[str] = Field(
-        default_factory=lambda: [
-            "__bases__",
-            "__subclasses__",
-            "__code__",
-            "func_code",
-            "__globals__",
-            "__closure__",
-            "__builtins__",
-            "__class__",
-        ]
+class AstSecurityPolicy(BaseModel):
+    forbidden_attributes: set[str] = Field(
+        default_factory=lambda: {
+            "gi_frame", "gi_code", "gi_yieldfrom",
+            "cr_frame", "cr_code", "cr_await",
+            "ag_frame", "ag_code",
+            "f_back", "f_builtins", "f_code",
+            "f_globals", "f_locals", "f_trace",
+            "tb_frame", "tb_next",
+            "func_code", "func_globals", "func_closure",
+        }
+    )
+    allowed_dunders: set[str] = Field(
+        default_factory=lambda: {
+            "__init__",
+            "__name__",
+            "__doc__",
+        }
     )
 
 
 class EnvironmentConfig(BaseModel):
     sandbox: SandboxConfig = Field(default_factory=SandboxConfig)
-    white_list: BuiltinsConfig = Field(default_factory=BuiltinsConfig)
-    forbidden_attributes: ForbiddenAtributes = Field(
-        default_factory=ForbiddenAtributes)
+    builtins_policy: BuiltinsPolicy = Field(default_factory=BuiltinsPolicy)
+    ast_policy: AstSecurityPolicy = Field(default_factory=AstSecurityPolicy)

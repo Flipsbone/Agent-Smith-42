@@ -20,9 +20,11 @@ class Sandbox:
         self.safe_modules: list[str] = (
             self.sandbox_config.sandbox.authorized_imports)
         self.white_list: list[str] = (
-           self.sandbox_config.white_list.whitelist)
+           self.sandbox_config.builtins_policy.whitelist)
         self.forbidden_attributes: list[str] = (
-            self.sandbox_config.forbidden_attributes.forbiddenattributes)
+            self.sandbox_config.builtins_policy.forbidden_attributes)
+        self.allowed_dunders: list[str] = (
+            self.sandbox_config.builtins_policy.allowed_dunders)
         self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
@@ -82,20 +84,25 @@ class Sandbox:
         tree = ast.parse(code_str)
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute):
+                is_forbidden_dunder = (
+                    node.attr.startswith("__")
+                    and node.attr not in self.allowed_dunders
+                )
                 if (
-                    node.attr.startswith("_")
+                    is_forbidden_dunder
                     or node.attr in self.forbidden_attributes
                 ):
                     raise PermissionError(
-                        f"Access to {node.attr} is forbidden by sandbox policy"
+                        f"Access to attribute '{node.attr}"
+                        "is forbidden by sandbox policy"
                     )
             elif isinstance(node, ast.Name):
                 if (
                     node.id.startswith("__")
-                    and node.id not in ("__name__", "__doc__")
+                    and node.id not in self.allowed_dunders
                 ):
                     raise PermissionError(
-                        f"Use of identifier {node.id}"
+                        f"Use of identifier '{node.id}"
                         "is forbidden by sandbox policy"
                     )
 
