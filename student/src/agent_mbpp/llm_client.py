@@ -1,11 +1,11 @@
 import logging
 import os
 import time
-import dotenv
-
 from collections.abc import Iterator
+from enum import Enum
 from typing import Any
 
+import dotenv
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 
@@ -23,14 +23,31 @@ from src.models.step_metrics import StepMetrics
 logger = logging.getLogger(__name__)
 
 
+class ApiUrl(Enum):
+    MISTRAL = "https://api.mistral.ai/v1/chat/completions"
+    OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
+    GOOGLE = "https://generativelanguage.googleapis.com" \
+        "/v1beta/openai/chat/completions"
+
+
+class DefaultModel(Enum):
+    MISTRAL = "codestral-latest"
+    OPENROUTER = "openrouter/free"
+    GOOGLE = "gemini-3.5-flash"
+
+
+class ApiKeyFormat(Enum):
+    MISTRAL = "MISTRAL_API_KEY"
+    OPENROUTER = "OPENROUTER_API_KEY"
+    GOOGLE = "GOOGLE_API_KEY"
+
+
 class LLMClient:
-    # model: str = "google/gemma-4-26b-a4b-it:free",
-    # to see because not wokring fow now
 
     def __init__(
             self,
-            model: str = "openrouter/free",
-            url: str = "https://openrouter.ai/api/v1/chat/completions",
+            model: str = DefaultModel.OPENROUTER.value,
+            url: str = ApiUrl.OPENROUTER.value,
             max_retries: int = 3
             ) -> None:
         dotenv.load_dotenv()
@@ -44,8 +61,23 @@ class LLMClient:
         self.parameters: LLMParamaters = self._init_parameters()
 
         self.session: Session = Session()
-        self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
+        self.api_key_iterator: Iterator[str] = iter(
+            self._list_api_keys(
+                self.find_format(url)
+            )
+        )
         self.api_key: str = self._get_next_api_key()
+
+    @staticmethod
+    def find_format(url: str) -> str:
+        if url == ApiUrl.MISTRAL.value:
+            return ApiKeyFormat.MISTRAL.value
+        elif url == ApiUrl.GOOGLE.value:
+            return ApiKeyFormat.GOOGLE.value
+        elif url == ApiUrl.OPENROUTER.value:
+            return ApiKeyFormat.OPENROUTER.value
+        else:
+            raise ValueError("Unkown Provider please correct")
 
     def _init_parameters(self) -> LLMParamaters:
         return LLMParamaters(
@@ -57,11 +89,11 @@ class LLMClient:
             )
 
     @staticmethod
-    def _list_api_keys() -> list[str]:
+    def _list_api_keys(key_format: str) -> list[str]:
         api_keys: list[str] = []
 
         for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
-            if k.startswith("API_KEY") and v.strip():
+            if k.startswith(key_format) and v.strip():
                 api_keys.append(v)
 
         if not api_keys:
