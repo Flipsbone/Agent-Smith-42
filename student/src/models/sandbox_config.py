@@ -27,7 +27,7 @@ class SandboxConfig(BaseModel):
 
 
 class BuiltinsPolicy(BaseModel):
-    whitelist: set[str] = Field(default_factory=lambda: {
+    whitelist: list[str] = Field(default_factory=lambda: [
         "True", "False", "None", "int", "float", "str", "bool",
         "list", "dict", "set", "tuple", "bytes", "bytearray", "complex",
         "object", "__import__", "abs", "all", "any", "bin", "chr", "divmod",
@@ -40,12 +40,23 @@ class BuiltinsPolicy(BaseModel):
         "NameError", "NotImplementedError", "OSError", "OverflowError",
         "PermissionError", "RuntimeError", "StopIteration", "SyntaxError",
         "TypeError", "ValueError", "ZeroDivisionError",
-    })
+    ])
 
 
 class AstSecurityPolicy(BaseModel):
-    forbidden_attributes: set[str] = Field(
-        default_factory=lambda: {
+    dynamic_code_names: list[str] = Field(
+        default_factory=lambda: [
+            "compile",
+            "eval",
+            "exec",
+            "CodeType",
+            "FunctionType",
+            "LambdaType",
+            "ModuleType",
+        ]
+    )
+    forbidden_attributes: list[str] = Field(
+        default_factory=lambda: [
             "gi_frame", "gi_code", "gi_yieldfrom",
             "cr_frame", "cr_code", "cr_await",
             "ag_frame", "ag_code",
@@ -53,14 +64,14 @@ class AstSecurityPolicy(BaseModel):
             "f_globals", "f_locals", "f_trace",
             "tb_frame", "tb_next",
             "func_code", "func_globals", "func_closure",
-        }
+        ]
     )
-    allowed_dunders: set[str] = Field(
-        default_factory=lambda: {
+    allowed_dunders: list[str] = Field(
+        default_factory=lambda: [
             "__init__",
             "__name__",
             "__doc__",
-        }
+        ]
     )
 
 

@@ -1,6 +1,5 @@
 import contextlib
 import io
-import logging
 import builtins
 import traceback
 import ast
@@ -8,8 +7,6 @@ from types import ModuleType, MappingProxyType
 from src.enums import AssertOutput, ExitStatus
 from src.models import SandboxConfig
 from src.models import ExecutionResult
-
-logger = logging.getLogger(__name__)
 
 
 class Sandbox:
@@ -23,6 +20,8 @@ class Sandbox:
            self.sandbox_config.builtins_policy.whitelist)
         self.forbidden_attributes: list[str] = (
             self.sandbox_config.ast_policy.forbidden_attributes)
+        self.dynamic_code_names: list[str] = (
+            self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
         self.restrict_env: dict = self._create_restricted_env()
@@ -48,7 +47,10 @@ class Sandbox:
     def _create_restricted_env(self) -> dict:
         orig_builtins = dict(builtins.__dict__)
         for builtin in list(orig_builtins.keys()):
-            if builtin not in self.white_list:
+            if (
+                builtin not in self.white_list
+                or builtin in self.dynamic_code_names
+            ):
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
         safe_builtins = MappingProxyType(orig_builtins)
@@ -90,7 +92,7 @@ class Sandbox:
             elif isinstance(node, ast.Name):
                 name = node.id
                 element_type = "identifier"
-                is_forbidden = False
+                is_forbidden = name in self.dynamic_code_names
             else:
                 continue
 
