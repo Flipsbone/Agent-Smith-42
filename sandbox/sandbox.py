@@ -22,9 +22,9 @@ class Sandbox:
         self.white_list: list[str] = (
            self.sandbox_config.builtins_policy.whitelist)
         self.forbidden_attributes: list[str] = (
-            self.sandbox_config.builtins_policy.forbidden_attributes)
+            self.sandbox_config.ast_policy.forbidden_attributes)
         self.allowed_dunders: list[str] = (
-            self.sandbox_config.builtins_policy.allowed_dunders)
+            self.sandbox_config.ast_policy.allowed_dunders)
         self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
@@ -84,27 +84,23 @@ class Sandbox:
         tree = ast.parse(code_str)
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute):
-                is_forbidden_dunder = (
-                    node.attr.startswith("__")
-                    and node.attr not in self.allowed_dunders
-                )
-                if (
-                    is_forbidden_dunder
-                    or node.attr in self.forbidden_attributes
-                ):
-                    raise PermissionError(
-                        f"Access to attribute '{node.attr}"
-                        "is forbidden by sandbox policy"
-                    )
+                name = node.attr
+                element_type = "attribute"
+                is_forbidden = name in self.forbidden_attributes
             elif isinstance(node, ast.Name):
-                if (
-                    node.id.startswith("__")
-                    and node.id not in self.allowed_dunders
-                ):
-                    raise PermissionError(
-                        f"Use of identifier '{node.id}"
-                        "is forbidden by sandbox policy"
-                    )
+                name = node.id
+                element_type = "identifier"
+                is_forbidden = False
+            else:
+                continue
+
+            if is_forbidden or (
+                name.startswith("__") and name not in self.allowed_dunders
+            ):
+                raise PermissionError(
+                    f"Use of {element_type} '{name}' is forbidden "
+                    "by sandbox policy"
+                )
 
     def execute(
         self,
