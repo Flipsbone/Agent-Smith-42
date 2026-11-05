@@ -43,6 +43,23 @@ class BuiltinsConfig(BaseModel):
     })
 
 
+class ForbiddenAtributes(BaseModel):
+    forbiddenattributes: list[str] = Field(
+        default_factory=lambda: [
+            "__bases__",
+            "__subclasses__",
+            "__code__",
+            "func_code",
+            "__globals__",
+            "__closure__",
+            "__builtins__",
+            "__class__",
+        ]
+    )
+
+
 class EnvironmentConfig(BaseModel):
     sandbox: SandboxConfig = Field(default_factory=SandboxConfig)
     white_list: BuiltinsConfig = Field(default_factory=BuiltinsConfig)
+    forbidden_attributes: ForbiddenAtributes = Field(
+        default_factory=ForbiddenAtributes)

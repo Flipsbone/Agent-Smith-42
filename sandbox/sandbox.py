@@ -3,6 +3,7 @@ import io
 import logging
 import builtins
 import traceback
+import ast
 from types import ModuleType, MappingProxyType
 from src.enums import AssertOutput, ExitStatus
 from src.models import SandboxConfig
@@ -20,6 +21,8 @@ class Sandbox:
             self.sandbox_config.sandbox.authorized_imports)
         self.white_list: list[str] = (
            self.sandbox_config.white_list.whitelist)
+        self.forbidden_attributes: list[str] = (
+            self.sandbox_config.forbidden_attributes.forbiddenattributes)
         self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
@@ -42,10 +45,10 @@ class Sandbox:
 
     def _create_restricted_env(self) -> dict:
         orig_builtins = dict(builtins.__dict__)
-        orig_builtins["__import__"] = self._secure_importer
         for builtin in list(orig_builtins.keys()):
             if builtin not in self.white_list:
                 del orig_builtins[builtin]
+        orig_builtins["__import__"] = self._secure_importer
         safe_builtins = MappingProxyType(orig_builtins)
         return {
             "__builtins__": safe_builtins,
@@ -75,6 +78,27 @@ class Sandbox:
         self.finished = True
         self.final_code = final_code
 
+    def _verify_code_security(self, code_str: str) -> None:
+        tree = ast.parse(code_str)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute):
+                if (
+                    node.attr.startswith("_")
+                    or node.attr in self.forbidden_attributes
+                ):
+                    raise PermissionError(
+                        f"Access to {node.attr} is forbidden by sandbox policy"
+                    )
+            elif isinstance(node, ast.Name):
+                if (
+                    node.id.startswith("__")
+                    and node.id not in ("__name__", "__doc__")
+                ):
+                    raise PermissionError(
+                        f"Use of identifier {node.id}"
+                        "is forbidden by sandbox policy"
+                    )
+
     def execute(
         self,
         code_str: str
@@ -88,6 +112,7 @@ class Sandbox:
             contextlib.redirect_stderr(stderr_buf)
         ):
             try:
+                self._verify_code_security(code_str)
                 exec(code_str, self.restrict_env)  # noqa: S102
             except Exception:  # noqa: BLE001
                 output_status = ExitStatus.CRASH
@@ -110,6 +135,7 @@ class Sandbox:
         with (contextlib.redirect_stderr(stderr_buf)):
             for each_check in checks:
                 try:
+                    self._verify_code_security(each_check)
                     exec(each_check, self.restrict_env)  # noqa: S102
                     build = AssertOutput(
                         each_check,
