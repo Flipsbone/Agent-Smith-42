@@ -5,9 +5,12 @@ import sys
 import traceback
 from collections.abc import Callable
 from types import ModuleType
-from student.src.enums import AssertOutput, ExitStatus
-from student.src.models import SandboxConfig
-from sandbox.white_list import builtins_whitelist
+try:
+    from sandbox.white_list import builtins_whitelist
+except ModuleNotFoundError:
+    from white_list import builtins_whitelist
+from src.enums import AssertOutput, ExitStatus
+from src.models import SandboxConfig
 
 logger = logging.getLogger(__name__)
 

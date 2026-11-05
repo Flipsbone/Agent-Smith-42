@@ -1,14 +1,18 @@
 import argparse
-from student.src.parsers import (
+import boot
+from sandbox import Sandbox
+from src.parsers import (
     SandboxConfigManager,
 )
-from sandbox.sandbox import Sandbox
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
 
-    parser.add_argument("sandbox_config_file", nargs="?")
+    parser.add_argument(
+        "sandbox_config_file",
+        nargs="?",
+        default="configs/sandbox_template.json")
 
     parser.add_argument("--mcp-stdio")
 
