@@ -4,7 +4,7 @@ TASK := ../cache/mbpp_task.json
 SOLUTION := ../cache/mbpp_solution.json
 MODEL := "model/name"
 PROVIDER := https://provider.api/v1
-SANDBOX_CONFIG := sandbox_config.json
+SANDBOX_CONFIG := sandbox_template.json
 URL := <URL>
 
 
@@ -48,10 +48,13 @@ clean:
 	@rm -rf cache
 	@rm -rf .venv
 	@rm -rf configs
+	@rm -rf student/solution.json # to delete at the end of mbpp agent
 	@uv clean
 
 lint:
-	cd student && uv run -m flake8 src && uv run -m mypy $(LINT_FLAG) src
+	uv run -m flake8 student/module_mbpp/agent_mbpp && uv run -m mypy $(LINT_FLAG) student/module_mbpp/agent_mbpp
+	uv run -m flake8 module_sandbox/sandbox && uv run -m mypy $(LINT_FLAG) module_sandbox/sandbox
+
 
 lint-strict:
 	cd student && uv run -m flake8 src && uv run -m mypy --strict src
