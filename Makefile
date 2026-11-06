@@ -45,6 +45,7 @@ clean:
 	@rm -rf cache
 	@rm -rf .venv
 	@rm -rf configs
+	@rm -rf student/solution.json # to delete at the end of mbpp agent
 	@uv clean
 
 lint:
