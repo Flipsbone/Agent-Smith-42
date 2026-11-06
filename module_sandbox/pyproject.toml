@@ -9,3 +9,11 @@ description = "A sandbox module"
 dependencies = [
     "pydantic>=2.14.3",
 ]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sandbox"]
+exclude = ["configs"]
+
+[project.scripts]
+sandbox = "sandbox.__main__:main"

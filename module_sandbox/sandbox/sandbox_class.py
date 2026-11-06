@@ -5,7 +5,9 @@ import logging
 import traceback
 from types import MappingProxyType, ModuleType
 
-from sandbox_config import EnvironmentConfig
+from sandbox.enums import AssertOutput, ExitStatus
+from sandbox.sandbox_config import EnvironmentConfig
+from sandbox.sandbox_model import ExecutionResult
 
 logger = logging.getLogger(__name__)
 

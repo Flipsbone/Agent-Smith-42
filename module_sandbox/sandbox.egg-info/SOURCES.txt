@@ -2,7 +2,7 @@ pyproject.toml
 sandbox/__init__.py
 sandbox/__main__.py
 sandbox/enums.py
-sandbox/sandbox.py
+sandbox/sandbox_class.py
 sandbox/sandbox_config.py
 sandbox/sandbox_config_parser.py
 sandbox/sandbox_exception.py
@@ -10,5 +10,6 @@ sandbox/sandbox_model.py
 sandbox.egg-info/PKG-INFO
 sandbox.egg-info/SOURCES.txt
 sandbox.egg-info/dependency_links.txt
+sandbox.egg-info/entry_points.txt
 sandbox.egg-info/requires.txt
 sandbox.egg-info/top_level.txt

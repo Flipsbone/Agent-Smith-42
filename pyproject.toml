@@ -12,5 +12,14 @@ dependencies = [
     "mypy>=2.4.0",
     "pydantic>=2.14.1",
     "requests>=2.34.2",
+    "sandbox",
     "tqdm>=4.70.1",
 ]
+
+[tool.uv.workspace]
+members = [
+    "module_sandbox",
+]
+
+[tool.uv.sources]
+sandbox = { workspace = true }
