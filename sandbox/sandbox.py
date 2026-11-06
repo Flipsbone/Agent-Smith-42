@@ -3,15 +3,16 @@ import io
 import builtins
 import traceback
 import ast
-from types import ModuleType, MappingProxyType
+import fnmatch
+from types import ModuleType
 from src.enums import AssertOutput, ExitStatus
-from src.models import SandboxConfig
+from src.models import EnvironmentConfig
 from src.models import ExecutionResult
 
 
 class Sandbox:
 
-    def __init__(self, config: SandboxConfig) -> None:
+    def __init__(self, config: EnvironmentConfig) -> None:
         self.sandbox_config = config
         self.finished: bool = False
         self.safe_modules: list[str] = (
@@ -53,16 +54,13 @@ class Sandbox:
             ):
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
-        safe_builtins = MappingProxyType(orig_builtins)
 
         env: dict = {
-            "__builtins__": safe_builtins,
+            "__builtins__": orig_builtins,
             "final_answer": self._final_answer,
         }
-
         for dunder in self.allowed_dunders:
             env[dunder] = dunder
-
         return env
 
     def _secure_importer(
@@ -73,16 +71,13 @@ class Sandbox:
         fromlist: list = [],
         level: int = 0
     ) -> ModuleType:
-        if module_name in self.safe_modules:
-            return __import__(
-                module_name,
-                globals,
-                locals,
-                fromlist,
-                level
-            )
-        else:
+        is_allowed = any(
+            fnmatch.fnmatch(module_name, pattern)
+            for pattern in self.safe_modules
+        )
+        if not is_allowed:
             raise ImportError(f"Blocked import of {module_name}")
+        return __import__(module_name, globals, locals, fromlist, level)
 
     def _final_answer(self, final_code: str) -> None:
         self.finished = True
