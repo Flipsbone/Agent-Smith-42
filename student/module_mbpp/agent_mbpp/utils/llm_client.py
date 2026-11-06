@@ -5,11 +5,8 @@ from collections.abc import Iterator
 from typing import Any
 
 import dotenv
-from pydantic import ValidationError
-from requests import HTTPError, RequestException, Response, Session
-
-from student.utils.exceptions import LLMClientError
-from student.utils.llm_client_model import (
+from agent_mbpp.utils.exceptions import LLMClientError
+from agent_mbpp.utils.llm_client_model import (
     ActionOnError,
     ErrorResponse,
     LLMParamaters,
@@ -17,14 +14,14 @@ from student.utils.llm_client_model import (
     MyResponse,
     Role,
 )
-from student.utils.step_metrics import StepMetrics
+from agent_mbpp.utils.step_metrics import StepMetrics
+from pydantic import ValidationError
+from requests import HTTPError, RequestException, Response, Session
 
 logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    # model: str = "google/gemma-4-26b-a4b-it:free",
-    # to see because not wokring fow now
 
     def __init__(
             self,

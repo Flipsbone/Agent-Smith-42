@@ -2,15 +2,16 @@ import logging
 import time
 from pathlib import Path
 
-from module_sandbox.sandbox.sandbox import Sandbox
-from student.agent_mbpp.llm_client import LLMClient
-from student.utils.enums import Answer, AssertOutput, ExitStatus
-from student.utils.exceptions import LLMClientError, MbppAgentError
-from student.utils.extractor import Extractor
-from student.utils.llm_client_model import Message, Role
-from student.utils.solution_output import SolutionOutput
-from student.utils.step_metrics import StepMetrics
-from student.utils.task_input import MBPPTaskInput
+from student.module_mbpp.agent_mbpp.utils.enums import Answer
+from student.module_mbpp.agent_mbpp.utils.exceptions import LLMClientError, MbppAgentError
+from student.module_mbpp.agent_mbpp.utils.extractor import Extractor
+from student.module_mbpp.agent_mbpp.utils.llm_client import LLMClient
+from student.module_mbpp.agent_mbpp.utils.llm_client_model import Message, Role
+from student.module_mbpp.agent_mbpp.utils.solution_output import SolutionOutput
+from student.module_mbpp.agent_mbpp.utils.step_metrics import StepMetrics
+from sandbox import AssertOutput, ExitStatus, Sandbox
+
+from moulinette.models_public import MBPPTaskInput
 
 logger = logging.getLogger(__name__)
 

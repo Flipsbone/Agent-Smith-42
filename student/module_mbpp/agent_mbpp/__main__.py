@@ -2,12 +2,21 @@ import argparse
 import logging
 import sys
 
+from sandbox import Sandbox, SandboxConfigManager
+
+from agent_mbpp.utils.agent_mbpp import MBPPAgent
+from agent_mbpp.utils.exceptions import AgentError
+from agent_mbpp.utils.extractor import Extractor
+from agent_mbpp.utils.llm_client import LLMClient
+from agent_mbpp.utils.logger.config_logging import setup_logging
+from agent_mbpp.utils.task_input import parsing_mbpp_tasks
+
 
 def main() -> int:
     mbpp_agent = None
+    setup_logging()
+    logger = logging.getLogger(__name__)
     try:
-        setup_logging()
-        logger = logging.getLogger(__name__)
         logger.info("Starting the application Agent...")
         parser = argparse.ArgumentParser(
             description=" Lunch agent MBPP...")
