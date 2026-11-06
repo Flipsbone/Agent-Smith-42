@@ -70,107 +70,92 @@ Dans une requête HTTP (notamment en POST), le payload correspond au corps (body
 
 # 🔒 Secure Python Sandbox
 
-*sandbox* permet d'exécuter du code non sécurisé dans un environnement contrôlé.
-Il s'appuie sur une liste blanche (*whitelist*) stricte des fonctions natives (`builtins`), un intercepteur d'importation dynamique (`_secure_importer`) et une analyse AST. Ces contrôles bloquent l'accès non autorisé au système et aux modules sensibles.
+La *sandbox* exécute du code non fiable dans un espace fermé et sécurisé.
+Elle utilise trois barrières simples :
+1. Une liste blanche (*whitelist*) des fonctions de base (`builtins`).
+2. Un filtre d'importation sur mesure (`_secure_importer`).
+3. Une analyse du code avant son lancement (AST).
+
 
 ## Architecture et Étapes d'Implémentation
 
 Voici comment l'environnement d'exécution isolé est construit à travers la méthode `_create_restricted_env` :
 
-### 1. Récupération des built-ins officiels de Python
-On commence par dupliquer le dictionnaire des fonctions natives de Python pour pouvoir le filtrer sans modifier l'environnement global de l'application :
+### 1. Copie des fonctions natives de Python
+On copie les fonctions de base de Python (`builtins`). On garde uniquement celles présentes dans notre liste blanche :
 ```python
 orig_builtins = dict(builtins.__dict__)
 ```
 
 ### 2. Personnalisation de l'importation (`__import__`)
-On remplace la fonction d'importation native par notre propre intercepteur sécurisé (`_secure_importer`) :
+On remplace la fonction d'importation de Python par notre filtre `_secure_importer` :
 ```python
 orig_builtins["__import__"] = self._secure_importer
 ```
-Cette étape vérifie si un module demandé appartient à la liste des modules autorisés (`self.safe_modules`). Un module absent de cette liste est bloqué.
+Quand l'utilisateur tape `import math` :
+1. `_secure_importer` vérifie le nom avec `fnmatch`.
+2. Si le module est interdit, il lève une erreur `ImportError`.
+3. Si le module est autorisé, il remet temporairement le vrai `__import__` de Python pour laisser le module charger ses outils internes sans blocage.
 
-### 3. Analyse AST avant l'exécution
+### 3. Analyse AST avant l'exécution (`_verify_code_security`)
+L'AST (*Abstract Syntax Tree*) transforme le code texte en arbre logique avant de l'exécuter. Si un mot interdit est détecté, le code ne démarre même pas.
 
-L'AST (*Abstract Syntax Tree*) est la représentation structurée du code Python. `ast.parse()` transforme le texte en arbre syntaxique, puis `ast.walk()` parcourt chaque élément de cet arbre.
-
-La méthode `_verify_code_security` inspecte les noms et les attributs avant l'appel à `exec`. Le code est donc refusé avant son exécution s'il contient un élément interdit.
-* **`ast.Attribute` (Les accès avec un point) :** C'est quand on utilise un point, comme `objet.propriété`. Le code vérifie si le nom après le point est dans la liste des interdictions.
+* **`ast.Attribute` (Les accès avec un point) :** Bloque les propriétés internes dangereuses.
+C'est quand on utilise un point, comme `objet.propriété`. Le code vérifie si le nom après le point est dans la liste des interdictions.
 ```text
 sandbox>>> print(obj.__globals__)
 PermissionError: Use of attribute '__globals__' is forbidden by sandbox policy
 ```
-* **`ast.Name` (Les noms simples) :** C'est un nom de variable ou de fonction (comme `x` ou `eval`). Le code vérifie si ce nom est autorisé ou dangereux.
+* **`ast.Name` (Noms de variables ou fonctions) :** Bloque les fonctions qui exécutent du texte comme `eval` ou `exec`.
 ```text
 sandbox>>> eval("print('hacked')")
 PermissionError: Use of identifier 'eval' is forbidden by sandbox policy
 ```
-* **`ast.FunctionDef` (La création de fonctions) :** C'est quand le code crée une nouvelle fonction avec `def ma_fonction()`. Le code récupère le nom choisi pour l'analyser.
-sandbox>>> def f_globals():pass
+* **`ast.FunctionDef` (Création de fonctions `def`) :** Empêche de nommer une fonction avec un nom réservé interdit.
+```text
+sandbox>>> def f_globals(): pass
 PermissionError: Use of function definition 'f_globals' is forbidden by sandbox policy
+```
 
-Cette méthode est déterministe : le même code et la même configuration donnent le même résultat. L'AST ne remplace pas l'environnement restreint. Il ajoute une barrière contre la création de code, l'accès aux objets internes et le contournement de la sandbox.
+### 4. Verrouillage avec name.startswith("__")
+On enferme le dictionnaire des fonctions autorisées. L'utilisateur ne peut pas le modifier pendant que son code tourne.
 
-
-
-### 4. Protection et Immuabilité avec `MappingProxyType`
-Avant de finaliser l'environnement, on filtre les fonctions non désirées selon notre liste blanche, puis on encapsule le tout :
-* **`MappingProxyType`** : Encapsule les dictionnaires internes en **proxies en lecture seule** (`safe_builtins`). Cela empêche le code sandboxé de réinjecter des fonctions dangereuses comme `open` ou de modifier les built-ins à la volée.
-
-
-sandbox>>> __builtins__["FAKING_IT"] = "Je peux modifier l'environnement de la sandbox !"
+```text
+sandbox>>> __builtins__["FAKING_IT"] = "test"
 TypeError: 'mappingproxy' object does not support item assignment
+```
 
-Le code sandboxé ne peut donc pas ajouter un nouveau built-in.
-
-
-### 5. Création de l'environnement d'exécution final
-Enfin, on retourne le dictionnaire d'exécution restreint combinant les built-ins sécurisés et les outils spécifiques à l'agent (comme le *Function Calling* pour récupérer la réponse finale) :
-
+### 5. Création de l'environnement final
+On renvoie le dictionnaire sécurisé avec la fonction `final_answer` pour que l'agent puisse donner sa réponse :
 ```python
 return {
     "__builtins__": safe_builtins,
     "final_answer": self._final_answer
 }
 ```
+---
 *Note : Étant donné que nous concevons un agent conversationnel, l'exposition de `"final_answer": self._final_answer` permet au code exécuté dans la sandbox de communiquer proprement son résultat final à l'application parente. Function Calling*
 
-## Règles de sécurité
-
-Les valeurs suivantes viennent de la configuration :
+## Règles de sécurité (Configuration)
 
 ```python
-self.safe_modules: list[str] = (
-    self.sandbox_config.sandbox.authorized_imports)
-self.white_list: list[str] = (
-    self.sandbox_config.builtins_policy.whitelist)
-self.forbidden_attributes: list[str] = (
-    self.sandbox_config.ast_policy.forbidden_attributes
-)
-self.dynamic_code_names: list[str] = (
-    self.sandbox_config.ast_policy.dynamic_code_names
-)
-self.allowed_dunders: list[str] = (
-    self.sandbox_config.ast_policy.allowed_dunders
-)
+self.safe_modules: list[str] = self.sandbox_config.sandbox.authorized_imports
+self.white_list: list[str] = self.sandbox_config.builtins_policy.whitelist
+self.forbidden_attributes: list[str] = self.sandbox_config.ast_policy.forbidden_attributes
+self.dynamic_code_names: list[str] = self.sandbox_config.ast_policy.dynamic_code_names
+self.allowed_dunders: list[str] = self.sandbox_config.ast_policy.allowed_dunders
 ```
 
-### `self.safe_modules`
-
-Liste des modules que le code peut importer. L'importateur sécurisé bloque tout module absent de cette liste.
-
+* **`self.safe_modules`** : Liste des modules autorisés à l'import (ex: `math`, `collections.*`). Bloque `os` ou `sys`.  
 **But :** empêcher l'accès aux modules système, aux fichiers, au réseau ou à des fonctions non validées.
 
 ```text
 sandbox>>> import math
 sandbox>>> import os
 ImportError: Blocked import of os
-```
+```  
 
-### `self.white_list`
-
-Liste des fonctions et types natifs disponibles dans `__builtins__`. Les built-ins absents de cette liste sont supprimés.
-
+* **`self.white_list`** : Liste des fonctions de base autorisées (ex: `print`, `len`). Supprime `open`.  
 **But :** fournir uniquement les outils nécessaires au code étudiant et retirer les fonctions dangereuses, comme `open`.
 
 ```text
@@ -180,71 +165,80 @@ sandbox>>> open("secret.txt")
 NameError: name 'open' is not defined
 ```
 
-### `self.forbidden_attributes`
-
-Liste des attributs interdits sur les objets. Elle contient notamment des attributs donnant accès aux frames, au code ou aux variables internes.
+* **`self.forbidden_attributes`** : Liste des attributs internes interdits (ex: `f_globals`, `gi_frame`).
 
 **But :** empêcher l'exploration de l'environnement Python pour contourner les restrictions.
-
 ```text
 sandbox>>> function.__globals__
 PermissionError: Use of attribute '__globals__' is forbidden by sandbox policy
 ```
 
-### `self.dynamic_code_names`
-
-Liste des noms qui permettent de créer ou d'exécuter du code dynamiquement, comme `eval`, `exec` et `compile`.
+* **`self.dynamic_code_names`** : Liste des fonctions d'exécution dynamique interdites (`eval`, `exec`, `compile`).
 
 **But :** empêcher le code d'échapper à l'analyse AST et de créer une nouvelle logique non contrôlée.
-
 ```text
 sandbox>>> eval("2 + 2")
 PermissionError: Use of identifier 'eval' is forbidden by sandbox policy
 ```
 
-### `self.allowed_dunders`
-
-Liste des noms spéciaux commençant par `__` qui restent autorisés, comme `__name__` et `__doc__`. Les autres noms de cette forme sont bloqués.
+* **`self.allowed_dunders`** : Liste des seuls noms en `__` autorisés (`__init__`, `__name__`, `__doc__`). Tous les autres (comme `__subclasses__`) sont bloqués.
 
 **But :** autoriser uniquement les métadonnées nécessaires et bloquer les mécanismes internes de Python.
-
 ```text
 sandbox>>> print(__name__)
 __main__
 sandbox>>> print(object.__subclasses__())
 PermissionError: Use of attribute '__subclasses__' is forbidden by sandbox policy
 ```
-
-Ces règles sont complémentaires : les imports, les built-ins, les noms dynamiques et les attributs sont contrôlés séparément. La sandbox réduit ainsi les possibilités du code avant son exécution.
-
-### Méthode `execute`
-Ensuite on permet a utilisateur de pouvoir executer son code dans un environement securise juste a laide d une simple chaine de caractere STR . grace a la methode :
-``def execute(
-    self,
-    code_str: str
-) -> tuple[str, str, ExitStatus]:``
+---
 
 
-Cette méthode permet d'exécuter du code Python dynamique de manière sécurisée et d'en capturer les résultats.
+## Méthode `execute`
 
-1. **Création de tampons virtuels (`io.StringIO`)** : 
-   Des fichiers temporaires en mémoire (RAM) sont créés pour intercepter les affichages (`print`) et les erreurs (`stderr`) du code, évitant qu'ils ne s'impriment directement dans la console.
-2. **Redirection et exécution (`exec`)** : 
-   Le code est exécuté dans un environnement restreint (`self.restrict_env`) et ses sorties sont redirigées vers nos tampons. Si une erreur survient, elle est interceptée et stockée comme un plantage (`CRASH`).
-3. **Récupération des résultats** : 
-   Le contenu des tampons est lu sous forme de texte brut (`.getvalue()`) pour être retourné dans un tuple avec le statut final de l'exécution.
+La méthode `execute(self, code_str: str) -> ExecutionResult` lance le code de l'utilisateur en trois étapes simples :
+
+1. **Création de mémoires tampons (`io.StringIO`)** : Capture les `print` (`stdout`) et les erreurs (`stderr`) dans la mémoire RAM au lieu de les afficher dans le terminal.
+2. **Vérification et lancement (`exec`)** : Vérifie la sécurité avec l'AST, puis lance le code dans `self.restrict_env`. S'il y a un bug, le statut passe à `ExitStatus.CRASH`.
+3. **Retour du résultat** : Récupère le texte des tampons (`.getvalue()`) et renvoie un objet `ExecutionResult`.
+
+---
+
+## En résumé
+* **Avant de tourner :** L'AST lit le code et bloque les mots interdits.
+* **Pendant qu'il tourne :** Les fonctions dangereuses (`open`, `eval`) n'existent plus, l'environnement est en lecture seule (`MappingProxyType`), et les imports sont filtrés avec `fnmatch`.
+* **À la sortie :** Les résultats et les erreurs sont capturés proprement en mémoire.
 
 
+## 🔍 Qu'est-ce que `import fnmatch` ?
 
-Le filtrage strict des fonctions (builtins)
-Seules les fonctions de base indispensables et sans danger sont autorisées (via une liste blanche)
-Les fonctions jugées dangereuses sont tout simplement supprimées.
-L'environnement est verrouillé en lecture seule (MappingProxyType) pour empêcher le code exécuté de modifier les règles en plein milieu.
+`fnmatch` (*Filename Matching*) est un module natif de Python. Il permet de comparer du texte avec des **jokers** (comme l'étoile `*`).
 
-Le contrôle des importations (_secure_importer)
-Il est impossible d'importer n'importe quel module système sensible : seuls les modules explicitement autorisés ont le droit d'être chargés.
-L'analyse de sécurité en amont (AstSecurityPolicy)
-Avant même de lancer le code, l'outil analyse le script comme un vigile.
-Il traque les ruses de sioux (comme l'utilisation de mots-clés cachés ou de fonctions dynamiques risquées comme eval ou exec) et bloque tout net le programme à la moindre alerte.   
+* **Avec `in` (classique) :** `"collections.abc" == "collections.*"` est **Faux**. Python pense que l'étoile est un caractère normal.
+* **Avec `fnmatch` :** `fnmatch.fnmatch("collections.abc", "collections.*")` est **Vrai**. L'étoile remplace n'importe quelle suite de lettres.
 
-Le code est contrôlé avant d'entrer (analyse AST), enfermé dans une cage étanche pendant qu'il tourne (fonctions filtrées et imports surveillés), et ses résultats sont récupérés proprement en isolant les sorties (print et erreurs)
+```python
+import fnmatch
+
+# Vérifie si le module correspond à au moins un motif autorisé (ex: "collections.*")
+is_allowed = any(
+    fnmatch.fnmatch(module_name, pattern)
+    for pattern in self.safe_modules
+)
+```
+
+---
+
+## 🛠️ Résumé des correctifs sur les imports (`authorized_imports`)
+
+Au départ, même les modules autorisés étaient bloqués. Voici les 3 problèmes corrigés :
+
+1. **Les sous-imports cachés de Python :**
+   Quand on fait `import re`, Python importe d'autres modules en coulisses (comme `enum` ou `sys`). Notre filtre voyait ces modules cachés et bloquait tout.
+   **Solution :** Une fois que le module demandé par l'utilisateur est validé, on laisse Python charger ses dépendances internes tranquillement.
+
+2. **Le problème des étoiles (`math.*`, `collections.*`) :**
+   La condition `if module_name in self.safe_modules` cherchait le texte exact. Elle ne comprenait pas que `*` voulait dire « tout ce qui suit ».
+   **Solution :** On utilise le module `fnmatch` pour lire les jokers `*`.
+
+3. **La structure de la configuration :**
+   `Sandbox` attendait `SandboxConfig` mais cherchait `.sandbox.authorized_imports` (qui appartient à `EnvironmentConfig`). Il faut aligner le type avec la structure utilisée.
