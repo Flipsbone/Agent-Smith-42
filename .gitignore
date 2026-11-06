@@ -9,7 +9,5 @@ __pycache__/
 .ruff*/
 cache/
 
-student/src/logs/
+logs/
 configs/
-
-student/*.json

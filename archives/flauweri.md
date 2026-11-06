@@ -156,3 +156,30 @@ HTTP signifie HyperText Transfer Protocol, soit « protocole de transfert hypert
 - Transfer : transfert de données.
 - Protocol : ensemble de règles permettant à deux machines de communiquer.
 Une requête HTTP est donc un message envoyé par un client à un serveur pour lui demander une ressource ou une action.
+
+proposition de modifications de la fonction run_asserts :
+
+permet de ne pas avoir la dataclass :
+
+	@dataclass
+	class AssertOutput:
+		code_check: str
+		status: ExitStatus
+		stderr: str | None = None
+
+en utilisant :
+
+class ExitStatus(Enum):
+    VALID = "No error occurs."
+    CRASH = "Error occurs"
+    FINISHED = "Finished the whole exercise"
+
+    def test_asserts(self, asserts: list[str]) -> dict[str, str]:
+        results: dict[str, str] = dict()
+
+        for a in asserts:
+            _, stderr, _ = self.execute(a)
+            status = stderr if stderr else Status.VALID
+            results[a] = status.value
+
+        return results

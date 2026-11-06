@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.10,<3.11"
 dependencies = [
+    "agent-mbpp",
     "argparse>=1.4.0",
     "docker>=7.2.0",
     "dotenv>=0.9.9",
@@ -12,5 +13,16 @@ dependencies = [
     "mypy>=2.4.0",
     "pydantic>=2.14.1",
     "requests>=2.34.2",
+    "sandbox",
     "tqdm>=4.70.1",
 ]
+
+[tool.uv.workspace]
+members = [
+    "module_sandbox",
+    "student/module_mbpp",
+]
+
+[tool.uv.sources]
+sandbox = { workspace = true }
+agent-mbpp = { workspace = true }
