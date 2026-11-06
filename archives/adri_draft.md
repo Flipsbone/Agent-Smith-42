@@ -67,3 +67,178 @@ Dans une requête HTTP (notamment en POST), le payload correspond au corps (body
   ],
   "top_p": 0.1
 }
+
+# 🔒 Secure Python Sandbox
+
+La *sandbox* exécute du code non fiable dans un espace fermé et sécurisé.
+Elle utilise trois barrières simples :
+1. Une liste blanche (*whitelist*) des fonctions de base (`builtins`).
+2. Un filtre d'importation sur mesure (`_secure_importer`).
+3. Une analyse du code avant son lancement (AST).
+
+
+## Architecture et Étapes d'Implémentation
+
+Voici comment l'environnement d'exécution isolé est construit à travers la méthode `_create_restricted_env` :
+
+### 1. Copie des fonctions natives de Python
+On copie les fonctions de base de Python (`builtins`). On garde uniquement celles présentes dans notre liste blanche :
+```python
+orig_builtins = dict(builtins.__dict__)
+```
+
+### 2. Personnalisation de l'importation (`__import__`)
+On remplace la fonction d'importation de Python par notre filtre `_secure_importer` :
+```python
+orig_builtins["__import__"] = self._secure_importer
+```
+Quand l'utilisateur tape `import math` :
+1. `_secure_importer` vérifie le nom avec `fnmatch`.
+2. Si le module est interdit, il lève une erreur `ImportError`.
+3. Si le module est autorisé, il remet temporairement le vrai `__import__` de Python pour laisser le module charger ses outils internes sans blocage.
+
+### 3. Analyse AST avant l'exécution (`_verify_code_security`)
+L'AST (*Abstract Syntax Tree*) transforme le code texte en arbre logique avant de l'exécuter. Si un mot interdit est détecté, le code ne démarre même pas.
+
+* **`ast.Attribute` (Les accès avec un point) :** Bloque les propriétés internes dangereuses.
+C'est quand on utilise un point, comme `objet.propriété`. Le code vérifie si le nom après le point est dans la liste des interdictions.
+```text
+sandbox>>> print(obj.__globals__)
+PermissionError: Use of attribute '__globals__' is forbidden by sandbox policy
+```
+* **`ast.Name` (Noms de variables ou fonctions) :** Bloque les fonctions qui exécutent du texte comme `eval` ou `exec`.
+```text
+sandbox>>> eval("print('hacked')")
+PermissionError: Use of identifier 'eval' is forbidden by sandbox policy
+```
+* **`ast.FunctionDef` (Création de fonctions `def`) :** Empêche de nommer une fonction avec un nom réservé interdit.
+```text
+sandbox>>> def f_globals(): pass
+PermissionError: Use of function definition 'f_globals' is forbidden by sandbox policy
+```
+
+### 4. Verrouillage avec name.startswith("__")
+On enferme le dictionnaire des fonctions autorisées. L'utilisateur ne peut pas le modifier pendant que son code tourne.
+
+```text
+sandbox>>> __builtins__["FAKING_IT"] = "test"
+TypeError: 'mappingproxy' object does not support item assignment
+```
+
+### 5. Création de l'environnement final
+On renvoie le dictionnaire sécurisé avec la fonction `final_answer` pour que l'agent puisse donner sa réponse :
+```python
+return {
+    "__builtins__": safe_builtins,
+    "final_answer": self._final_answer
+}
+```
+---
+*Note : Étant donné que nous concevons un agent conversationnel, l'exposition de `"final_answer": self._final_answer` permet au code exécuté dans la sandbox de communiquer proprement son résultat final à l'application parente. Function Calling*
+
+## Règles de sécurité (Configuration)
+
+```python
+self.safe_modules: list[str] = self.sandbox_config.sandbox.authorized_imports
+self.white_list: list[str] = self.sandbox_config.builtins_policy.whitelist
+self.forbidden_attributes: list[str] = self.sandbox_config.ast_policy.forbidden_attributes
+self.dynamic_code_names: list[str] = self.sandbox_config.ast_policy.dynamic_code_names
+self.allowed_dunders: list[str] = self.sandbox_config.ast_policy.allowed_dunders
+```
+
+* **`self.safe_modules`** : Liste des modules autorisés à l'import (ex: `math`, `collections.*`). Bloque `os` ou `sys`.  
+**But :** empêcher l'accès aux modules système, aux fichiers, au réseau ou à des fonctions non validées.
+
+```text
+sandbox>>> import math
+sandbox>>> import os
+ImportError: Blocked import of os
+```  
+
+* **`self.white_list`** : Liste des fonctions de base autorisées (ex: `print`, `len`). Supprime `open`.  
+**But :** fournir uniquement les outils nécessaires au code étudiant et retirer les fonctions dangereuses, comme `open`.
+
+```text
+sandbox>>> print(2 + 2)
+4
+sandbox>>> open("secret.txt")
+NameError: name 'open' is not defined
+```
+
+* **`self.forbidden_attributes`** : Liste des attributs internes interdits (ex: `f_globals`, `gi_frame`).
+
+**But :** empêcher l'exploration de l'environnement Python pour contourner les restrictions.
+```text
+sandbox>>> function.__globals__
+PermissionError: Use of attribute '__globals__' is forbidden by sandbox policy
+```
+
+* **`self.dynamic_code_names`** : Liste des fonctions d'exécution dynamique interdites (`eval`, `exec`, `compile`).
+
+**But :** empêcher le code d'échapper à l'analyse AST et de créer une nouvelle logique non contrôlée.
+```text
+sandbox>>> eval("2 + 2")
+PermissionError: Use of identifier 'eval' is forbidden by sandbox policy
+```
+
+* **`self.allowed_dunders`** : Liste des seuls noms en `__` autorisés (`__init__`, `__name__`, `__doc__`). Tous les autres (comme `__subclasses__`) sont bloqués.
+
+**But :** autoriser uniquement les métadonnées nécessaires et bloquer les mécanismes internes de Python.
+```text
+sandbox>>> print(__name__)
+__main__
+sandbox>>> print(object.__subclasses__())
+PermissionError: Use of attribute '__subclasses__' is forbidden by sandbox policy
+```
+---
+
+
+## Méthode `execute`
+
+La méthode `execute(self, code_str: str) -> ExecutionResult` lance le code de l'utilisateur en trois étapes simples :
+
+1. **Création de mémoires tampons (`io.StringIO`)** : Capture les `print` (`stdout`) et les erreurs (`stderr`) dans la mémoire RAM au lieu de les afficher dans le terminal.
+2. **Vérification et lancement (`exec`)** : Vérifie la sécurité avec l'AST, puis lance le code dans `self.restrict_env`. S'il y a un bug, le statut passe à `ExitStatus.CRASH`.
+3. **Retour du résultat** : Récupère le texte des tampons (`.getvalue()`) et renvoie un objet `ExecutionResult`.
+
+---
+
+## En résumé
+* **Avant de tourner :** L'AST lit le code et bloque les mots interdits.
+* **Pendant qu'il tourne :** Les fonctions dangereuses (`open`, `eval`) n'existent plus, l'environnement est en lecture seule (`MappingProxyType`), et les imports sont filtrés avec `fnmatch`.
+* **À la sortie :** Les résultats et les erreurs sont capturés proprement en mémoire.
+
+
+## 🔍 Qu'est-ce que `import fnmatch` ?
+
+`fnmatch` (*Filename Matching*) est un module natif de Python. Il permet de comparer du texte avec des **jokers** (comme l'étoile `*`).
+
+* **Avec `in` (classique) :** `"collections.abc" == "collections.*"` est **Faux**. Python pense que l'étoile est un caractère normal.
+* **Avec `fnmatch` :** `fnmatch.fnmatch("collections.abc", "collections.*")` est **Vrai**. L'étoile remplace n'importe quelle suite de lettres.
+
+```python
+import fnmatch
+
+# Vérifie si le module correspond à au moins un motif autorisé (ex: "collections.*")
+is_allowed = any(
+    fnmatch.fnmatch(module_name, pattern)
+    for pattern in self.safe_modules
+)
+```
+
+---
+
+## 🛠️ Résumé des correctifs sur les imports (`authorized_imports`)
+
+Au départ, même les modules autorisés étaient bloqués. Voici les 3 problèmes corrigés :
+
+1. **Les sous-imports cachés de Python :**
+   Quand on fait `import re`, Python importe d'autres modules en coulisses (comme `enum` ou `sys`). Notre filtre voyait ces modules cachés et bloquait tout.
+   **Solution :** Une fois que le module demandé par l'utilisateur est validé, on laisse Python charger ses dépendances internes tranquillement.
+
+2. **Le problème des étoiles (`math.*`, `collections.*`) :**
+   La condition `if module_name in self.safe_modules` cherchait le texte exact. Elle ne comprenait pas que `*` voulait dire « tout ce qui suit ».
+   **Solution :** On utilise le module `fnmatch` pour lire les jokers `*`.
+
+3. **La structure de la configuration :**
+   `Sandbox` attendait `SandboxConfig` mais cherchait `.sandbox.authorized_imports` (qui appartient à `EnvironmentConfig`). Il faut aligner le type avec la structure utilisée.
