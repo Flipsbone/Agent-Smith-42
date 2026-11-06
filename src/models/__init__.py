@@ -1,4 +1,4 @@
-from src.models.llm_client_model import (
+from student.utils.llm_client_model import (
     ActionOnError,
     ErrorResponse,
     LLMParamaters,
@@ -6,11 +6,11 @@ from src.models.llm_client_model import (
     MyResponse,
     Role,
 )
-from src.models.sandbox_config import SandboxConfig
-from src.models.solution_output import SolutionOutput
-from src.models.step_metrics import StepMetrics
-from src.models.task_input import MBPPTaskInput, SWEBenchTaskInput
-from src.models.sandbox_model import ExecutionResult
+from models.sandbox_config import SandboxConfig
+from models.solution_output import SolutionOutput
+from student.utils.step_metrics import StepMetrics
+from student.utils.task_input import MBPPTaskInput, SWEBenchTaskInput
+from models.sandbox_model import ExecutionResult
 
 __all__ = [
     "ActionOnError",

@@ -1,16 +1,15 @@
 import logging
 import os
 import time
-import dotenv
-
 from collections.abc import Iterator
 from typing import Any
 
+import dotenv
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 
-from src.errors import LLMClientError
-from src.models.llm_client_model import (
+from student.utils.exceptions import LLMClientError
+from student.utils.llm_client_model import (
     ActionOnError,
     ErrorResponse,
     LLMParamaters,
@@ -18,7 +17,7 @@ from src.models.llm_client_model import (
     MyResponse,
     Role,
 )
-from src.models.step_metrics import StepMetrics
+from student.utils.step_metrics import StepMetrics
 
 logger = logging.getLogger(__name__)
 

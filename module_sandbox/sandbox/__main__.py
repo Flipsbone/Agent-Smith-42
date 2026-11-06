@@ -1,6 +1,6 @@
 import argparse
 
-from sandbox.sandbox import Sandbox
+from sandbox.sandbox_class import Sandbox
 from sandbox.sandbox_config_parser import SandboxConfigManager
 
 

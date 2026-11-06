@@ -1,19 +1,18 @@
+import builtins
 import contextlib
 import io
 import logging
-import builtins
 import traceback
-from types import ModuleType, MappingProxyType
-from src.enums import AssertOutput, ExitStatus
-from src.models import SandboxConfig
-from src.models import ExecutionResult
+from types import MappingProxyType, ModuleType
+
+from sandbox_config import EnvironmentConfig
 
 logger = logging.getLogger(__name__)
 
 
 class Sandbox:
 
-    def __init__(self, config: SandboxConfig) -> None:
+    def __init__(self, config: EnvironmentConfig) -> None:
         self.sandbox_config = config
         self.finished: bool = False
         self.safe_modules: list[str] = (

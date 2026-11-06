@@ -1,6 +1,7 @@
 pyproject.toml
 sandbox/__init__.py
 sandbox/__main__.py
+sandbox/enums.py
 sandbox/sandbox.py
 sandbox/sandbox_config.py
 sandbox/sandbox_config_parser.py

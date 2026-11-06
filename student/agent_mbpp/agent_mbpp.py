@@ -1,18 +1,16 @@
 import logging
 import time
 from pathlib import Path
-from src.agent_mbpp.llm_client import LLMClient
-from src.enums import Answer, AssertOutput, ExitStatus
-from src.errors import LLMClientError, MbppAgentError
-from src.extractor.extractor import Extractor
-from src.models import (
-    MBPPTaskInput,
-    Message,
-    Role,
-    SolutionOutput,
-    StepMetrics,
-)
-from sandbox.sandbox import Sandbox
+
+from module_sandbox.sandbox.sandbox import Sandbox
+from student.agent_mbpp.llm_client import LLMClient
+from student.utils.enums import Answer, AssertOutput, ExitStatus
+from student.utils.exceptions import LLMClientError, MbppAgentError
+from student.utils.extractor import Extractor
+from student.utils.llm_client_model import Message, Role
+from student.utils.solution_output import SolutionOutput
+from student.utils.step_metrics import StepMetrics
+from student.utils.task_input import MBPPTaskInput
 
 logger = logging.getLogger(__name__)
 

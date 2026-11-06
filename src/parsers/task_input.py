@@ -3,8 +3,8 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from src.errors import ParsingError
-from src.models import MBPPTaskInput
+from errors import ParsingError
+from models import MBPPTaskInput
 
 
 def parsing_mbpp_tasks(file: str) -> MBPPTaskInput:

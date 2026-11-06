@@ -1,16 +1,6 @@
-import sys
 import argparse
 import logging
-
-from src.agent_mbpp import LLMClient, MBPPAgent
-from src.extractor.extractor import Extractor
-from sandbox.sandbox import Sandbox
-from src.errors import AgentError
-from src.logger import setup_logging
-from src.parsers import (
-    SandboxConfigManager,
-    parsing_mbpp_tasks
-)
+import sys
 
 
 def main() -> int:

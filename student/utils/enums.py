@@ -45,16 +45,3 @@ Your code runs in a sandbox. You receive stdout and stderr.
 If tests fail, fix the code and retry.
 Every response must contain a Python code block.
 """
-
-
-class ExitStatus(Enum):
-    VALID = "No error occurs."
-    CRASH = "Error occurs"
-    FINISHED = "Finished the whole exercise"
-
-
-@dataclass
-class AssertOutput:
-    code_check: str
-    status: ExitStatus
-    stderr: str
