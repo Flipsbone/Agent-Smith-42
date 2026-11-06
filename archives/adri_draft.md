@@ -95,8 +95,23 @@ Cette étape vérifie si un module demandé appartient à la liste des modules a
 L'AST (*Abstract Syntax Tree*) est la représentation structurée du code Python. `ast.parse()` transforme le texte en arbre syntaxique, puis `ast.walk()` parcourt chaque élément de cet arbre.
 
 La méthode `_verify_code_security` inspecte les noms et les attributs avant l'appel à `exec`. Le code est donc refusé avant son exécution s'il contient un élément interdit.
+* **`ast.Attribute` (Les accès avec un point) :** C'est quand on utilise un point, comme `objet.propriété`. Le code vérifie si le nom après le point est dans la liste des interdictions.
+```text
+sandbox>>> print(obj.__globals__)
+PermissionError: Use of attribute '__globals__' is forbidden by sandbox policy
+```
+* **`ast.Name` (Les noms simples) :** C'est un nom de variable ou de fonction (comme `x` ou `eval`). Le code vérifie si ce nom est autorisé ou dangereux.
+```text
+sandbox>>> eval("print('hacked')")
+PermissionError: Use of identifier 'eval' is forbidden by sandbox policy
+```
+* **`ast.FunctionDef` (La création de fonctions) :** C'est quand le code crée une nouvelle fonction avec `def ma_fonction()`. Le code récupère le nom choisi pour l'analyser.
+sandbox>>> def f_globals():pass
+PermissionError: Use of function definition 'f_globals' is forbidden by sandbox policy
 
 Cette méthode est déterministe : le même code et la même configuration donnent le même résultat. L'AST ne remplace pas l'environnement restreint. Il ajoute une barrière contre la création de code, l'accès aux objets internes et le contournement de la sandbox.
+
+
 
 ### 4. Protection et Immuabilité avec `MappingProxyType`
 Avant de finaliser l'environnement, on filtre les fonctions non désirées selon notre liste blanche, puis on encapsule le tout :

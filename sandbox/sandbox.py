@@ -54,10 +54,16 @@ class Sandbox:
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
         safe_builtins = MappingProxyType(orig_builtins)
-        return {
+
+        env: dict = {
             "__builtins__": safe_builtins,
-            "final_answer": self._final_answer
-            }
+            "final_answer": self._final_answer,
+        }
+
+        for dunder in self.allowed_dunders:
+            env[dunder] = dunder
+
+        return env
 
     def _secure_importer(
         self,
@@ -93,9 +99,12 @@ class Sandbox:
                 name = node.id
                 element_type = "identifier"
                 is_forbidden = name in self.dynamic_code_names
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                name = node.name
+                element_type = "function definition"
+                is_forbidden = name in self.forbidden_attributes
             else:
                 continue
-
             if is_forbidden or (
                 name.startswith("__") and name not in self.allowed_dunders
             ):
