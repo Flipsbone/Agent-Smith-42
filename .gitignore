@@ -9,4 +9,4 @@ __pycache__/
 .ruff*/
 cache/
 
-src/logs/
+logs/
