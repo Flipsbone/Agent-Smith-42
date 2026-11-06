@@ -9,5 +9,6 @@ class LLMClientError(AgentError):
 class ParsingError(AgentError):
     """Raised when a input file can't be parsed."""
 
+
 class MbppAgentError(AgentError):
     """Raised when the config as face a problem."""
