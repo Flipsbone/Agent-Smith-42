@@ -76,7 +76,7 @@ class LLMClient:
         elif url == ApiUrl.OPENROUTER.value:
             return ApiKeyFormat.OPENROUTER.value
         else:
-            raise ValueError("Unkown Provider please correct")
+            raise LLMClientError("Unkown Provider please correct")
 
     def _init_parameters(self) -> LLMParamaters:
         return LLMParamaters(
