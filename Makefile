@@ -52,7 +52,9 @@ clean:
 	@uv clean
 
 lint:
-	cd student && uv run -m flake8 src && uv run -m mypy $(LINT_FLAG) src
+	uv run -m flake8 student/module_mbpp/agent_mbpp && uv run -m mypy $(LINT_FLAG) student/module_mbpp/agent_mbpp
+	uv run -m flake8 module_sandbox/sandbox && uv run -m mypy $(LINT_FLAG) module_sandbox/sandbox
+
 
 lint-strict:
 	cd student && uv run -m flake8 src && uv run -m mypy --strict src
