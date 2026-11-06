@@ -2,14 +2,10 @@
 LINT_FLAG := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 TASK := ../cache/mbpp_task.json
 SOLUTION := ../cache/mbpp_solution.json
-MODEL := "model/name"
-PROVIDER := https://provider.api/v1
+MODEL := "openrouter/free"
+PROVIDER := https://openrouter.ai/api/v1/chat/completions
 SANDBOX_CONFIG := sandbox_template.json
 URL := <URL>
-
-
-run:
-	cd student && uv run -m src
 
 install: Makefile
 	uv sync
@@ -22,7 +18,7 @@ run-swebench:
 	cd student && uv run python -m agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 sandbox:
-	PYTHONPATH=src uv run python -m src.sandbox
+	uv run sandbox
 
 custom_sandbox:
 	uv run sandbox $(SANDBOX_CONFIG)
@@ -44,7 +40,8 @@ clean:
 	@find . -type d -name ".pytest_cache" -exec rm -rf {} +
 	@find . -type d -name "__pycache__" -exec rm -rf {} +
 	@find . -type d -name "logs" -exec rm -rf {} +
-	@rm -rf src/logs
+	@find . -type d -name "*.egg-info" -exec rm -rf {} +
+	@rm -rf logs
 	@rm -rf cache
 	@rm -rf .venv
 	@rm -rf configs
@@ -57,7 +54,8 @@ lint:
 
 
 lint-strict:
-	cd student && uv run -m flake8 src && uv run -m mypy --strict src
+	uv run -m flake8 student/module_mbpp/agent_mbpp && uv run -m mypy $(LINT_FLAG) --strict student/module_mbpp/agent_mbpp
+	uv run -m flake8 module_sandbox/sandbox && uv run -m mypy $(LINT_FLAG) --strict module_sandbox/sandbox
 
 help:
 	@echo "Available commands:"
@@ -68,4 +66,4 @@ help:
 	@echo "  make lint-strict              - Run flake8 and mypy with strict checks"
 	@echo "  make clean                    - Remove all temporary files and caches"
 
-.PHONY: 
+.PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette clean lint lint-strict help
