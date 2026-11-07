@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sandbox"
+version = "0.1.0"
+description = "A sandbox module"
+dependencies = [
+    "flake8>=7.4.1",
+    "mypy>=2.4.0",
+    "pydantic>=2.14.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["sandbox"]
+
+[project.scripts]
+sandbox = "sandbox.__main__:main"
