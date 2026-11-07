@@ -19,8 +19,8 @@ dependencies = [
 
 [tool.uv.workspace]
 members = [
-    "module_sandbox",
-    "student/module_mbpp",
+    "sandbox",
+    "student",
 ]
 
 [tool.uv.sources]

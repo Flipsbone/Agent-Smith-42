@@ -242,3 +242,16 @@ Au départ, même les modules autorisés étaient bloqués. Voici les 3 problèm
 
 3. **La structure de la configuration :**
    `Sandbox` attendait `SandboxConfig` mais cherchait `.sandbox.authorized_imports` (qui appartient à `EnvironmentConfig`). Il faut aligner le type avec la structure utilisée.
+
+---
+
+## Optimisation à prévoir pour réduire les tokens
+
+Lorsqu'une réponse OpenRouter renvoie `"content": null`, vérifier si le modèle
+a consommé toute la limite de sortie avec des tokens de raisonnement. Ces tokens
+sont facturés même si aucun contenu visible n'est renvoyé. À prévoir :
+
+- désactiver ou limiter le raisonnement pour les modèles qui le permettent ;
+- détecter une réponse vide ou tronquée avant d'ajouter un nouveau prompt ;
+- éviter les relances répétées qui augmentent inutilement la taille de l'historique ;
+- mesurer séparément les tokens de raisonnement et les tokens de contenu.

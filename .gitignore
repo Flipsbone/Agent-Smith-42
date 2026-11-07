@@ -8,7 +8,7 @@ __pycache__/
 .mypy_cache/
 .ruff*/
 cache/
-
-logs/
 configs/
+logs/
 *.egg-info/
+.DS_Store
