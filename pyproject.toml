@@ -9,6 +9,7 @@ dependencies = [
     "argparse>=1.4.0",
     "docker>=7.2.0",
     "dotenv>=0.9.9",
+    "fastmcp>=4.1.6",
     "flake8>=7.4.1",
     "mypy>=2.4.0",
     "pydantic>=2.14.1",
@@ -19,8 +20,8 @@ dependencies = [
 
 [tool.uv.workspace]
 members = [
-    "sandbox",
-    "student",
+    "module_sandbox",
+    "student/module_mbpp",
 ]
 
 [tool.uv.sources]

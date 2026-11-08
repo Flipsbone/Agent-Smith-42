@@ -6,9 +6,9 @@ import io
 import traceback
 from types import ModuleType
 
-from sandbox.models.execution_types import AssertOutput, ExitStatus
-from sandbox.models.sandbox_config import EnvironmentConfig
-from sandbox.models.sandbox_model import ExecutionResult
+from sandbox.enums import AssertOutput, ExitStatus
+from sandbox.sandbox_config import EnvironmentConfig
+from sandbox.sandbox_model import ExecutionResult
 
 
 class Sandbox:
@@ -26,7 +26,7 @@ class Sandbox:
             self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
-        self.restrict_env: dict[str, object] = self._create_restricted_env()
+        self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
         while True:
@@ -46,7 +46,7 @@ class Sandbox:
                 print("\nExiting sandbox.")
                 break
 
-    def _create_restricted_env(self) -> dict[str, object]:
+    def _create_restricted_env(self) -> dict:
         orig_builtins = dict(builtins.__dict__)
         for builtin in list(orig_builtins.keys()):
             if (
@@ -56,7 +56,7 @@ class Sandbox:
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
 
-        env: dict[str, object] = {
+        env: dict = {
             "__builtins__": orig_builtins,
             "final_answer": self._final_answer,
         }
@@ -67,9 +67,9 @@ class Sandbox:
     def _secure_importer(
         self,
         module_name: str,
-        globals: dict[str, object] | None = None,
-        locals: dict[str, object] | None = None,
-        fromlist: list[str] = [],
+        globals: dict = {},
+        locals: dict = {},
+        fromlist: list = [],
         level: int = 0
     ) -> ModuleType:
         is_allowed = any(

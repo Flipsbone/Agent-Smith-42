@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from sandbox.models.execution_types import ExitStatus
+from sandbox.enums import ExitStatus
 
 
 @dataclass

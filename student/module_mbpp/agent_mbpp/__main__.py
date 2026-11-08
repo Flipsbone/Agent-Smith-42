@@ -2,15 +2,14 @@ import argparse
 import logging
 import sys
 
-from sandbox.sandbox import Sandbox
-from sandbox.sandbox_config_parser import SandboxConfigManager
+from sandbox import Sandbox, SandboxConfigManager
 
-from agent_mbpp.agent_mbpp import MBPPAgent
-from agent_mbpp.errors.exceptions import AgentError
-from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.llm_client import LLMClient
-from agent_mbpp.logger.config_logging import setup_logging
-from agent_mbpp.models.task_input import parsing_mbpp_tasks
+from agent_mbpp.utils.agent_mbpp import MBPPAgent
+from agent_mbpp.utils.exceptions import AgentError
+from agent_mbpp.utils.extractor import Extractor
+from agent_mbpp.utils.llm_client import LLMClient
+from agent_mbpp.utils.logger.config_logging import setup_logging
+from agent_mbpp.utils.task_input import parsing_mbpp_tasks
 
 
 def main() -> int:
