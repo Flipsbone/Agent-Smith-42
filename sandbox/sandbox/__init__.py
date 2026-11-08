@@ -1,5 +1,6 @@
 from sandbox.models.execution_types import AssertOutput, ExitStatus
 from sandbox.sandbox import Sandbox
+from mcp_serveur import MCPStdioClient
 from sandbox.models.sandbox_config import (
     EnvironmentConfig,
     SandboxConfig,
@@ -15,4 +16,5 @@ __all__ = [
     "Sandbox",
     "SandboxConfig",
     "SandboxConfigManager",
+    "MCPStdioClient",
 ]
