@@ -1,5 +1,4 @@
 import argparse
-import asyncio
 
 from sandbox.enums import TransportType
 from sandbox.sandbox_class import Sandbox
@@ -25,7 +24,7 @@ def main() -> None:
     sandbox_config = config_manager.get_config()
 
     sandbox = Sandbox(sandbox_config)
-    asyncio.run(sandbox.setup(transport))
+    sandbox.setup(transport)
 
     if args.mcp_stdio or args.mcp_server:
         pass

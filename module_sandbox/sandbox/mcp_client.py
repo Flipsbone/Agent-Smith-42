@@ -17,10 +17,10 @@ class McpClient:
     async def get_tools(self) -> list:
         async with self.client:
             tools = await self.client.list_tools()
-        print("SUCESS HAVE TOOLS")
+        print("SUCCESS HAVE TOOLS")
         return tools
 
     async def call_tool(self, function: str, args: dict[str, Any]):
         async with self.client:
             result = await self.client.call_tool(f"{function}", args)
-            print(result)
+            return result

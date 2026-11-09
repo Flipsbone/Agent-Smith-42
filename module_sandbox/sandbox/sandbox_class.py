@@ -32,9 +32,9 @@ class Sandbox:
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
 
-    async def setup(self,  transport_type: TransportType) -> None:
+    def setup(self,  transport_type: TransportType) -> None:
         self.mcp_client = McpClient(transport_type)
-        self.tools = Transformator(await self.mcp_client.get_tools())
+        self.tools = Transformator(self.mcp_client.get_tools())
         self.restrict_env: dict = self._create_restricted_env()
 
 
