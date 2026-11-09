@@ -17,3 +17,6 @@ exclude = ["configs"]
 
 [project.scripts]
 sandbox = "sandbox.__main__:main"
+
+[tool.uv.sources]
+agent-smith-root = { path = ".." }

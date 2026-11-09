@@ -6,15 +6,20 @@ import io
 import traceback
 from types import ModuleType
 
-from sandbox.enums import AssertOutput, ExitStatus
+from mcp_tools_mbpp import McpHost
+from sandbox.enums import AssertOutput, ExitStatus, TransportType
+from sandbox.mcp_client import McpClient
 from sandbox.sandbox_config import EnvironmentConfig
 from sandbox.sandbox_model import ExecutionResult
+from sandbox.transformator import Transformator
 
 
 class Sandbox:
 
     def __init__(self, config: EnvironmentConfig) -> None:
         self.sandbox_config = config
+# to add all the function to the namespace/environnement of the sandbox
+
         self.finished: bool = False
         self.safe_modules: list[str] = (
             self.sandbox_config.sandbox.authorized_imports)
@@ -26,7 +31,12 @@ class Sandbox:
             self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
+
+    async def setup(self,  transport_type: TransportType) -> None:
+        self.mcp_client = McpClient(transport_type)
+        self.tools = Transformator(await self.mcp_client.get_tools())
         self.restrict_env: dict = self._create_restricted_env()
+
 
     def interactive(self) -> None:
         while True:
@@ -62,6 +72,8 @@ class Sandbox:
         }
         for dunder in self.allowed_dunders:
             env[dunder] = dunder
+        # to dynamically later
+        env["run_asserts"] = self.mcp_client.call_tool
         return env
 
     def _secure_importer(

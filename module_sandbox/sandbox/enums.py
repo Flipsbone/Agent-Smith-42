@@ -2,6 +2,10 @@ from dataclasses import dataclass
 from enum import Enum
 
 
+class TransportType(Enum):
+    STDIO = "stdio"
+    HTTP = "http"
+
 class ExitStatus(Enum):
     VALID = "No error occurs."
     CRASH = "Error occurs"
