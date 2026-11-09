@@ -34,6 +34,7 @@ class Sandbox:
 
     def setup(self,  transport_type: TransportType) -> None:
         self.mcp_client = McpClient(transport_type)
+        # to wait for the answer of mcp server
         self.tools = Transformator(self.mcp_client.get_tools())
         self.restrict_env: dict = self._create_restricted_env()
 
