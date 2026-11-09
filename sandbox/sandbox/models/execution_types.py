@@ -9,7 +9,7 @@ class ExitStatus(Enum):
 
 
 @dataclass
-class AssertOutput:
+class AssertOutput:  # make sure if it still important to have that dataclass because llm make our assert # noqa: E501
     code_check: str
     status: ExitStatus
     stderr: str
