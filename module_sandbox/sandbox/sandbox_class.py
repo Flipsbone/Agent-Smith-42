@@ -73,6 +73,7 @@ class Sandbox:
         for dunder in self.allowed_dunders:
             env[dunder] = dunder
         # to dynamically later
+        # not working for now to see how to do
         env["run_asserts"] = self.mcp_client.call_tool
         return env
 
@@ -147,30 +148,3 @@ class Sandbox:
         output_stderr = stderr_buf.getvalue()
 
         return ExecutionResult(output_stdout, output_stderr, output_status)
-
-    def run_asserts(self, checks: list[str]) -> list[AssertOutput]:
-
-        output = []
-        stderr_buf = io.StringIO()
-
-        build = None
-        with (contextlib.redirect_stderr(stderr_buf)):
-            for each_check in checks:
-                try:
-                    self._verify_code_security(each_check)
-                    exec(each_check, self.restrict_env)  # noqa: S102
-                    build = AssertOutput(
-                        each_check,
-                        ExitStatus.VALID,
-                        ""
-                    )
-                except BaseException:  # noqa: BLE001
-                    build = AssertOutput(
-                        each_check,
-                        ExitStatus.CRASH,
-                        traceback.format_exc()
-                    )
-                finally:
-                    if build is not None:
-                        output.append(build)
-        return output
