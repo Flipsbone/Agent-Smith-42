@@ -27,9 +27,7 @@ class Sandbox:
             self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
-        self.tools_docs: dict[str, str] = {
-            "final_answer(final_code: str)": (
-                "Submit the final Python solution code.")}
+        self.tools_docs: dict[str, str] = {}
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
     def retrieve_tools(self, mcp_client: MCPStdioClient) -> None:
