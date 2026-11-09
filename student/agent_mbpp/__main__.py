@@ -11,6 +11,7 @@ from agent_mbpp.extractor.extractor import Extractor
 from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.logger.config_logging import setup_logging
 from agent_mbpp.models.task_input import parsing_mbpp_tasks
+from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
 
 def main() -> int:
@@ -41,20 +42,23 @@ def main() -> int:
             "../configs/sandbox_template.json")
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
+        mcp_client = MCPStdioClient("python mcp_tools_mbpp.py")  # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT  # noqa: E501
+        try:
+            sandbox.retrieve_tools(mcp_client)
+            mbpp_agent = MBPPAgent(
+                client=client,
+                extractor=extractor,
+                sandbox=sandbox,
+                output_file=args.output
+            )
 
-        mbpp_agent = MBPPAgent(
-            client=client,
-            extractor=extractor,
-            sandbox=sandbox,
-            output_file=args.output
-        )
-
-        task = parsing_mbpp_tasks(args.task_file)
-        output = mbpp_agent.run(task)
-        logger.info(output)
-        mbpp_agent.save_solution(output)
-
-        return 0
+            task = parsing_mbpp_tasks(args.task_file)
+            solution = mbpp_agent.run(task)
+            logger.info(solution)
+            mbpp_agent.save_solution(solution)
+            return 0
+        finally:
+            mcp_client.close()
 
     except AgentError as error:
         logger.error(f"Application error [{type(error).__name__}]: {error}")
