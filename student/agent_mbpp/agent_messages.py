@@ -43,6 +43,4 @@ Write executable Python code in a ```python block ending with
 Your code runs in a sandbox. You receive stdout and stderr.
 If tests fail, fix the code and retry.
 Every response must contain a Python code block.
-First, test your code as a string: print(run_tests(code_str, test_list))
-Once tests pass, submit it: final_answer(code_str)
 """
