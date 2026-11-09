@@ -1,15 +1,23 @@
-import ast
-import builtins
-import contextlib
-import fnmatch
 import io
+import ast
+import time
+import fnmatch
+import builtins
 import traceback
+import contextlib
 from types import ModuleType
+<<<<<<< Updated upstream
 from typing import Callable
 from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 from sandbox.models.execution_types import AssertOutput, ExitStatus
 from sandbox.models.sandbox_config import EnvironmentConfig
+=======
+from multiprocessing import Process
+
+>>>>>>> Stashed changes
 from sandbox.models.sandbox_model import ExecutionResult
+from sandbox.models.sandbox_config import EnvironmentConfig
+from sandbox.models.execution_types import AssertOutput, ExitStatus
 
 
 class Sandbox:
@@ -48,6 +56,8 @@ class Sandbox:
         while True:
             try:
                 user_input = input("sandbox>>> ")
+                if user_input == 'exit':
+                    continue
                 result = self.execute(user_input)
 
                 if result.stdout:
@@ -125,9 +135,23 @@ class Sandbox:
                     "by sandbox policy"
                 )
 
+    def execute_worker(self, code: str) -> tuple[str, str]:
+        t = 0
+        timeout = self.sandbox_config.sandbox.max_execution_time_seconds
+
+        process = Process(target=exec, args=(code, self.restrict_env))
+        process.start()
+        while process.is_alive():
+            time.sleep(100)
+            t += 100
+            if t > timeout:
+                process.close()
+
+        return ()
+
     def execute(
         self,
-        code_str: str
+        code: str
     ) -> ExecutionResult:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
@@ -138,8 +162,14 @@ class Sandbox:
             contextlib.redirect_stderr(stderr_buf)
         ):
             try:
-                self._verify_code_security(code_str)
-                exec(code_str, self.restrict_env)  # noqa: S102
+                self._verify_code_security(code)
+                # import subprocess
+                # subprocess.run(
+                #     'exec(code_str, self.restrict_env)',
+                #     timeout=timeout
+                # )
+                # exec(code_str, self.restrict_env)  # noqa: S102
+                self.execute_worker(code)
             except Exception:  # noqa: BLE001
                 output_status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc())
