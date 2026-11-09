@@ -5,7 +5,8 @@ import fnmatch
 import io
 import traceback
 from types import ModuleType
-
+from typing import Callable
+from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 from sandbox.models.execution_types import AssertOutput, ExitStatus
 from sandbox.models.sandbox_config import EnvironmentConfig
 from sandbox.models.sandbox_model import ExecutionResult
@@ -26,7 +27,22 @@ class Sandbox:
             self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
+        self.tools_docs: dict[str, str] = {}
         self.restrict_env: dict[str, object] = self._create_restricted_env()
+
+    def retrieve_tools(self, mcp_client: MCPStdioClient) -> None:
+        for name, func, description in mcp_client.list_tools():
+            self.register_mcp_tool(name, func, description)
+
+    def register_mcp_tool(
+            self, name: str, func: Callable, description: str) -> None:
+        self.restrict_env[name] = func
+        self.tools_docs[name] = description
+
+    def get_tools_documentation(self) -> str:
+        return "\n".join(
+            f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
+        )
 
     def interactive(self) -> None:
         while True:
