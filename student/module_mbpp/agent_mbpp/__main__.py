@@ -1,8 +1,10 @@
 import argparse
+import asyncio
 import logging
 import sys
 
-from sandbox import McpClient, Sandbox, SandboxConfigManager
+from sandbox import Sandbox, SandboxConfigManager
+from sandbox.enums import TransportType
 
 from agent_mbpp.utils.agent_mbpp import MBPPAgent
 from agent_mbpp.utils.exceptions import AgentError
@@ -14,6 +16,8 @@ from agent_mbpp.utils.task_input import parsing_mbpp_tasks
 
 def main() -> int:
     mbpp_agent = None
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     setup_logging()
     logger = logging.getLogger(__name__)
     try:
@@ -36,28 +40,28 @@ def main() -> int:
 
         client = LLMClient(model=args.model_name, url=args.provider_url)
         extractor = Extractor()
+
         config_manager = SandboxConfigManager(
-            "../configs/sandbox_template.json")
+            "../configs/sandbox_template.json"
+        )
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
-        mcp_client = McpClient("python mcp_tools_mbpp.py")
-        # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT
-        try:
-            sandbox.retrieve_tools(mcp_client)
-            mbpp_agent = MBPPAgent(
-                client=client,
-                extractor=extractor,
-                sandbox=sandbox,
-                output_file=args.output
-            )
 
-            task = parsing_mbpp_tasks(args.task_file)
-            solution = mbpp_agent.run(task)
-            logger.info(solution)
-            mbpp_agent.save_solution(solution)
-            return 0
-        finally:
-            mcp_client.close()
+        transport = TransportType.STDIO
+        loop.run_until_complete(sandbox.setup(transport))
+
+        mbpp_agent = MBPPAgent(
+            client=client,
+            extractor=extractor,
+            sandbox=sandbox,
+            output_file=args.output
+        )
+
+        task = parsing_mbpp_tasks(args.task_file)
+        solution = mbpp_agent.run(task)
+        logger.info(solution)
+        mbpp_agent.save_solution(solution)
+        return 0
 
     except AgentError as error:
         logger.error(f"Application error [{type(error).__name__}]: {error}")

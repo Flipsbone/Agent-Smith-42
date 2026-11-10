@@ -13,12 +13,16 @@ class McpClient:
 
         # if transport_type is stdio ... do with file
         # else do with http
-        self.client = Client(Path("mcp_tools_mbpp.py"))
+
+        # to do cleaner later
+        script_path = (
+            Path(__file__).parent / "../../mcp_tools_mbpp.py"
+        ).resolve()
+        self.client = Client(script_path)
 
     async def get_tools(self) -> list:
         async with self.client:
             tools = await self.client.list_tools()
-        print("SUCCESS HAVE TOOLS")
         return tools
 
     async def call_tool(
