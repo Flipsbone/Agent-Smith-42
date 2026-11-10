@@ -1,5 +1,4 @@
 import argparse
-import asyncio
 
 from sandbox.enums import TransportType
 from sandbox.sandbox_class import Sandbox
