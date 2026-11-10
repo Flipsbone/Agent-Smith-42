@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Any
 
 from fastmcp import Client
+from fastmcp.client.client import CallToolResult
 
 from sandbox.enums import TransportType
 
@@ -20,7 +21,11 @@ class McpClient:
         print("SUCCESS HAVE TOOLS")
         return tools
 
-    async def call_tool(self, function: str, args: dict[str, Any]):
+    async def call_tool(
+            self,
+            function: str,
+            args: dict[str, Any]
+    ) -> CallToolResult:
         async with self.client:
             result = await self.client.call_tool(f"{function}", args)
             return result

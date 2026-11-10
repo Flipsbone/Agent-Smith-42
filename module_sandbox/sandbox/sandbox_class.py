@@ -6,9 +6,11 @@ import fnmatch
 import io
 import traceback
 from types import ModuleType
+from typing import Any
 
-from mcp_tools_mbpp import McpHost
-from sandbox.enums import AssertOutput, ExitStatus, TransportType
+from fastmcp.client.client import CallToolResult
+
+from sandbox.enums import ExitStatus, TransportType
 from sandbox.mcp_client import McpClient
 from sandbox.sandbox_config import EnvironmentConfig
 from sandbox.sandbox_model import ExecutionResult
@@ -39,7 +41,6 @@ class Sandbox:
         self.clean_tools = cleaner.get_clean_tools()
         self.raw_tools = cleaner.tools
         self.restrict_env: dict = self._create_restricted_env()
-
 
     def interactive(self) -> None:
         while True:
@@ -78,19 +79,22 @@ class Sandbox:
         self._register_tools(env, self.raw_tools)
         return env
 
-    def _register_tools(self, env: dict, tools: list):
+    def _register_tools(self, env: dict, tools: list) -> None:
         for each_tool in tools:
             self._add_tool(env, each_tool)
 
-    def _add_tool(self, env: dict, tool):
-        # print(list(raw_tools[0]["input_schema"]["properties"].keys()))
-        def sync_function(*args, **kwargs):
+    def _add_tool(self, env: dict, tool: dict) -> None:
+        def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
             param = (list(tool["input_schema"]["properties"].keys()))
             zipped = list(zip(param, args))
             assigned = dict(zipped)
             assigned.update(kwargs)
             loop = asyncio.get_event_loop()
-            return loop.run_until_complete(self.mcp_client.call_tool(tool["name"], assigned))
+            return loop.run_until_complete(
+                self.mcp_client.call_tool(
+                    tool["name"], assigned
+                )
+            )
         env[tool["name"]] = sync_function
 
     def _secure_importer(

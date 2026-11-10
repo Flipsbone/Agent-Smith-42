@@ -8,6 +8,7 @@ class McpHost:
         # to do the tranport depending on the transport type
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.run_tests)
+        self.server.add_tool(self.greets)
         self.server.run()
         # return a total list of the tools to the sandbox
         # add all tools and then run the mcp server
@@ -34,6 +35,9 @@ class McpHost:
         except Exception:
             return "False"
         return "True"
+
+    def greets(self, name: str) -> str:
+        return f"Hello {name}"
 
 if __name__ == "__main__":
     # to see how to launch from user with http, know how to it but 

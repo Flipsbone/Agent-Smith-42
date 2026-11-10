@@ -7,6 +7,7 @@ class ToolInfo:
     func: str
     description: str
 
+
 class Transformator:
     def __init__(self, tools: list):
         self.tools = [tool.model_dump() for tool in tools]
@@ -27,12 +28,17 @@ class Transformator:
         return clean_tools
 
     @staticmethod
-    def format_tool_signature(tool) -> str:
+    def format_tool_signature(tool: dict) -> str:
         name = tool.get("name", "unknown_func")
         desc = tool.get("description", "")
         props = tool.get("input_schema", {}).get("properties", {})
 
-        type_map = {"string": "str", "integer": "int", "number": "float", "boolean": "bool"}
+        type_map = {
+            "string": "str",
+            "integer": "int",
+            "number": "float",
+            "boolean": "bool"
+            }
 
         params = []
         for key, val in props.items():
