@@ -3,7 +3,6 @@ import ast
 import signal
 import fnmatch
 import builtins
-import resource
 import traceback
 import contextlib
 import readline  # noqa
