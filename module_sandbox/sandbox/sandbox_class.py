@@ -1,20 +1,28 @@
 import ast
+import asyncio
 import builtins
 import contextlib
 import fnmatch
 import io
 import traceback
 from types import ModuleType
+from typing import Any
 
-from sandbox.models.execution_types import AssertOutput, ExitStatus
-from sandbox.models.sandbox_config import EnvironmentConfig
-from sandbox.models.sandbox_model import ExecutionResult
+from fastmcp.client.client import CallToolResult
+
+from sandbox.enums import ExitStatus, TransportType
+from sandbox.mcp_client import McpClient
+from sandbox.sandbox_config import EnvironmentConfig
+from sandbox.sandbox_model import ExecutionResult
+from sandbox.transformator import Transformator
 
 
 class Sandbox:
 
     def __init__(self, config: EnvironmentConfig) -> None:
         self.sandbox_config = config
+# to add all the function to the namespace/environnement of the sandbox
+
         self.finished: bool = False
         self.safe_modules: list[str] = (
             self.sandbox_config.sandbox.authorized_imports)
@@ -26,7 +34,13 @@ class Sandbox:
             self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
-        self.restrict_env: dict[str, object] = self._create_restricted_env()
+
+    async def setup(self,  transport_type: TransportType) -> None:
+        self.mcp_client = McpClient(transport_type)
+        cleaner = Transformator(await self.mcp_client.get_tools())
+        self.clean_tools = cleaner.get_clean_tools()
+        self.raw_tools = cleaner.tools
+        self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
         while True:
@@ -46,7 +60,7 @@ class Sandbox:
                 print("\nExiting sandbox.")
                 break
 
-    def _create_restricted_env(self) -> dict[str, object]:
+    def _create_restricted_env(self) -> dict:
         orig_builtins = dict(builtins.__dict__)
         for builtin in list(orig_builtins.keys()):
             if (
@@ -56,20 +70,39 @@ class Sandbox:
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
 
-        env: dict[str, object] = {
+        env: dict = {
             "__builtins__": orig_builtins,
             "final_answer": self._final_answer,
         }
         for dunder in self.allowed_dunders:
             env[dunder] = dunder
+        self._register_tools(env, self.raw_tools)
         return env
+
+    def _register_tools(self, env: dict, tools: list) -> None:
+        for each_tool in tools:
+            self._add_tool(env, each_tool)
+
+    def _add_tool(self, env: dict, tool: dict) -> None:
+        def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
+            param = (list(tool["input_schema"]["properties"].keys()))
+            zipped = list(zip(param, args))
+            assigned = dict(zipped)
+            assigned.update(kwargs)
+            loop = asyncio.get_event_loop()
+            return loop.run_until_complete(
+                self.mcp_client.call_tool(
+                    tool["name"], assigned
+                )
+            )
+        env[tool["name"]] = sync_function
 
     def _secure_importer(
         self,
         module_name: str,
-        globals: dict[str, object] | None = None,
-        locals: dict[str, object] | None = None,
-        fromlist: list[str] = [],
+        globals: dict = {},
+        locals: dict = {},
+        fromlist: list = [],
         level: int = 0
     ) -> ModuleType:
         is_allowed = any(
@@ -135,30 +168,3 @@ class Sandbox:
         output_stderr = stderr_buf.getvalue()
 
         return ExecutionResult(output_stdout, output_stderr, output_status)
-
-    def run_asserts(self, checks: list[str]) -> list[AssertOutput]:
-
-        output = []
-        stderr_buf = io.StringIO()
-
-        build = None
-        with (contextlib.redirect_stderr(stderr_buf)):
-            for each_check in checks:
-                try:
-                    self._verify_code_security(each_check)
-                    exec(each_check, self.restrict_env)  # noqa: S102
-                    build = AssertOutput(
-                        each_check,
-                        ExitStatus.VALID,
-                        ""
-                    )
-                except BaseException:  # noqa: BLE001
-                    build = AssertOutput(
-                        each_check,
-                        ExitStatus.CRASH,
-                        traceback.format_exc()
-                    )
-                finally:
-                    if build is not None:
-                        output.append(build)
-        return output

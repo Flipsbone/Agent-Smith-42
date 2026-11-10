@@ -6,8 +6,8 @@ from enum import Enum
 from typing import Any
 
 import dotenv
-from agent_mbpp.errors.exceptions import LLMClientError
-from agent_mbpp.models.llm_client_model import (
+from agent_mbpp.utils.exceptions import LLMClientError
+from agent_mbpp.utils.llm_client_model import (
     ActionOnError,
     ErrorResponse,
     LLMParamaters,
@@ -15,7 +15,7 @@ from agent_mbpp.models.llm_client_model import (
     MyResponse,
     Role,
 )
-from agent_mbpp.models.step_metrics import StepMetrics
+from agent_mbpp.utils.step_metrics import StepMetrics
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 

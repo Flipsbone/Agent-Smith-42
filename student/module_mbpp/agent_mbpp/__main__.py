@@ -2,16 +2,14 @@ import argparse
 import logging
 import sys
 
-from sandbox.sandbox import Sandbox
-from sandbox.sandbox_config_parser import SandboxConfigManager
+from sandbox import McpClient, Sandbox, SandboxConfigManager
 
-from agent_mbpp.agent_mbpp import MBPPAgent
-from agent_mbpp.errors.exceptions import AgentError
-from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.llm_client import LLMClient
-from agent_mbpp.logger.config_logging import setup_logging
-from agent_mbpp.models.task_input import parsing_mbpp_tasks
-from mcp_serveur import MCPStdioClient  # adapt when server will be creat
+from agent_mbpp.utils.agent_mbpp import MBPPAgent
+from agent_mbpp.utils.exceptions import AgentError
+from agent_mbpp.utils.extractor import Extractor
+from agent_mbpp.utils.llm_client import LLMClient
+from agent_mbpp.utils.logger.config_logging import setup_logging
+from agent_mbpp.utils.task_input import parsing_mbpp_tasks
 
 
 def main() -> int:
@@ -42,7 +40,8 @@ def main() -> int:
             "../configs/sandbox_template.json")
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
-        mcp_client = MCPStdioClient("python mcp_tools_mbpp.py")  # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT  # noqa: E501
+        mcp_client = McpClient("python mcp_tools_mbpp.py")
+        # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT
         try:
             sandbox.retrieve_tools(mcp_client)
             mbpp_agent = MBPPAgent(
