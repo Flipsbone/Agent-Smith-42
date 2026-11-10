@@ -1,7 +1,7 @@
 import argparse
 from sandbox.sandbox import Sandbox
 from sandbox.sandbox_config_parser import SandboxConfigManager
-from mcp_serveur import MCPStdioClient  # adapt when server will be creat
+# from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
 
 def main() -> None:
@@ -28,17 +28,17 @@ def main() -> None:
     sandbox_config = config_manager.get_config()
     sandbox = Sandbox(sandbox_config)
 
-    if args.mcp_stdio:
-        mcp_client = MCPStdioClient(args.mcp_stdio)
-        try:
-            sandbox.retrieve_tools(mcp_client)
-            sandbox.interactive()
-        finally:
-            mcp_client.close()
-    elif args.mcp_server:
-        pass
-    else:
-        sandbox.interactive()
+    # if args.mcp_stdio:
+    # mcp_client = MCPStdioClient(args.mcp_stdio)
+    # try:
+    #     sandbox.retrieve_tools(mcp_client)
+    #     sandbox.interactive()
+    # finally:
+    #     mcp_client.close()
+    # elif args.mcp_server:
+    # pass
+    # else:
+    sandbox.interactive()
 
 
 if __name__ == "__main__":

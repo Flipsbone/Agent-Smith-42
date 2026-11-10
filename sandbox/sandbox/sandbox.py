@@ -1,17 +1,20 @@
 import io
 import ast
-# import time
+import signal
 import fnmatch
 import builtins
+import resource
 import traceback
 import contextlib
-from typing import Callable
+import readline  # noqa
 from types import ModuleType
+from typing import Callable, Any
 
 # from mcp_serveur import MCPStdioClient  # adapt when server will be creat
-from sandbox.models.execution_types import AssertOutput, ExitStatus
-from sandbox.models.sandbox_config import EnvironmentConfig
 from sandbox.models.sandbox_model import ExecutionResult
+from sandbox.errors.exceptions import SandboxTimeoutError
+from sandbox.models.sandbox_config import EnvironmentConfig
+from sandbox.models.execution_types import AssertOutput, ExitStatus
 
 
 class Sandbox:
@@ -51,7 +54,7 @@ class Sandbox:
             try:
                 user_input = input("sandbox>>> ")
                 if user_input == 'exit':
-                    continue
+                    raise EOFError
                 result = self.execute(user_input)
 
                 if result.stdout:
@@ -129,27 +132,16 @@ class Sandbox:
                     "by sandbox policy"
                 )
 
-    # def execute_worker(self, code: str) -> tuple[str, str]:
-    #     t = 0
-    #     timeout = self.sandbox_config.sandbox.max_execution_time_seconds
-
-    #     process = Process(target=exec, args=(code, self.restrict_env))
-    #     process.start()
-    #     while process.is_alive():
-    #         time.sleep(100)
-    #         t += 100
-    #         if t > timeout:
-    #             process.close()
-
-    #     return ()
-
-    def execute(
-        self,
-        code: str
-    ) -> ExecutionResult:
+    def execute(self, code: str) -> ExecutionResult:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
         output_status = ExitStatus.VALID
+        timeout = self.sandbox_config.sandbox.max_execution_time_seconds
+
+        def _on_timeout(_: int, __: Any) -> None:
+            raise SandboxTimeoutError(f"sandbox time out: {timeout}s")
+
+        previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
 
         with (
             contextlib.redirect_stdout(stdout_buf),
@@ -157,16 +149,22 @@ class Sandbox:
         ):
             try:
                 self._verify_code_security(code)
-                # import subprocess
-                # subprocess.run(
-                #     'exec(code_str, self.restrict_env)',
-                #     timeout=timeout
-                # )
-                exec(code, self.restrict_env)
-                # self.execute_worker(code)
-            except Exception:  # noqa: BLE001
+                signal.setitimer(signal.ITIMER_REAL, timeout)
+                try:
+                    exec(code, self.restrict_env)
+                finally:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+
+            except SandboxTimeoutError:
+                output_status = ExitStatus.TIMEOUT
+                stderr_buf.write(traceback.format_exc(limit=-1))
+
+            except Exception:
                 output_status = ExitStatus.CRASH
-                stderr_buf.write(traceback.format_exc())
+                stderr_buf.write(traceback.format_exc(limit=-3))
+
+            finally:
+                signal.signal(signal.SIGALRM, previous_handler)
 
         if self.finished:
             output_status = ExitStatus.FINISHED
@@ -186,13 +184,13 @@ class Sandbox:
             for each_check in checks:
                 try:
                     self._verify_code_security(each_check)
-                    exec(each_check, self.restrict_env)  # noqa: S102
+                    exec(each_check, self.restrict_env)
                     build = AssertOutput(
                         each_check,
                         ExitStatus.VALID,
                         ""
                     )
-                except BaseException:  # noqa: BLE001
+                except BaseException:
                     build = AssertOutput(
                         each_check,
                         ExitStatus.CRASH,
