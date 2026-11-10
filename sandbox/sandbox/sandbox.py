@@ -1,6 +1,6 @@
 import io
 import ast
-import time
+# import time
 import fnmatch
 import builtins
 import traceback
@@ -8,7 +8,7 @@ import contextlib
 from typing import Callable
 from types import ModuleType
 
-from mcp_serveur import MCPStdioClient  # adapt when server will be creat
+# from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 from sandbox.models.execution_types import AssertOutput, ExitStatus
 from sandbox.models.sandbox_config import EnvironmentConfig
 from sandbox.models.sandbox_model import ExecutionResult
@@ -32,9 +32,9 @@ class Sandbox:
         self.tools_docs: dict[str, str] = {}
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
-    def retrieve_tools(self, mcp_client: MCPStdioClient) -> None:
-        for name, func, description in mcp_client.list_tools():
-            self.register_mcp_tool(name, func, description)
+    # def retrieve_tools(self, mcp_client: MCPStdioClient) -> None:
+        # for name, func, description in mcp_client.list_tools():
+        # self.register_mcp_tool(name, func, description)
 
     def register_mcp_tool(
             self, name: str, func: Callable, description: str) -> None:
@@ -129,19 +129,19 @@ class Sandbox:
                     "by sandbox policy"
                 )
 
-    def execute_worker(self, code: str) -> tuple[str, str]:
-        t = 0
-        timeout = self.sandbox_config.sandbox.max_execution_time_seconds
+    # def execute_worker(self, code: str) -> tuple[str, str]:
+    #     t = 0
+    #     timeout = self.sandbox_config.sandbox.max_execution_time_seconds
 
-        process = Process(target=exec, args=(code, self.restrict_env))
-        process.start()
-        while process.is_alive():
-            time.sleep(100)
-            t += 100
-            if t > timeout:
-                process.close()
+    #     process = Process(target=exec, args=(code, self.restrict_env))
+    #     process.start()
+    #     while process.is_alive():
+    #         time.sleep(100)
+    #         t += 100
+    #         if t > timeout:
+    #             process.close()
 
-        return ()
+    #     return ()
 
     def execute(
         self,
@@ -162,8 +162,8 @@ class Sandbox:
                 #     'exec(code_str, self.restrict_env)',
                 #     timeout=timeout
                 # )
-                # exec(code_str, self.restrict_env)  # noqa: S102
-                self.execute_worker(code)
+                exec(code, self.restrict_env)
+                # self.execute_worker(code)
             except Exception:  # noqa: BLE001
                 output_status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc())
