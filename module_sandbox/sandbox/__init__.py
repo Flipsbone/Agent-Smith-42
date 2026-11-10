@@ -1,4 +1,5 @@
 from sandbox.enums import AssertOutput, ExitStatus
+from sandbox.mcp_client import McpClient
 from sandbox.sandbox_class import Sandbox
 from sandbox.sandbox_config import (
     EnvironmentConfig,
@@ -12,7 +13,8 @@ __all__ = [
     "EnvironmentConfig",
     "ExecutionResult",
     "ExitStatus",
+    "McpClient",
     "Sandbox",
     "SandboxConfig",
-    "SandboxConfigManager",
+    "SandboxConfigManager"
 ]

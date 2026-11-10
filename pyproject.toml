@@ -25,8 +25,8 @@ members = [
 ]
 
 [tool.uv.sources]
-sandbox = { workspace = true }
 agent-mbpp = { workspace = true }
+sandbox = { workspace = true }
 
 [build-system]
 requires = ["setuptools"]
