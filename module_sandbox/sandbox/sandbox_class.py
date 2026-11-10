@@ -1,4 +1,5 @@
 import ast
+import asyncio
 import builtins
 import contextlib
 import fnmatch
@@ -34,7 +35,9 @@ class Sandbox:
 
     async def setup(self,  transport_type: TransportType) -> None:
         self.mcp_client = McpClient(transport_type)
-        self.tools = Transformator(await self.mcp_client.get_tools())
+        cleaner = Transformator(await self.mcp_client.get_tools())
+        self.clean_tools = cleaner.get_clean_tools()
+        self.raw_tools = cleaner.tools
         self.restrict_env: dict = self._create_restricted_env()
 
 
@@ -72,10 +75,22 @@ class Sandbox:
         }
         for dunder in self.allowed_dunders:
             env[dunder] = dunder
-        # to dynamically later
-        # not working for now to see how to do
-        env["run_asserts"] = self.mcp_client.call_tool
+        self._register_tools(env, self.raw_tools)
         return env
+
+    def _register_tools(self, env: dict, tools: list):
+        for each_tool in tools:
+            self._add_tool(env, each_tool)
+
+    def _add_tool(self, env: dict, tool):
+        param = (list(tool["input_schema"]["properties"].keys()))
+        # print(list(raw_tools[0]["input_schema"]["properties"].keys()))
+        def sync_function(*args, **kwargs):
+            loop = asyncio.get_event_loop()
+            return loop.run_until_complete(self.mcp_client.call_tool(*args, **kwargs))
+            # to explain the line just further
+        print(tool["name"])
+        env[tool["name"]] = sync_function
 
     def _secure_importer(
         self,

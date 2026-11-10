@@ -15,13 +15,13 @@ class Transformator:
         clean_tools = []
         for each_tool in self.tools:
             func = self.format_tool_signature(each_tool)
-            name = each_tool.name
-            # description = each_tool. to see later the syntax
+            name = each_tool["name"]
+            desc = each_tool["description"]
             clean_tools.append(
                 ToolInfo(
                     name,
                     func,
-                    ""
+                    desc
                 )
             )
         return clean_tools
