@@ -5,19 +5,13 @@ import fnmatch
 import builtins
 import traceback
 import contextlib
-from types import ModuleType
-<<<<<<< Updated upstream
 from typing import Callable
+from types import ModuleType
+
 from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 from sandbox.models.execution_types import AssertOutput, ExitStatus
 from sandbox.models.sandbox_config import EnvironmentConfig
-=======
-from multiprocessing import Process
-
->>>>>>> Stashed changes
 from sandbox.models.sandbox_model import ExecutionResult
-from sandbox.models.sandbox_config import EnvironmentConfig
-from sandbox.models.execution_types import AssertOutput, ExitStatus
 
 
 class Sandbox:
