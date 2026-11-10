@@ -83,13 +83,14 @@ class Sandbox:
             self._add_tool(env, each_tool)
 
     def _add_tool(self, env: dict, tool):
-        param = (list(tool["input_schema"]["properties"].keys()))
         # print(list(raw_tools[0]["input_schema"]["properties"].keys()))
         def sync_function(*args, **kwargs):
+            param = (list(tool["input_schema"]["properties"].keys()))
+            zipped = list(zip(param, args))
+            assigned = dict(zipped)
+            assigned.update(kwargs)
             loop = asyncio.get_event_loop()
-            return loop.run_until_complete(self.mcp_client.call_tool(*args, **kwargs))
-            # to explain the line just further
-        print(tool["name"])
+            return loop.run_until_complete(self.mcp_client.call_tool(tool["name"], assigned))
         env[tool["name"]] = sync_function
 
     def _secure_importer(
