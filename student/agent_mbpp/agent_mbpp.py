@@ -65,14 +65,10 @@ class MBPPAgent:
                 messages.append(self.llm_no_code)
                 continue
 
-            exec_result = self.sandbox.execute(code)
-            if exec_result.status is ExitStatus.CRASH:
-                self.crash_message(
-                    messages, exec_result.stderr, exec_result.stdout)
-                continue
-
-            result_asserts = self.sandbox.run_asserts(task.test_list)
-            if self.assert_check(result_asserts, messages) is False:
+            stdout, stderr, status = self.sandbox.execute(code)
+            if status in {
+                    ExitStatus.CRASH, ExitStatus.TIMEOUT, ExitStatus.MEMORY}:
+                self.crash_message(messages, stderr, stdout)
                 continue
 
             if self.sandbox.finished is False:
