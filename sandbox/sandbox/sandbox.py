@@ -1,15 +1,19 @@
-import ast
-import builtins
-import contextlib
-import fnmatch
 import io
+import ast
+import signal
+import fnmatch
+import builtins
 import traceback
+import contextlib
+from typing import Any
 from types import ModuleType
 # from typing import Callable
 # from mcp_serveur import MCPStdioClient  # adapt when server will be creat
-from sandbox.models.execution_types import AssertOutput, ExitStatus
-from sandbox.models.sandbox_config import EnvironmentConfig
+
+from sandbox.models.execution_types import ExitStatus
 from sandbox.models.sandbox_model import ExecutionResult
+from sandbox.errors.exceptions import SandboxTimeoutError
+from sandbox.models.sandbox_config import EnvironmentConfig
 
 
 class Sandbox:
@@ -106,6 +110,7 @@ class Sandbox:
 
     def _verify_code_security(self, code_str: str) -> None:
         tree = ast.parse(code_str)
+
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute):
                 name = node.attr
