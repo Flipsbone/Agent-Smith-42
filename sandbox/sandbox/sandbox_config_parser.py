@@ -13,7 +13,6 @@ class SandboxConfigManager:
 
     def __init__(self, file_path: str) -> None:
         self.path = Path(file_path)
-        self.config_dir = self.path.parent
 
     def get_config(self) -> EnvironmentConfig:
         try:
