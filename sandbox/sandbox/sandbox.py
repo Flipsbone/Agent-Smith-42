@@ -1,19 +1,22 @@
 import io
 import ast
 import signal
+import asyncio
 import fnmatch
 import builtins
 import traceback
+from typing import Any
 import readline  # noqa
 from types import ModuleType
+from fastmcp.client.client import CallToolResult
 from contextlib import redirect_stdout, redirect_stderr
-# from typing import Callable
-# from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
-from sandbox.models.execution_types import ExitStatus
+from sandbox.mcp_client import McpClient
+from sandbox.transformator import Transformator
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.models.sandbox_config import EnvironmentConfig
 from sandbox.memory_and_timeout import memory_limit, _on_timeout
+from sandbox.models.execution_types import ExitStatus, TransportType
 
 
 class Sandbox:
@@ -22,21 +25,42 @@ class Sandbox:
         self.env_config = config
         self.finished: bool = False
         self.tools_docs: dict[str, str] = {}
+        self.raw_tools: list[dict[str, Any]] = []
         self.restrict_env: dict[str, object] = self._create_restricted_env()
+
+    async def setup(self,  transport_type: TransportType) -> None:
+        self.mcp_client = McpClient(transport_type)
+        cleaner = Transformator(await self.mcp_client.get_tools())
+        self.clean_tools = cleaner.get_clean_tools()
+        self.raw_tools = cleaner.tools
+        self.restrict_env = self._create_restricted_env()
 
     # def retrieve_tools(self, mcp_client: MCPStdioClient) -> None:
     #     for name, func, description in mcp_client.list_tools():
     #         self.register_mcp_tool(name, func, description)
 
-    # def register_mcp_tool(
-    #         self, name: str, func: Callable, description: str) -> None:
-    #     self.restrict_env[name] = func
-    #     self.tools_docs[name] = description
-
     # def get_tools_documentation(self) -> str:
     #     return "\n".join(
     #         f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
     #     )
+
+    def _register_tools(self, env: dict, tools: list) -> None:
+        for each_tool in tools:
+            self._add_tool(env, each_tool)
+
+    def _add_tool(self, env: dict, tool: dict) -> None:
+        def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
+            param = (list(tool["input_schema"]["properties"].keys()))
+            zipped = list(zip(param, args))
+            assigned = dict(zipped)
+            assigned.update(kwargs)
+            loop = asyncio.get_event_loop()
+            return loop.run_until_complete(
+                self.mcp_client.call_tool(
+                    tool["name"], assigned
+                )
+            )
+        env[tool["name"]] = sync_function
 
     def _create_restricted_env(self) -> dict[str, object]:
         policy = self.env_config.ast_policy
@@ -56,6 +80,8 @@ class Sandbox:
         }
         for dunder in policy.allowed_dunders:
             env[dunder] = dunder
+
+        self._register_tools(env, self.raw_tools)
 
         return env
 

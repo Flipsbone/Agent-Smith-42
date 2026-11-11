@@ -10,6 +10,18 @@ class ExitStatus(Enum):
     FINISHED = "Finished the whole exercise."
 
 
+class TransportType(Enum):
+    STDIO = "stdio"
+    HTTP = "http"
+
+
+@dataclass
+class ExecutionResult:
+    stdout: str
+    stderr: str
+    status: ExitStatus
+
+
 @dataclass
 class AssertOutput:
     code_check: str

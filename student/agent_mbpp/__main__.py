@@ -1,20 +1,22 @@
-import argparse
-import logging
 import sys
+import logging
+import asyncio
+import argparse
 
-from sandbox.sandbox import Sandbox
-from sandbox.sandbox_config_parser import SandboxConfigManager
+from sandbox.sandbox import Sandbox, SandboxConfigManager, TransportType
 
 from agent_mbpp.agent_mbpp import MBPPAgent
+from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.errors.exceptions import AgentError
 from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.logger.config_logging import setup_logging
 from agent_mbpp.models.task_input import parsing_mbpp_tasks
 
 
 def main() -> int:
     mbpp_agent = None
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     setup_logging()
     logger = logging.getLogger(__name__)
     try:
@@ -41,6 +43,9 @@ def main() -> int:
             "../configs/sandbox_template.json")
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
+
+        transport = TransportType.STDIO
+        loop.run_until_complete(sandbox.setup(transport))
 
         mbpp_agent = MBPPAgent(
             client=client,
