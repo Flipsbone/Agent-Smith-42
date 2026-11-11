@@ -67,7 +67,7 @@ class MBPPAgent:
 
             stdout, stderr, status = self.sandbox.execute(code)
             if status in {
-                ExitStatus.CRASH, ExitStatus.TIMEOUT, ExitStatus.MEMORY}:
+                    ExitStatus.CRASH, ExitStatus.TIMEOUT, ExitStatus.MEMORY}:
                 self.crash_message(messages, stderr, stdout)
                 continue
 
