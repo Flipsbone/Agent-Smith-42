@@ -75,6 +75,6 @@ class AstSecurityPolicy(BaseModel):
 
 
 class EnvironmentConfig(BaseModel):
-    sandbox: SandboxConfig = Field(default_factory=SandboxConfig)
+    sandbox_config: SandboxConfig = Field(default_factory=SandboxConfig)
     builtins_policy: BuiltinsPolicy = Field(default_factory=BuiltinsPolicy)
     ast_policy: AstSecurityPolicy = Field(default_factory=AstSecurityPolicy)

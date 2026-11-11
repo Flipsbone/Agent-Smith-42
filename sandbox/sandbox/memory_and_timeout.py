@@ -1,6 +1,13 @@
 import os
 import resource
 import contextlib
+from typing import Any
+
+from sandbox.errors import SandboxTimeoutError
+
+
+def _on_timeout(_: int, __: Any) -> None:
+    raise SandboxTimeoutError
 
 
 def current_virtual_bytes() -> int:
