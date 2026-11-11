@@ -129,24 +129,39 @@ class Sandbox:
                     "by sandbox policy"
                 )
 
-    def execute(
-        self,
-        code_str: str
-    ) -> ExecutionResult:
+    def execute(self, code: str) -> ExecutionResult:
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
         output_status = ExitStatus.VALID
+        timeout = self.sandbox_config.sandbox.max_execution_time_seconds
+
+        def _on_timeout(_: int, __: Any) -> None:
+            raise SandboxTimeoutError(f"sandbox time out: {timeout}s")
+
+        previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
 
         with (
             contextlib.redirect_stdout(stdout_buf),
             contextlib.redirect_stderr(stderr_buf)
         ):
             try:
-                self._verify_code_security(code_str)
-                exec(code_str, self.restrict_env)  # noqa: S102
-            except Exception:  # noqa: BLE001
+                self._verify_code_security(code)
+                signal.setitimer(signal.ITIMER_REAL, timeout)
+                try:
+                    exec(code, self.restrict_env)
+                finally:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+
+            except SandboxTimeoutError:
+                output_status = ExitStatus.TIMEOUT
+                stderr_buf.write(traceback.format_exc(limit=-1))
+
+            except Exception:
                 output_status = ExitStatus.CRASH
-                stderr_buf.write(traceback.format_exc())
+                stderr_buf.write(traceback.format_exc(limit=-3))
+
+            finally:
+                signal.signal(signal.SIGALRM, previous_handler)
 
         if self.finished:
             output_status = ExitStatus.FINISHED
@@ -155,30 +170,3 @@ class Sandbox:
         output_stderr = stderr_buf.getvalue()
 
         return ExecutionResult(output_stdout, output_stderr, output_status)
-
-    def run_asserts(self, checks: list[str]) -> list[AssertOutput]:
-
-        output = []
-        stderr_buf = io.StringIO()
-
-        build = None
-        with (contextlib.redirect_stderr(stderr_buf)):
-            for each_check in checks:
-                try:
-                    self._verify_code_security(each_check)
-                    exec(each_check, self.restrict_env)  # noqa: S102
-                    build = AssertOutput(
-                        each_check,
-                        ExitStatus.VALID,
-                        ""
-                    )
-                except BaseException:  # noqa: BLE001
-                    build = AssertOutput(
-                        each_check,
-                        ExitStatus.CRASH,
-                        traceback.format_exc()
-                    )
-                finally:
-                    if build is not None:
-                        output.append(build)
-        return output
