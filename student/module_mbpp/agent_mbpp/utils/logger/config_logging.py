@@ -62,7 +62,7 @@ def get_logging_config(
 
 def setup_logging(default_level: str = "CRITICAL") -> None:
     try:
-        log_dir = Path(__file__).resolve().parents[3] / "logs"
+        log_dir = Path(__file__).resolve().parents[5] / "logs"
         log_dir.mkdir(parents=True, exist_ok=True)
         config = get_logging_config(log_dir, default_level)
         logging.config.dictConfig(config)

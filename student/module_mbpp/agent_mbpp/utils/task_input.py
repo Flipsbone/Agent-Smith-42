@@ -4,7 +4,7 @@ from typing import List
 
 from pydantic import BaseModel, Field, ValidationError
 
-from agent_mbpp.errors.exceptions import ParsingError
+from agent_mbpp.utils.exceptions import ParsingError
 
 
 class MBPPTaskInput(BaseModel):

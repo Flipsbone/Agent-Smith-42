@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sandbox"
+version = "0.1.0"
+description = "A sandbox module"
+dependencies = [
+    "pydantic>=2.14.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sandbox"]
+exclude = ["configs"]
+
+[project.scripts]
+sandbox = "sandbox.__main__:main"
+
+[tool.uv.sources]
+agent-smith-root = { path = ".." }
