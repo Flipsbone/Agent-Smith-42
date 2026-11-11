@@ -10,6 +10,7 @@ from types import ModuleType
 # from typing import Callable
 # from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
+from sandbox.memory_limit import memory_limit
 from sandbox.models.execution_types import ExitStatus
 from sandbox.models.sandbox_model import ExecutionResult
 from sandbox.errors.exceptions import SandboxTimeoutError
@@ -135,10 +136,12 @@ class Sandbox:
                 )
 
     def execute(self, code: str) -> ExecutionResult:
+        self.finished = False
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
         output_status = ExitStatus.VALID
         timeout = self.sandbox_config.sandbox.max_execution_time_seconds
+        max_memory_mb = self.sandbox_config.sandbox.max_memory_mb
 
         def _on_timeout(_: int, __: Any) -> None:
             raise SandboxTimeoutError(f"sandbox time out: {timeout}s")
@@ -153,13 +156,20 @@ class Sandbox:
                 self._verify_code_security(code)
                 signal.setitimer(signal.ITIMER_REAL, timeout)
                 try:
-                    exec(code, self.restrict_env)
+                    with memory_limit(max_memory_mb):
+                        exec(code, self.restrict_env)
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)
 
+            except MemoryError:
+                output_status = ExitStatus.MEMORY
+                stderr_buf.write(
+                    f"MemoryError: memory exceeded ({max_memory_mb} MB)\n")
+
             except SandboxTimeoutError:
                 output_status = ExitStatus.TIMEOUT
-                stderr_buf.write(traceback.format_exc(limit=-1))
+                stderr_buf.write(
+                    f"TimeoutError: time exceeded ({timeout}s)\n")
 
             except Exception:
                 output_status = ExitStatus.CRASH
