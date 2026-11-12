@@ -9,7 +9,11 @@ dependencies = [
     "argparse>=1.4.0",
     "docker>=7.2.0",
     "dotenv>=0.9.9",
+<<<<<<< HEAD
     "fastmcp>=4.1.6",
+=======
+    "fastmcp>=4.1.8",
+>>>>>>> M4
     "flake8>=7.4.1",
     "mypy>=2.4.0",
     "pydantic>=2.14.1",
@@ -26,7 +30,10 @@ members = [
 
 [tool.uv.sources]
 agent-mbpp = { workspace = true }
+<<<<<<< HEAD
 sandbox = { workspace = true }
+=======
+>>>>>>> M4
 
 [build-system]
 requires = ["setuptools"]
