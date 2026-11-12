@@ -1,2 +1,0 @@
-uv run -m flake8 student/agent_mbpp && uv run -m mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs student/module_mbpp/agent_mbpp
-Found 1 error in 1 file (errors prevented further checking)
