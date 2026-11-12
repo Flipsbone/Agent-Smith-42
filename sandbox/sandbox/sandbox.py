@@ -58,10 +58,10 @@ class Sandbox:
     #     for name, func, description in mcp_client.list_tools():
     #         self.register_mcp_tool(name, func, description)
 
-    # def get_tools_documentation(self) -> str:
-    #     return "\n".join(
-    #         f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
-    #     )
+    def get_tools_documentation(self) -> str:
+        return "\n".join(
+            f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
+        )
 
     def _create_restricted_env(self) -> dict[str, object]:
         policy = self.env_config.ast_policy
