@@ -34,6 +34,7 @@ class Sandbox:
             self.sandbox_config.ast_policy.dynamic_code_names)
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
+        self.raw_tools: list[dict[str, Any]] | None = None
 
     async def setup(
             self,

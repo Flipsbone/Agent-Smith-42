@@ -1,5 +1,5 @@
 import shlex
-from typing import Any
+from typing import Any, cast
 
 from fastmcp import Client
 from fastmcp.client.client import CallToolResult
@@ -25,7 +25,7 @@ class McpClient:
     async def get_tools(self) -> list:
         async with self.client:
             tools = await self.client.list_tools()
-        return tools
+        return cast(list[Any], tools)
 
     async def call_tool(
             self,
@@ -34,4 +34,4 @@ class McpClient:
     ) -> CallToolResult:
         async with self.client:
             result = await self.client.call_tool(f"{function}", args)
-            return result
+            return cast(CallToolResult, result)
