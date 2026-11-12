@@ -47,8 +47,8 @@ def main() -> int:
         sandbox = Sandbox(sandbox_config)
         mcp_client = MCPStdioClient("python mcp_tools_mbpp.py")  # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT  # noqa: E501
         try:
-        # transport = TransportType.STDIO
-        # loop.run_until_complete(sandbox.setup(transport))
+            # transport = TransportType.STDIO
+            # loop.run_until_complete(sandbox.setup(transport))
             sandbox.retrieve_tools(mcp_client)
             mbpp_agent = MBPPAgent(
                 client=client,

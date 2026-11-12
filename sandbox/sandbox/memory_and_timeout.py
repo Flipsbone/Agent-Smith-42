@@ -17,7 +17,7 @@ def current_virtual_bytes() -> int:
 
 
 @contextlib.contextmanager
-def memory_limit(max_memory_mb: int):
+def memory_limit(max_memory_mb: int) -> Any:
     soft_limit, hard_limit = resource.getrlimit(resource.RLIMIT_AS)
 
     new_soft_limit = current_virtual_bytes() + max_memory_mb * 1024 * 1024
