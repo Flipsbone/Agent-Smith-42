@@ -7,6 +7,11 @@ class TransportType(Enum):
     HTTP = "http"
 
 
+@dataclass
+class TransportData:
+    type: TransportType
+    data: str
+
 class ExitStatus(Enum):
     VALID = "No error occurs."
     CRASH = "Error occurs"

@@ -10,7 +10,7 @@ from typing import Any
 
 from fastmcp.client.client import CallToolResult
 
-from sandbox.enums import ExitStatus, TransportType
+from sandbox.enums import ExitStatus, TransportData, TransportType
 from sandbox.mcp_client import McpClient
 from sandbox.sandbox_config import EnvironmentConfig
 from sandbox.sandbox_model import ExecutionResult
@@ -35,11 +35,17 @@ class Sandbox:
         self.allowed_dunders: list[str] = (
             self.sandbox_config.ast_policy.allowed_dunders)
 
-    async def setup(self,  transport_type: TransportType) -> None:
-        self.mcp_client = McpClient(transport_type)
-        cleaner = Transformator(await self.mcp_client.get_tools())
-        self.clean_tools = cleaner.get_clean_tools()
-        self.raw_tools = cleaner.tools
+    async def setup(
+            self,
+            transport: TransportData | None,
+    ) -> None:
+        if transport:
+            self.mcp_client = McpClient(transport)
+            cleaner = Transformator(await self.mcp_client.get_tools())
+            self.clean_tools = cleaner.get_clean_tools()
+            self.raw_tools = cleaner.tools
+        else:
+            self.raw_tools = None
         self.restrict_env: dict = self._create_restricted_env()
 
     def interactive(self) -> None:
@@ -76,7 +82,8 @@ class Sandbox:
         }
         for dunder in self.allowed_dunders:
             env[dunder] = dunder
-        self._register_tools(env, self.raw_tools)
+        if self.raw_tools:
+            self._register_tools(env, self.raw_tools)
         return env
 
     def _register_tools(self, env: dict, tools: list) -> None:

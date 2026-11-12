@@ -1,18 +1,19 @@
+import argparse
+import sys
+
 from fastmcp import FastMCP
-from sandbox.enums import TransportType
 
 
 class McpHost:
 
-    def __init__(self, transport_type: TransportType):
-        # to do the tranport depending on the transport type
+    def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.run_tests)
         self.server.add_tool(self.greets)
-        self.server.run()
-        # return a total list of the tools to the sandbox
-        # add all tools and then run the mcp server
-
+        if port == -1:
+            self.server.run()
+        else:
+            self.server.run(transport="http", port=port)
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
         """Executes given code against provided assertions.
@@ -40,6 +41,22 @@ class McpHost:
         return f"Hello {name}"
 
 if __name__ == "__main__":
-    # to see how to launch from user with http, know how to it but 
-    # idk which command to do
-    McpHost(TransportType.STDIO)
+    parser = argparse.ArgumentParser(description="Run the MCP Host server.")
+    parser.add_argument(
+        "--port",
+        type=int,
+        help="Port you want the server to be exposed on"
+    )
+    args = parser.parse_args()
+    try:
+        if args.port is None:
+            McpHost(-1)
+        else:
+            if args.port < 0:
+                print("What are you trying to do")
+                sys.exit()
+            McpHost(args.port)
+    except KeyboardInterrupt:
+        print("[INFO]: KeyboardInterrupt")
+    except BaseException as e:
+        print(f"[ERROR]: {e}")
