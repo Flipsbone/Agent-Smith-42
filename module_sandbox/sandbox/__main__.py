@@ -1,4 +1,3 @@
-import subprocess
 import argparse
 import asyncio
 
@@ -10,7 +9,7 @@ from sandbox.sandbox_config_parser import SandboxConfigManager
 
 
 def main() -> None:
-    # try:
+    try:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
@@ -55,7 +54,7 @@ def main() -> None:
             sandbox = Sandbox(sandbox_config)
             loop.run_until_complete(sandbox.setup(None))
             sandbox.interactive()
-    # except MCPError as e:
-    #     print(f"[SERVER ERROR] {e}")
-    # except Exception as e:
-    #     print(f"[ERROR]: {e}")
+    except MCPError as e:
+        print(f"[SERVER ERROR] {e}")
+    except Exception as e:
+        print(f"[ERROR]: {e}")

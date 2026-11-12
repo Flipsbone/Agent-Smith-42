@@ -10,7 +10,7 @@ from typing import Any
 
 from fastmcp.client.client import CallToolResult
 
-from sandbox.enums import ExitStatus, TransportData, TransportType
+from sandbox.enums import ExitStatus, TransportData
 from sandbox.mcp_client import McpClient
 from sandbox.sandbox_config import EnvironmentConfig
 from sandbox.sandbox_model import ExecutionResult

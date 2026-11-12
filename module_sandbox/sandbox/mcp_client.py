@@ -10,13 +10,15 @@ from sandbox.enums import TransportData, TransportType
 
 class McpClient:
 
+    # to protect more the code in executed in. mcp client
     def __init__(self, transport: TransportData) -> None:
+        self.client: Any
         if transport.type is TransportType.STDIO:
             parts = shlex.split(transport.data)
             cmd = parts[0]
             args = parts[1:]
-            sub_process = StdioTransport(command=cmd, args=args)
-            self.client = Client(sub_process)
+            host_mcp = StdioTransport(command=cmd, args=args)
+            self.client = Client(host_mcp)
         else:
             self.client = Client(transport.data)
 
@@ -33,5 +35,3 @@ class McpClient:
         async with self.client:
             result = await self.client.call_tool(f"{function}", args)
             return result
-
-# to protect more the code in executed in. mcp client
