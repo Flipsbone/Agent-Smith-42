@@ -10,18 +10,15 @@ from contextlib import redirect_stderr, redirect_stdout
 from types import ModuleType
 from typing import Any
 
-from fastmcp.client.client import CallToolResult  # type: ignore
+from fastmcp.client.client import CallToolResult
 
-from sandbox.mcp_client import McpClient
 from sandbox.errors.exceptions import SandboxTimeoutError
+from sandbox.mcp_client import McpClient
 from sandbox.memory_and_timeout import _on_timeout, memory_limit
+from sandbox.models.execution_types import ExecutionResult
+from sandbox.models.execution_types import ExitStatus, TransportData
 from sandbox.models.sandbox_config import EnvironmentConfig
 from sandbox.transformator import Transformator
-from sandbox.models.execution_types import (
-    ExecutionResult,
-    ExitStatus,
-    TransportData
-)
 
 
 class Sandbox:
@@ -30,7 +27,7 @@ class Sandbox:
         self.env_config = config
         self.finished: bool = False
         self.tools_docs: dict[str, str] = {}
-        self.raw_tools: list[dict[str, Any]] = []
+        self.raw_tools: list[dict[str, Any]] | None = []
 
     async def setup(
             self,

@@ -3,9 +3,9 @@ import asyncio
 
 from mcp.shared.exceptions import MCPError
 
-from sandbox.models import TransportType, TransportData
+from sandbox.models.execution_types import TransportData, TransportType
 from sandbox.sandbox import Sandbox
-from sandbox_config_parser import SandboxConfigManager
+from sandbox.sandbox_config_parser import SandboxConfigManager
 
 
 def main() -> None:

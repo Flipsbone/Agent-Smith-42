@@ -1,24 +1,22 @@
-import sys
-import logging
-# import asyncio
 import argparse
-
-from sandbox import Sandbox, SandboxConfigManager
-# , TransportType
+import asyncio
+import logging
+import sys
 
 from agent_mbpp.agent_mbpp import MBPPAgent
+from agent_mbpp.exceptions import AgentError
+from agent_mbpp.extractor import Extractor
 from agent_mbpp.llm_client import LLMClient
-from agent_mbpp.errors.exceptions import AgentError
-from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.logger.config_logging import setup_logging
-from agent_mbpp.models.task_input import parsing_mbpp_tasks
-# from mcp_serveur import MCPStdioClient  # adapt when server will be creat
+from agent_mbpp.task_input import parsing_mbpp_tasks
+from agent_mbpp.utils.logger.config_logging import setup_logging
+from sandbox import Sandbox  # type: ignore
+from sandbox import SandboxConfigManager, TransportType  # type: ignore
 
 
 def main() -> int:
     mbpp_agent = None
-    # loop = asyncio.new_event_loop()
-    # asyncio.set_event_loop(loop)
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     setup_logging()
     logger = logging.getLogger(__name__)
     try:
@@ -41,15 +39,16 @@ def main() -> int:
 
         client = LLMClient(model=args.model_name, url=args.provider_url)
         extractor = Extractor()
+
         config_manager = SandboxConfigManager(
-            "../configs/sandbox_template.json")
+            "../configs/sandbox_template.json"
+        )
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
-        # mcp_client = MCPStdioClient("python mcp_tools_mbpp.py")  # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT  # noqa: E501
-        # try:
-        # transport = TransportType.STDIO
-        # loop.run_until_complete(sandbox.setup(transport))
-        # sandbox.retrieve_tools(mcp_client)
+
+        transport = TransportType.STDIO
+        loop.run_until_complete(sandbox.setup(transport))
+
         mbpp_agent = MBPPAgent(
             client=client,
             extractor=extractor,
@@ -62,8 +61,6 @@ def main() -> int:
         logger.info(solution)
         mbpp_agent.save_solution(solution)
         return 0
-        # finally:
-        # mcp_client.close()
 
     except AgentError as error:
         logger.error(f"Application error [{type(error).__name__}]: {error}")

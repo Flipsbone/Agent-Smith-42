@@ -6,7 +6,7 @@ from fastmcp.client.client import CallToolResult
 from fastmcp.client.transports import StdioTransport
 
 from sandbox.models import TransportType
-
+from sandbox.models.execution_types import TransportData
 
 
 class McpClient:

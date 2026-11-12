@@ -1,9 +1,10 @@
 import logging
 from pathlib import Path
+
 from pydantic import ValidationError
 
-from sandbox.sandbox_config import EnvironmentConfig
-from sandbox.sandbox_exception import SandboxConfigError
+from sandbox.errors.exceptions import SandboxConfigError
+from sandbox.models.sandbox_config import EnvironmentConfig
 
 logger = logging.getLogger(__name__)
 

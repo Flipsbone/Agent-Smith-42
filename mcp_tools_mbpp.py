@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import argparse
 import sys
 
@@ -15,24 +14,6 @@ class McpHost:
             self.server.run()
         else:
             self.server.run(transport="http", port=port)
-=======
-
-from fastmcp import FastMCP
-
-from sandbox.models import TransportType
-
-
-class McpHost:
-
-    def __init__(self, transport_type: TransportType):
-        # to do the tranport depending on the transport type
-        self.server = FastMCP("MCP Server")
-        self.server.add_tool(self.run_tests)
-        self.server.add_tool(self.greets)
-        self.server.run()
-        # return a total list of the tools to the sandbox
-        # add all tools and then run the mcp server
->>>>>>> M4
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
         """Executes given code against provided assertions.
@@ -44,11 +25,7 @@ class McpHost:
         Returns:
             bool: True if all assertions pass. False if any assertion fails.
         """
-<<<<<<< HEAD
         env = {}
-=======
-        env: dict[str, str] = {}
->>>>>>> M4
         try:
             exec(code, env)
         except Exception:
@@ -63,7 +40,6 @@ class McpHost:
     def greets(self, name: str) -> str:
         return f"Hello {name}"
 
-<<<<<<< HEAD
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the MCP Host server.")
     parser.add_argument(
@@ -84,10 +60,5 @@ if __name__ == "__main__":
         print("[INFO]: KeyboardInterrupt")
     except BaseException as e:
         print(f"[ERROR]: {e}")
-=======
 
-if __name__ == "__main__":
-    # to see how to launch from user with http, know how to it but
-    # idk which command to do
-    McpHost(TransportType.STDIO)
->>>>>>> M4
+# print(greets("bcondemax"))

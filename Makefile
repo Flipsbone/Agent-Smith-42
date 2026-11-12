@@ -50,13 +50,13 @@ clean:
 	@uv clean
 
 lint:
-	uv run -m flake8 student/module_mbpp/agent_mbpp && uv run -m mypy $(LINT_FLAG) student/module_mbpp/agent_mbpp
-	uv run -m flake8 module_sandbox/sandbox && uv run -m mypy $(LINT_FLAG) module_sandbox/sandbox
+	uv run -m flake8 student/agent_mbpp && uv run -m mypy $(LINT_FLAG) student/agent_mbpp
+	uv run -m flake8 sandbox/sandbox && uv run -m mypy $(LINT_FLAG) sandbox/sandbox
 
 
 lint-strict:
-	uv run -m flake8 student/module_mbpp/agent_mbpp && uv run -m mypy $(LINT_FLAG) --strict student/module_mbpp/agent_mbpp
-	uv run -m flake8 module_sandbox/sandbox && uv run -m mypy $(LINT_FLAG) --strict module_sandbox/sandbox
+	uv run -m flake8 student/agent_mbpp && uv run -m mypy $(LINT_FLAG) --strict student/agent_mbpp
+	uv run -m flake8 sandbox/sandbox && uv run -m mypy $(LINT_FLAG) --strict sandbox/sandbox
 
 help:
 	@echo "Available commands:"
