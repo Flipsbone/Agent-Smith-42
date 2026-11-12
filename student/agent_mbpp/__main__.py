@@ -1,14 +1,15 @@
-import argparse
-import logging
 import sys
+import logging
+# import asyncio
+import argparse
 
-from sandbox.sandbox import Sandbox
-from sandbox.sandbox_config_parser import SandboxConfigManager
+from sandbox import Sandbox, SandboxConfigManager
+# , TransportType
 
 from agent_mbpp.agent_mbpp import MBPPAgent
+from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.errors.exceptions import AgentError
 from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.logger.config_logging import setup_logging
 from agent_mbpp.models.task_input import parsing_mbpp_tasks
 from mcp_serveur import MCPStdioClient  # adapt when server will be creat
@@ -16,6 +17,8 @@ from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
 def main() -> int:
     mbpp_agent = None
+    # loop = asyncio.new_event_loop()
+    # asyncio.set_event_loop(loop)
     setup_logging()
     logger = logging.getLogger(__name__)
     try:
@@ -44,6 +47,8 @@ def main() -> int:
         sandbox = Sandbox(sandbox_config)
         mcp_client = MCPStdioClient("python mcp_tools_mbpp.py")  # MAKE SURE THE FILE EXIST IF NOT RAISE AN ERREUR MCPCLIENT  # noqa: E501
         try:
+            # transport = TransportType.STDIO
+            # loop.run_until_complete(sandbox.setup(transport))
             sandbox.retrieve_tools(mcp_client)
             mbpp_agent = MBPPAgent(
                 client=client,
