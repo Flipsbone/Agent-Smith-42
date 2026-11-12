@@ -11,6 +11,7 @@ install: Makefile
 	uv sync
 	mkdir -p cache
 
+
 run-mbpp:
 	cd student && uv run python -m agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
@@ -32,8 +33,11 @@ mbpp-tools-http:
 swebench-tools:
 	uv run sandbox --mcp-stdio "python mcp_tools_swebench.py" $(SANDBOX_CONFIG)
 
-moulinette:
-	unzip moulinette.zip
+moulinette-mbpp:
+	cd moulinette && uv run moulinette_eval dump mbpp --output $(TASK)
+
+moulinette-validate-mbpp:
+	cd moulinette && uv run moulinette_eval validate mbpp $(TASK) $(SOLUTION)
 
 clean:
 	@find . -type d -name ".mypy_cache" -exec rm -rf {} +
@@ -46,17 +50,16 @@ clean:
 	@rm -rf cache
 	@rm -rf .venv
 	@rm -rf configs
-	@rm -rf student/solution.json # to delete at the end of mbpp agent
 	@uv clean
 
 lint:
-	uv run -m flake8 student/agent_mbpp && uv run -m mypy $(LINT_FLAG) student/agent_mbpp
-	uv run -m flake8 sandbox/sandbox && uv run -m mypy $(LINT_FLAG) sandbox/sandbox
+	cd student && uv run -m flake8 agent_mbpp && uv run -m mypy $(LINT_FLAG) agent_mbpp
+	cd sandbox && uv run -m flake8 sandbox && uv run -m mypy $(LINT_FLAG) sandbox
 
 
 lint-strict:
-	uv run -m flake8 student/agent_mbpp && uv run -m mypy $(LINT_FLAG) --strict student/agent_mbpp
-	uv run -m flake8 sandbox/sandbox && uv run -m mypy $(LINT_FLAG) --strict sandbox/sandbox
+	cd student && uv run -m flake8 agent_mbpp && uv run -m mypy $(LINT_FLAG) --strict agent_mbpp
+	cd sandbox && uv run -m flake8 sandbox && uv run -m mypy $(LINT_FLAG) --strict sandbox
 
 help:
 	@echo "Available commands:"
@@ -65,6 +68,8 @@ help:
 	@echo "  make debug                    - Run the main script in debug mode (pdb)"
 	@echo "  make lint                     - Run flake8 and mypy with standard checks"
 	@echo "  make lint-strict              - Run flake8 and mypy with strict checks"
+	@echo "  make moulinette-mbpp          - Extract MBPP tasks with Moulinette"
+	@echo "  make moulinette-validate-mbpp - Validate the MBPP solution with Moulinette"
 	@echo "  make clean                    - Remove all temporary files and caches"
 
-.PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette clean lint lint-strict help
+.PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette-mbpp moulinette-validate-mbpp clean lint lint-strict help

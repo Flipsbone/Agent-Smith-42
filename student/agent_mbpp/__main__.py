@@ -9,8 +9,7 @@ from agent_mbpp.extractor import Extractor
 from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.task_input import parsing_mbpp_tasks
 from agent_mbpp.utils.logger.config_logging import setup_logging
-from sandbox import Sandbox  # type: ignore
-from sandbox import SandboxConfigManager, TransportType  # type: ignore
+from sandbox import Sandbox, SandboxConfigManager, TransportType
 
 
 def main() -> int:

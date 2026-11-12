@@ -2,6 +2,8 @@ import logging
 import time
 from pathlib import Path
 
+from sandbox.models.execution_types import ExitStatus
+
 from agent_mbpp.agent_messages import Answer
 from agent_mbpp.errors.exceptions import LLMClientError, MbppAgentError
 from agent_mbpp.extractor.extractor import Extractor
@@ -10,8 +12,7 @@ from agent_mbpp.models.llm_client_model import Message, Role
 from agent_mbpp.models.solution_output import SolutionOutput
 from agent_mbpp.models.step_metrics import StepMetrics
 from agent_mbpp.models.task_input import MBPPTaskInput
-from sandbox import Sandbox  # type:ignore
-from sandbox.models.execution_types import ExitStatus
+from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
 
