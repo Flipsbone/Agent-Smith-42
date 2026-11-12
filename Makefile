@@ -13,7 +13,7 @@ install: Makefile
 
 
 run-mbpp:
-	uv run python -m agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	cd student && uv run python -m agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 run-swebench:
 	cd student && uv run python -m agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)

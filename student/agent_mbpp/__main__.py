@@ -3,8 +3,7 @@ import logging
 # import asyncio
 import argparse
 
-from sandbox.sandbox import Sandbox
-from sandbox.sandbox_config_parser import SandboxConfigManager
+from sandbox import Sandbox, SandboxConfigManager
 # , TransportType
 
 from agent_mbpp.agent_mbpp import MBPPAgent

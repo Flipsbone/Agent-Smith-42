@@ -2,8 +2,7 @@ import logging
 import time
 from pathlib import Path
 
-from sandbox.sandbox import Sandbox
-from sandbox.models.execution_types import AssertOutput, ExitStatus
+from sandbox import Sandbox, AssertOutput, ExitStatus
 
 from agent_mbpp.agent_messages import Answer
 from agent_mbpp.errors.exceptions import LLMClientError, MbppAgentError
