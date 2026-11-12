@@ -1,8 +1,8 @@
 import argparse
-import asyncio
+# import asyncio
 
 from sandbox.sandbox import Sandbox
-from sandbox.models import TransportType
+# from sandbox.models import TransportType
 from sandbox.sandbox_config_parser import SandboxConfigManager
 # from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
@@ -10,8 +10,8 @@ from sandbox.sandbox_config_parser import SandboxConfigManager
 def main() -> None:
     parser = argparse.ArgumentParser()
 
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
+    # loop = asyncio.new_event_loop()
+    # asyncio.set_event_loop(loop)
 
     parser.add_argument(
         "sandbox_config_file",
@@ -30,13 +30,13 @@ def main() -> None:
 
     args = parser.parse_intermixed_args()  # to get sandbox config anywhere
     # to define transport_type
-    transport = TransportType.STDIO
+    # transport = TransportType.STDIO
     config_manager = SandboxConfigManager(args.sandbox_config_file)
     sandbox_config = config_manager.get_config()
 
     sandbox = Sandbox(sandbox_config)
     # asyncio.run(sandbox.setup(transport))
-    loop.run_until_complete(sandbox.setup(transport))
+    # loop.run_until_complete(sandbox.setup(transport))
 
     if args.mcp_stdio or args.mcp_server:
         pass

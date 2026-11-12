@@ -3,7 +3,7 @@ import resource
 import contextlib
 from typing import Any
 
-from sandbox.errors import SandboxTimeoutError
+from sandbox.errors.exceptions import SandboxTimeoutError
 
 
 def _on_timeout(_: int, __: Any) -> None:

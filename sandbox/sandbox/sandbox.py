@@ -1,22 +1,23 @@
 import io
 import ast
 import signal
-import asyncio
+# import asyncio
 import fnmatch
 import builtins
 import traceback
 from typing import Any
 import readline  # noqa
 from types import ModuleType
-from fastmcp.client.client import CallToolResult
+# from fastmcp.client.client import CallToolResult
 from contextlib import redirect_stdout, redirect_stderr
 
-from sandbox.mcp_client import McpClient
-from sandbox.transformator import Transformator
+# from sandbox.mcp_client import McpClient
+# from sandbox.transformator import Transformator
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.models.sandbox_config import EnvironmentConfig
 from sandbox.memory_and_timeout import memory_limit, _on_timeout
-from sandbox.models.execution_types import ExitStatus, TransportType
+from sandbox.models.execution_types import ExitStatus, ExecutionResult
+# , TransportType
 
 
 class Sandbox:
@@ -28,12 +29,30 @@ class Sandbox:
         self.raw_tools: list[dict[str, Any]] = []
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
-    async def setup(self,  transport_type: TransportType) -> None:
-        self.mcp_client = McpClient(transport_type)
-        cleaner = Transformator(await self.mcp_client.get_tools())
-        self.clean_tools = cleaner.get_clean_tools()
-        self.raw_tools = cleaner.tools
-        self.restrict_env = self._create_restricted_env()
+    # async def setup(self,  transport_type: TransportType) -> None:
+    #     self.mcp_client = McpClient(transport_type)
+    #     cleaner = Transformator(await self.mcp_client.get_tools())
+    #     self.clean_tools = cleaner.get_clean_tools()
+    #     self.raw_tools = cleaner.tools
+    #     self.restrict_env = self._create_restricted_env()
+
+    # def _register_tools(self, env: dict, tools: list) -> None:
+    #     for each_tool in tools:
+    #         self._add_tool(env, each_tool)
+
+    # def _add_tool(self, env: dict, tool: dict) -> None:
+    #     def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
+    #         param = (list(tool["input_schema"]["properties"].keys()))
+    #         zipped = list(zip(param, args))
+    #         assigned = dict(zipped)
+    #         assigned.update(kwargs)
+    #         loop = asyncio.get_event_loop()
+    #         return loop.run_until_complete(
+    #             self.mcp_client.call_tool(
+    #                 tool["name"], assigned
+    #             )
+    #         )
+    #     env[tool["name"]] = sync_function
 
     # def retrieve_tools(self, mcp_client: MCPStdioClient) -> None:
     #     for name, func, description in mcp_client.list_tools():
@@ -43,24 +62,6 @@ class Sandbox:
     #     return "\n".join(
     #         f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
     #     )
-
-    def _register_tools(self, env: dict, tools: list) -> None:
-        for each_tool in tools:
-            self._add_tool(env, each_tool)
-
-    def _add_tool(self, env: dict, tool: dict) -> None:
-        def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
-            param = (list(tool["input_schema"]["properties"].keys()))
-            zipped = list(zip(param, args))
-            assigned = dict(zipped)
-            assigned.update(kwargs)
-            loop = asyncio.get_event_loop()
-            return loop.run_until_complete(
-                self.mcp_client.call_tool(
-                    tool["name"], assigned
-                )
-            )
-        env[tool["name"]] = sync_function
 
     def _create_restricted_env(self) -> dict[str, object]:
         policy = self.env_config.ast_policy
@@ -81,7 +82,7 @@ class Sandbox:
         for dunder in policy.allowed_dunders:
             env[dunder] = dunder
 
-        self._register_tools(env, self.raw_tools)
+        # self._register_tools(env, self.raw_tools)
 
         return env
 
@@ -141,12 +142,12 @@ class Sandbox:
                 if user_input == "exit":
                     raise SystemExit
 
-                stdout, stderr, _ = self.execute(user_input)
+                result = self.execute(user_input)
 
-                if stdout:
-                    print(stdout, end="")
-                if stderr:
-                    print(stderr, end="")
+                if result.stdout:
+                    print(result.stdout, end="")
+                if result.stderr:
+                    print(result.stderr, end="")
 
             except KeyboardInterrupt:
                 print("\nCTRl + D to exit")
@@ -155,7 +156,7 @@ class Sandbox:
                 print("\nExiting sandbox.")
                 break
 
-    def execute(self, code: str) -> tuple[str, str, ExitStatus]:
+    def execute(self, code: str) -> ExecutionResult:
         self.finished = False
         status = ExitStatus.VALID
 
@@ -198,4 +199,7 @@ class Sandbox:
         if self.finished:
             status = ExitStatus.FINISHED
 
-        return stdout_buf.getvalue(), stderr_buf.getvalue(), status
+        stdout = stdout_buf.getvalue()
+        stderr = stderr_buf.getvalue()
+
+        return ExecutionResult(stdout, stderr, status)

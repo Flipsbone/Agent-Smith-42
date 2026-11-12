@@ -1,17 +1,19 @@
 
-from sandbox.sandbox.sandbox import Sandbox
+from sandbox.sandbox import Sandbox
 from sandbox.sandbox_config_parser import SandboxConfigManager
-from sandbox.models.execution_types import (
+from sandbox.models import (
     AssertOutput,
     ExitStatus,
-    TransportType
+    TransportType,
+    ExecutionResult
 )
 
 
 __all__ = [
     "Sandbox",
-    "ExitStatus",
-    "AssertOutput",
-    "TransportType",
     "SandboxConfigManager",
+    "AssertOutput",
+    "ExitStatus",
+    "ExecutionResult",
+    "TransportType",
 ]
