@@ -4,7 +4,7 @@ import asyncio
 from mcp.shared.exceptions import MCPError
 
 from sandbox.enums import TransportData, TransportType
-from sandbox.sandbox_class import Sandbox
+from sandbox.sandbox.sandbox import Sandbox
 from sandbox.sandbox_config_parser import SandboxConfigManager
 
 

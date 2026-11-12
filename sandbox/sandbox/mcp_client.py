@@ -5,7 +5,13 @@ from fastmcp import Client
 from fastmcp.client.client import CallToolResult
 from fastmcp.client.transports import StdioTransport
 
-from sandbox.enums import TransportData, TransportType
+from sandbox.enums import TransportType
+
+
+@dataclass
+class TransportData:
+    type: TransportType
+    data: str
 
 
 class McpClient:
