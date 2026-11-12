@@ -14,6 +14,7 @@ class McpClient:
     # to protect more the code in executed in. mcp client
     def __init__(self, transport: TransportData) -> None:
         self.client: Any
+        print("\n\n\n", transport, "\n\n\n")
         if transport.type is TransportType.STDIO:
             parts = shlex.split(transport.data)
             cmd = parts[0]

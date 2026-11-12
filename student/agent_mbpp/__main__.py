@@ -3,13 +3,16 @@ import asyncio
 import logging
 import sys
 
+from sandbox.errors.exceptions import AgentError
+from sandbox.models.execution_types import TransportData, TransportType
+from sandbox.sandbox_config_parser import SandboxConfigManager
+
 from agent_mbpp.agent_mbpp import MBPPAgent
-from agent_mbpp.exceptions import AgentError
-from agent_mbpp.extractor import Extractor
+from agent_mbpp.extractor.extractor import Extractor
 from agent_mbpp.llm_client import LLMClient
-from agent_mbpp.task_input import parsing_mbpp_tasks
-from agent_mbpp.utils.logger.config_logging import setup_logging
-from sandbox import Sandbox, SandboxConfigManager, TransportType
+from agent_mbpp.logger.config_logging import setup_logging
+from agent_mbpp.models.task_input import parsing_mbpp_tasks
+from sandbox.sandbox import Sandbox
 
 
 def main() -> int:
@@ -45,7 +48,10 @@ def main() -> int:
         sandbox_config = config_manager.get_config()
         sandbox = Sandbox(sandbox_config)
 
-        transport = TransportType.STDIO
+        transport = TransportData(
+            TransportType.STDIO,
+            "python ../mcp_tools_mbpp.py"
+        )
         loop.run_until_complete(sandbox.setup(transport))
 
         mbpp_agent = MBPPAgent(
