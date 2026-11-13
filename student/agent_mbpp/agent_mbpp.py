@@ -2,6 +2,8 @@ import logging
 import time
 from pathlib import Path
 
+from sandbox import Sandbox, ExitStatus
+
 from agent_mbpp.agent_messages import Answer
 from agent_mbpp.errors.exceptions import LLMClientError, MbppAgentError
 from agent_mbpp.extractor.extractor import Extractor
@@ -10,7 +12,6 @@ from agent_mbpp.models.llm_client_model import Message, Role
 from agent_mbpp.models.solution_output import SolutionOutput
 from agent_mbpp.models.step_metrics import StepMetrics
 from agent_mbpp.models.task_input import MBPPTaskInput
-from sandbox.sandbox import AssertOutput, ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +38,20 @@ class MBPPAgent:
         self.llm_code_crash = self._create_message(Answer.CodeCrash)
         self.llm_assert_crash = self._create_message(Answer.AssertCrash)
 
+    def _add_tools_prompt(self) -> str:
+        tools_doc = self.sandbox.get_tools_documentation()
+        return f"{Answer.SystemPrompt.value}\nAvailable tools:\n{tools_doc}\n"
+
     def run(self, task: MBPPTaskInput) -> SolutionOutput:
         self.start_time = time.time()
-
-        task_content = f"{task.task_definition}\n{task.function_definition}"
-        system = self._create_message(Answer.SystemPrompt.value, Role.SYSTEM)
+        self.sandbox.restrict_env["test_list"] = task.test_list
+        task_content = (
+            f"task_definition = {task.task_definition}\n"
+            f"function_definition = {task.function_definition}\n"
+            f"test_imports = {task.test_imports}\n"
+            f"test_list = {task.test_list}"
+        )
+        system = self._create_message(self._add_tools_prompt(), Role.SYSTEM)
         user = self._create_message(task_content)
         messages: list[Message] = [system, user]
 
@@ -71,12 +81,12 @@ class MBPPAgent:
                     messages, exec_result.stderr, exec_result.stdout)
                 continue
 
-            result_asserts = self.sandbox.run_asserts(task.test_list)
-            if self.assert_check(result_asserts, messages) is False:
-                continue
-
             if self.sandbox.finished is False:
-                messages.append(self._create_message(Answer.AssertPassed))
+                if exec_result.stdout:
+                    messages.append(self._create_message(
+                        f"Observation:\n{exec_result.stdout}"))
+                else:
+                    messages.append(self._create_message(Answer.AssertPassed))
                 continue
 
             return self._generate_solution(
@@ -101,23 +111,6 @@ class MBPPAgent:
             return Message(role=role, content=answer.value)
         return Message(role=role, content=answer)
 
-    def assert_check(
-            self,
-            result_asserts: list[AssertOutput],
-            messages: list[Message]
-    ) -> bool:
-        count_valid = 0
-        for asserts in result_asserts:
-            if asserts.status != ExitStatus.VALID:
-                self.assert_message(
-                    messages,
-                    asserts.code_check,
-                    asserts.stderr
-                )
-            else:
-                count_valid += 1
-        return count_valid == len(result_asserts)
-
     def crash_message(
             self,
             messages: list[Message],
@@ -131,23 +124,6 @@ class MBPPAgent:
 Here is the stdout:
 {stdout}
 """
-        messages.append(temp_mess)
-
-    def assert_message(
-            self,
-            messages: list[Message],
-            code_check: str,
-            stderr: str
-    ) -> None:
-        output_txt = f"""\n
-The code you runned:
-{code_check}
-Here is the traceback:
-{stderr}
-"""
-        temp_mess = self.llm_assert_crash.model_copy()
-        if temp_mess.content is not None:
-            temp_mess.content += output_txt
         messages.append(temp_mess)
 
     def _generate_solution(

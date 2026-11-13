@@ -2,9 +2,9 @@ name: Linting (MyPy & Flake8)
 
 on:
   push:
-    branches: [ "main", "M3"]
+    branches: [ "main", "M3", "M4", "M5", "M6"]
   pull_request:
-    branches: [ "main", "M3"]
+    branches: [ "main", "M3", "M4", "M5", "M6"]
 
 jobs:
   lint:
