@@ -19,9 +19,9 @@ class McpClient:
         ).resolve()
         self.client = Client(script_path)
 
-    async def get_tools(self) -> list:
+    async def get_tools(self) -> list[Any]:
         async with self.client:
-            tools = await self.client.list_tools()
+            tools: list[Any] = await self.client.list_tools()
         return tools
 
     async def call_tool(
