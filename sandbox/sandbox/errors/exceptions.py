@@ -5,3 +5,7 @@ class AgentError(Exception):
 
 class SandboxConfigError(AgentError):
     """Raised when the config as face a problem."""
+
+
+class SandboxTimeoutError(AgentError):
+    """Raised when a timeout occurs in sandbox."""

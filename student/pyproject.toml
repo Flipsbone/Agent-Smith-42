@@ -8,6 +8,7 @@ version = "0.1.0"
 dependencies = [
     "sandbox",
     "flake8>=7.4.1",
+    "dotenv>=0.9.9",
     "mypy>=2.4.0",
 ]
 
