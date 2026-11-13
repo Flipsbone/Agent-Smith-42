@@ -1,6 +1,7 @@
 
 from enum import Enum, auto
 from pydantic import BaseModel
+from openai.types.chat import ChatCompletionMessageParam
 
 
 class ErrorDetail(BaseModel):
@@ -26,7 +27,16 @@ class Role(str, Enum):
 class Message(BaseModel):
     role: Role
     content: str | None = None
-    # reasoning: str | None = Field(default=None)
+
+    def to_openai(self) -> ChatCompletionMessageParam:
+        content = self.content or ""
+        match self.role:
+            case Role.SYSTEM:
+                return {"role": "system", "content": content}
+            case Role.USER:
+                return {"role": "user", "content": content}
+            case Role.ASSISTANT:
+                return {"role": "assistant", "content": content}
 
 
 class LLMParamaters(BaseModel):

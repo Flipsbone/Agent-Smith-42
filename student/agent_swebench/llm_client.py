@@ -17,7 +17,6 @@ class LLMClient:
         dotenv.load_dotenv()
 
         self.model: str = model
-        self.url: str = url
         self.max_retries: int = max_retries
 
         self.total_requests: int = 0
@@ -25,7 +24,7 @@ class LLMClient:
 
         self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
         self.api_key: str = self._get_next_api_key()
-        self.client: OpenAI = OpenAI(api_key=self.api_key)
+        self.client: OpenAI = OpenAI(base_url=url, api_key=self.api_key)
 
     @staticmethod
     def _list_api_keys() -> list[str]:
