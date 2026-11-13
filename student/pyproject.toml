@@ -14,6 +14,7 @@ dependencies = [
 
 [project.scripts]
 agent_mbpp = "agent_mbpp.__main__:main"
+agent_swebench = "agent_swebench.__main__:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["agent_mbpp"]
+packages = ["agent_mbpp", "agent_swebench", "agent_common"]

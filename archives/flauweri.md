@@ -183,3 +183,15 @@ class ExitStatus(Enum):
             results[a] = status.value
 
         return results
+
+Dans OpenAI(...) : api_key, base_url, timeout, max_retries, default_headers, http_client.
+
+Dans create(...) : model, messages, temperature, max_tokens (ou max_completion_tokens pour certains modèles), top_p, stop, seed, tools, response_format, stream, etc.
+
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[m.to_openai() for m in messages],
+        )
+
+        print(response.choices[0].message.content)
+        return None

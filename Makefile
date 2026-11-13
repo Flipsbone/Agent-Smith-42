@@ -86,7 +86,7 @@ moulinette-task-swebench: moulinette
 	cd moulinette && uv run moulinette_eval dump swebench --output $(SWEBENCH_TASK)
 
 run-swebench:
-	cd student && uv run python -m agent_swebench --task-file $(TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 moulinette-validate-swebench: moulinette
 	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)

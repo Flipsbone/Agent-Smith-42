@@ -1,0 +1,168 @@
+import time
+import logging
+from pathlib import Path
+
+from agent_swebench.agent_messages import Answer
+from agent_swebench.llm_client import LLMClient
+from agent_swebench.llm_client_model import Message, Role
+
+from sandbox import Sandbox, ExitStatus
+from agent_common import (
+    SolutionOutput,
+    StepMetrics,
+    SWEBenchTaskInput,
+    Extractor,
+    LLMClientError,
+    SWEBenchAgentError,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class SWEBenchAgent:
+
+    def __init__(
+            self,
+            client: LLMClient,
+            extractor: Extractor,
+            sandbox: Sandbox,
+            output_file: str
+            ) -> None:
+
+        self.client: LLMClient = client
+        self.extractor: Extractor = extractor
+        self.sandbox: Sandbox = sandbox
+        self.output_file: str = output_file
+
+        self.start_time: float = 0
+        self.max_iteration: int = 10
+        self.llm_no_answer = self._create_message(Answer.NoAnswer)
+        self.llm_no_code = self._create_message(Answer.NoCode)
+        self.llm_code_crash = self._create_message(Answer.CodeCrash)
+        self.llm_assert_crash = self._create_message(Answer.AssertCrash)
+
+    def _add_tools_prompt(self) -> str:
+        tools_doc = self.sandbox.get_tools_documentation()
+        return f"{Answer.SystemPrompt.value}\nAvailable tools:\n{tools_doc}\n"
+
+    def _call_llm(self) -> None:
+        pass
+
+    def _extract_code(self) -> None:
+        pass
+
+    def _execute_code(self) -> None:
+        pass
+
+    def _generate_solution(
+        self,
+        task: SWEBenchTaskInput,
+        steps: list[StepMetrics],
+        solution: str = "",
+        error: str = "",
+        success: bool = False,
+    ) -> SolutionOutput:
+        return SolutionOutput(
+            task_id=str(task.instance_id),
+            benchmark="swebench",
+            success=success,
+            solution=solution,
+            iterations=len(steps),
+            total_requests=self.client.total_requests,
+            total_input_tokens=sum(s.input_tokens for s in steps),
+            total_output_tokens=sum(s.output_tokens for s in steps),
+            total_time_seconds=round(time.time() - self.start_time, 2),
+            steps=steps,
+            system_prompt=Answer.SystemPrompt.value,
+            error=error or None
+        )
+
+    def _save_solution(
+            self,
+            solution: SolutionOutput
+            ) -> None:
+        try:
+            target_file = Path(self.output_file)
+            cache_dir = target_file.parent
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            with open(target_file, 'w', encoding='utf-8') as f:
+                f.write(solution.model_dump_json(indent=4))
+        except (OSError, PermissionError) as error:
+            raise SWEBenchAgentError(f"Configuration failure: {error}")
+
+    def run(self, task: SWEBenchTaskInput) -> SolutionOutput:
+        self.start_time = time.time()
+        system = self._create_message(self._add_tools_prompt(), Role.SYSTEM)
+        user = self._create_message(str(task))
+        messages: list[Message] = [system, user]
+
+        for _ in range(self.max_iteration):
+            try:
+                llm_answer = self.client.call_llm(messages)
+            except LLMClientError as e:
+                logger.error(f"Error LLM client : {e}")
+                return self._generate_solution(
+                    task=task,
+                    steps=self.client.steps,
+                    error=str(e),
+                )
+
+            if llm_answer is None or not llm_answer.content:
+                messages.append(self.llm_no_answer)
+                continue
+
+            code = self.extractor.extract_code(llm_answer.content)
+            if not code:
+                messages.append(self.llm_no_code)
+                continue
+
+            exec_result = self.sandbox.execute(code)
+            if exec_result.status is ExitStatus.CRASH:
+                self.crash_message(
+                    messages, exec_result.stderr, exec_result.stdout)
+                continue
+
+            if self.sandbox.finished is False:
+                if exec_result.stdout:
+                    messages.append(self._create_message(
+                        f"Observation:\n{exec_result.stdout}"))
+                else:
+                    messages.append(self._create_message(Answer.AssertPassed))
+                continue
+
+            return self._generate_solution(
+                task,
+                self.client.steps,
+                self.sandbox.final_code,
+                success=True
+            )
+
+        return self._generate_solution(
+            task=task,
+            steps=self.client.steps,
+            error="Max iterations reached without calling final_answer.",
+        )
+
+    @staticmethod
+    def _create_message(
+        answer: Answer | str,
+        role: Role = Role.USER
+    ) -> Message:
+        if isinstance(answer, Answer):
+            return Message(role=role, content=answer.value)
+        return Message(role=role, content=answer)
+
+    def crash_message(
+            self,
+            messages: list[Message],
+            stderr: str,
+            stdout: str
+    ) -> None:
+        temp_mess = self.llm_code_crash.model_copy()
+        if temp_mess.content is not None:
+            temp_mess.content += stderr
+            temp_mess.content += f"""
+Here is the stdout:
+{stdout}
+"""
+        messages.append(temp_mess)
