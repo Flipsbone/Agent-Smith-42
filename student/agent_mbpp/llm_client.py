@@ -1,12 +1,16 @@
-import logging
 import os
 import time
-from collections.abc import Iterator
+import dotenv
+import logging
 from enum import Enum
 from typing import Any
 
-import dotenv
+from collections.abc import Iterator
+from pydantic import ValidationError
+from requests import HTTPError, RequestException, Response, Session
+
 from agent_mbpp.errors.exceptions import LLMClientError
+from agent_mbpp.models.step_metrics import StepMetrics
 from agent_mbpp.models.llm_client_model import (
     ActionOnError,
     ErrorResponse,
@@ -15,9 +19,6 @@ from agent_mbpp.models.llm_client_model import (
     MyResponse,
     Role,
 )
-from agent_mbpp.models.step_metrics import StepMetrics
-from pydantic import ValidationError
-from requests import HTTPError, RequestException, Response, Session
 
 logger = logging.getLogger(__name__)
 

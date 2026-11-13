@@ -48,4 +48,10 @@ class LLMClient:
             raise LLMClientError("No available API_KEY left.")
 
     def call_llm(self, messages: list[Message]) -> Message | None:
-        pass
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[m.to_openai() for m in messages],
+        )
+
+        print(response.choices[0].message.content)
+        return None
