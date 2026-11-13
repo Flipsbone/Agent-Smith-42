@@ -1,4 +1,3 @@
-
 LINT_FLAG := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 TASK := ../cache/mbpp_task.json
 SOLUTION := ../cache/mbpp_solution.json
@@ -10,7 +9,6 @@ URL := <URL>
 install: Makefile
 	uv sync
 	mkdir -p cache
-
 
 run-mbpp:
 	cd student && uv run python -m agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)

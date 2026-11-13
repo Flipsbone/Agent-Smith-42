@@ -81,10 +81,6 @@ class MBPPAgent:
                     messages, exec_result.stderr, exec_result.stdout)
                 continue
 
-            # result_asserts = self.sandbox.run_asserts(task.test_list)
-            # if self.assert_check(result_asserts, messages) is False:
-            #     continue
-
             if self.sandbox.finished is False:
                 if exec_result.stdout:
                     messages.append(self._create_message(
@@ -115,23 +111,6 @@ class MBPPAgent:
             return Message(role=role, content=answer.value)
         return Message(role=role, content=answer)
 
-    # def assert_check(
-    #         self,
-    #         result_asserts: list[AssertOutput],
-    #         messages: list[Message]
-    # ) -> bool:
-    #     count_valid = 0
-    #     for asserts in result_asserts:
-    #         if asserts.status != ExitStatus.VALID:
-    #             self.assert_message(
-    #                 messages,
-    #                 asserts.code_check,
-    #                 asserts.stderr
-    #             )
-    #         else:
-    #             count_valid += 1
-    #     return count_valid == len(result_asserts)
-
     def crash_message(
             self,
             messages: list[Message],
@@ -146,23 +125,6 @@ Here is the stdout:
 {stdout}
 """
         messages.append(temp_mess)
-
-#     def assert_message(
-#             self,
-#             messages: list[Message],
-#             code_check: str,
-#             stderr: str
-#     ) -> None:
-#         output_txt = f"""\n
-# The code you runned:
-# {code_check}
-# Here is the traceback:
-# {stderr}
-# """
-#         temp_mess = self.llm_assert_crash.model_copy()
-#         if temp_mess.content is not None:
-#             temp_mess.content += output_txt
-#         messages.append(temp_mess)
 
     def _generate_solution(
         self,

@@ -1,23 +1,31 @@
+import logging
+import shlex
 from typing import Any
-from pathlib import Path
+
 from fastmcp import Client
 from fastmcp.client.client import CallToolResult
+from fastmcp.client.transports import StdioTransport
 
 from sandbox.models import TransportType
+from sandbox.models.execution_types import TransportData
+
+logger = logging.getLogger(__name__)
 
 
 class McpClient:
 
-    def __init__(self, transport_type: TransportType) -> None:
-
-        # if transport_type is stdio ... do with file
-        # else do with http
-
-        # to do cleaner later
-        script_path = (
-            Path(__file__).parent / "../../mcp_tools_mbpp.py"
-        ).resolve()
-        self.client = Client(script_path)
+    # to protect more the code in executed in. mcp client
+    def __init__(self, transport: TransportData) -> None:
+        self.client: Any
+        logger.info(transport)
+        if transport.type is TransportType.STDIO:
+            parts = shlex.split(transport.data)
+            cmd = parts[0]
+            args = parts[1:]
+            host_mcp = StdioTransport(command=cmd, args=args)
+            self.client = Client(host_mcp)
+        else:
+            self.client = Client(transport.data)
 
     async def get_tools(self) -> list[Any]:
         async with self.client:
