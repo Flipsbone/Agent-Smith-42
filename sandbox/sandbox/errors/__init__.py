@@ -1,7 +1,7 @@
 from sandbox.errors.exceptions import (
-    AgentError,
+    SandboxError,
     SandboxConfigError,
     SandboxTimeoutError
 )
 
-__all__ = ["AgentError", "SandboxConfigError", "SandboxTimeoutError"]
+__all__ = ["SandboxError", "SandboxConfigError", "SandboxTimeoutError"]

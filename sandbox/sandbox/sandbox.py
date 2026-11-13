@@ -43,7 +43,7 @@ class Sandbox:
             self.raw_tools = cleaner.tools
         else:
             self.raw_tools = None
-        self.restrict_env: dict = self._create_restricted_env()
+        self.restrict_env: dict[str, object] = self._create_restricted_env()
 
     def get_tools_documentation(self) -> str:
         return "\n".join(
@@ -62,7 +62,7 @@ class Sandbox:
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
 
-        env: dict = {
+        env: dict[str, object] = {
             "__builtins__": orig_builtins,
             "final_answer": self._final_answer,
         }
@@ -72,11 +72,13 @@ class Sandbox:
             self._register_tools(env, self.raw_tools)
         return env
 
-    def _register_tools(self, env: dict, tools: list) -> None:
+    def _register_tools(
+            self, env: dict[str, object],
+            tools: list[Any]) -> None:
         for each_tool in tools:
             self._add_tool(env, each_tool)
 
-    def _add_tool(self, env: dict, tool: dict) -> None:
+    def _add_tool(self, env: dict[str, object], tool: dict[str, Any]) -> None:
         def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
             param = (list(tool["input_schema"]["properties"].keys()))
             zipped = list(zip(param, args))
@@ -93,9 +95,9 @@ class Sandbox:
     def _secure_importer(
         self,
         module_name: str,
-        globals: dict = {},
-        locals: dict = {},
-        fromlist: list = [],
+        globals: dict[str, object] = {},
+        locals: dict[str, object] = {},
+        fromlist: list[str] = [],
         level: int = 0
     ) -> ModuleType:
         is_allowed = any(
@@ -147,7 +149,6 @@ class Sandbox:
                     raise SystemExit
 
                 result = self.execute(user_input)
-
                 if result.stdout:
                     print(result.stdout, end="")
                 if result.stderr:

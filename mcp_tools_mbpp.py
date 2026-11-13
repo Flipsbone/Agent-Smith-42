@@ -1,6 +1,5 @@
 import argparse
 import sys
-
 from fastmcp import FastMCP
 
 
@@ -40,6 +39,7 @@ class McpHost:
     def greets(self, name: str) -> str:
         return f"Hello {name}"
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the MCP Host server.")
     parser.add_argument(
@@ -60,5 +60,3 @@ if __name__ == "__main__":
         print("[INFO]: KeyboardInterrupt")
     except BaseException as e:
         print(f"[ERROR]: {e}")
-
-# print(greets("bcondemax"))

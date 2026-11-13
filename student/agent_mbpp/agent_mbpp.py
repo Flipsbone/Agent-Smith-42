@@ -2,7 +2,7 @@ import logging
 import time
 from pathlib import Path
 
-from sandbox.models.execution_types import ExitStatus
+from sandbox import Sandbox, ExitStatus
 
 from agent_mbpp.agent_messages import Answer
 from agent_mbpp.errors.exceptions import LLMClientError, MbppAgentError
@@ -12,7 +12,6 @@ from agent_mbpp.models.llm_client_model import Message, Role
 from agent_mbpp.models.solution_output import SolutionOutput
 from agent_mbpp.models.step_metrics import StepMetrics
 from agent_mbpp.models.task_input import MBPPTaskInput
-from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
 
@@ -82,10 +81,6 @@ class MBPPAgent:
                     messages, exec_result.stderr, exec_result.stdout)
                 continue
 
-            # result_asserts = self.sandbox.run_asserts(task.test_list)
-            # if self.assert_check(result_asserts, messages) is False:
-            #     continue
-
             if self.sandbox.finished is False:
                 if exec_result.stdout:
                     messages.append(self._create_message(
@@ -116,23 +111,6 @@ class MBPPAgent:
             return Message(role=role, content=answer.value)
         return Message(role=role, content=answer)
 
-    # def assert_check(
-    #         self,
-    #         result_asserts: list[AssertOutput],
-    #         messages: list[Message]
-    # ) -> bool:
-    #     count_valid = 0
-    #     for asserts in result_asserts:
-    #         if asserts.status != ExitStatus.VALID:
-    #             self.assert_message(
-    #                 messages,
-    #                 asserts.code_check,
-    #                 asserts.stderr
-    #             )
-    #         else:
-    #             count_valid += 1
-    #     return count_valid == len(result_asserts)
-
     def crash_message(
             self,
             messages: list[Message],
@@ -147,23 +125,6 @@ Here is the stdout:
 {stdout}
 """
         messages.append(temp_mess)
-
-#     def assert_message(
-#             self,
-#             messages: list[Message],
-#             code_check: str,
-#             stderr: str
-#     ) -> None:
-#         output_txt = f"""\n
-# The code you runned:
-# {code_check}
-# Here is the traceback:
-# {stderr}
-# """
-#         temp_mess = self.llm_assert_crash.model_copy()
-#         if temp_mess.content is not None:
-#             temp_mess.content += output_txt
-#         messages.append(temp_mess)
 
     def _generate_solution(
         self,

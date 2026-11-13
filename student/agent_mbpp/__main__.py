@@ -3,16 +3,19 @@ import asyncio
 import logging
 import sys
 
-from sandbox.errors.exceptions import AgentError
-from sandbox.models.execution_types import TransportData, TransportType
-from sandbox.sandbox_config_parser import SandboxConfigManager
+from sandbox import (
+    Sandbox,
+    TransportData,
+    TransportType,
+    SandboxConfigManager
+)
 
+from agent_mbpp.llm_client import LLMClient
 from agent_mbpp.agent_mbpp import MBPPAgent
 from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.llm_client import LLMClient
+from agent_mbpp.errors import AgentError
 from agent_mbpp.logger.config_logging import setup_logging
 from agent_mbpp.models.task_input import parsing_mbpp_tasks
-from sandbox.sandbox import Sandbox
 
 
 def main() -> int:

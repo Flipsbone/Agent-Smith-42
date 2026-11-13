@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass
@@ -9,8 +10,9 @@ class ToolInfo:
 
 
 class Transformator:
-    def __init__(self, tools: list):
-        self.tools = [tool.model_dump() for tool in tools]
+    def __init__(self, tools: list[Any]):
+        self.tools: list[dict[str, Any]] = [
+            tool.model_dump() for tool in tools]
 
     def get_clean_tools(self) -> list[ToolInfo]:
         clean_tools = []
@@ -28,7 +30,7 @@ class Transformator:
         return clean_tools
 
     @staticmethod
-    def format_tool_signature(tool: dict) -> str:
+    def format_tool_signature(tool: dict[str, Any]) -> str:
         name = tool.get("name", "unknown_func")
         desc = tool.get("description", "")
         props = tool.get("input_schema", {}).get("properties", {})

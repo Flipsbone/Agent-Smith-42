@@ -5,27 +5,30 @@ from mcp.shared.exceptions import MCPError
 
 from sandbox.models.execution_types import TransportData, TransportType
 from sandbox.sandbox import Sandbox
+# from sandbox.models import TransportType
 from sandbox.sandbox_config_parser import SandboxConfigManager
+# from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
 
 def main() -> None:
     try:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
-
         parser = argparse.ArgumentParser()
         parser.add_argument(
             "sandbox_config_file",
             nargs="?",
             default="configs/sandbox_template.json")
+
         parser.add_argument(
-            "sandbox_config_file",
-            nargs="?",
-            default="configs/sandbox_template.json"
+            "--mcp-stdio",
+            choices=[
+                "python mcp_tools_mbpp.py",
+                "python mcp_tools_swebench.py"
+            ]
         )
         parser.add_argument("--mcp-server", help="Takes the server URL string")
-        parser.add_argument("--mcp-stdio")
-
+        args = parser.parse_intermixed_args()
         args = parser.parse_args()
 
         if args.mcp_stdio:
