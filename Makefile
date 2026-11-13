@@ -1,41 +1,21 @@
 LINT_FLAG := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-TASK := ../cache/mbpp_task.json
-SOLUTION := ../cache/mbpp_solution.json
+
+MBPP_TASK := ../cache/mbpp_task.json
+MBPP_SOLUTION := ../cache/mbpp_solution.json
+
+SWEBENCH_TASK := ../cache/swebench_task.json
+SWEBENCH_SOLUTION := ../cache/swebench_solution.json
+
 MODEL := "openrouter/free"
 PROVIDER := https://openrouter.ai/api/v1/chat/completions
 SANDBOX_CONFIG := sandbox_template.json
 URL := <URL>
 
+# --------------------------------- Mandatory ---------------------------------
+
 install: Makefile
 	uv sync
 	mkdir -p cache
-
-run-mbpp:
-	cd student && uv run python -m agent_mbpp --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
-
-run-swebench:
-	cd student && uv run python -m agent_swebench --task-file $(TASK) --output $(SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
-
-sandbox:
-	uv run sandbox
-
-custom_sandbox:
-	uv run sandbox $(SANDBOX_CONFIG)
-
-mbpp-tools-stdio:
-	uv run sandbox --mcp-stdio "python mcp_tools_mbpp.py" $(SANDBOX_CONFIG)
-
-mbpp-tools-http:
-	uv run sandbox --mcp-server $(URL)
-
-swebench-tools:
-	uv run sandbox --mcp-stdio "python mcp_tools_swebench.py" $(SANDBOX_CONFIG)
-
-moulinette-mbpp:
-	cd moulinette && uv run moulinette_eval dump mbpp --output $(TASK)
-
-moulinette-validate-mbpp:
-	cd moulinette && uv run moulinette_eval validate mbpp $(TASK) $(SOLUTION)
 
 clean:
 	@find . -type d -name ".mypy_cache" -exec rm -rf {} +
@@ -48,6 +28,7 @@ clean:
 	@rm -rf cache
 	@rm -rf .venv
 	@rm -rf configs
+	@rm -rf moulinette
 	@uv clean
 
 lint:
@@ -66,8 +47,54 @@ help:
 	@echo "  make debug                    - Run the main script in debug mode (pdb)"
 	@echo "  make lint                     - Run flake8 and mypy with standard checks"
 	@echo "  make lint-strict              - Run flake8 and mypy with strict checks"
+	@echo "  make moulinette         	   - unzip moulinette archive"
 	@echo "  make moulinette-mbpp          - Extract MBPP tasks with Moulinette"
 	@echo "  make moulinette-validate-mbpp - Validate the MBPP solution with Moulinette"
 	@echo "  make clean                    - Remove all temporary files and caches"
+
+# ---------------------------------- Sandbox ----------------------------------
+
+sandbox:
+	uv run sandbox
+
+custom_sandbox:
+	uv run sandbox $(SANDBOX_CONFIG)
+
+mbpp-tools-stdio:
+	uv run sandbox --mcp-stdio "python mcp_tools_mbpp.py" $(SANDBOX_CONFIG)
+
+mbpp-tools-http:
+	uv run sandbox --mcp-server $(URL)
+
+swebench-tools:
+	uv run sandbox --mcp-stdio "python mcp_tools_swebench.py" $(SANDBOX_CONFIG)
+
+# --------------------------------- MBPP Agent --------------------------------
+
+moulinette-task-mbpp: moulinette
+	cd moulinette && uv run moulinette_eval dump mbpp --output $(MBPP_TASK)
+
+run-mbpp:
+	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+
+moulinette-validate-mbpp: moulinette
+	cd moulinette && uv run moulinette_eval validate mbpp $(MBPP_TASK) $(MBPP_SOLUTION)
+
+# ------------------------------- SWEBENCH Agent ------------------------------
+
+moulinette-task-swebench: moulinette
+	cd moulinette && uv run moulinette_eval dump swebench --output $(SWEBENCH_TASK)
+
+run-swebench:
+	cd student && uv run python -m agent_swebench --task-file $(TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+
+moulinette-validate-swebench: moulinette
+	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)
+
+moulinette: moulinette/.installed
+
+moulinette/.installed: archives/moulinette.zip
+	@unzip -qo archives/moulinette.zip
+	@touch $@
 
 .PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette-mbpp moulinette-validate-mbpp clean lint lint-strict help
