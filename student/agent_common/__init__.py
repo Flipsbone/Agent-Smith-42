@@ -6,9 +6,10 @@ from agent_common.extractor import Extractor
 
 from agent_common.errors import (
     AgentError,
-    LLMClientError,
-    MbppAgentError,
     ParsingError,
+    LLMClientError,
+    MBPPAgentError,
+    SWEBenchAgentError,
 )
 
 from agent_common.models import (
@@ -31,7 +32,8 @@ __all__ = [
     "SWEBenchTaskInput",
 
     "AgentError",
-    "LLMClientError",
-    "MbppAgentError",
     "ParsingError",
+    "LLMClientError",
+    "MBPPAgentError",
+    "SWEBenchAgentError",
 ]

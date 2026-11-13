@@ -13,7 +13,7 @@ from agent_common import (
     SWEBenchTaskInput,
     Extractor,
     LLMClientError,
-    MbppAgentError
+    SWEBenchAgentError,
 )
 
 logger = logging.getLogger(__name__)
@@ -88,7 +88,7 @@ class SWEBenchAgent:
             with open(target_file, 'w', encoding='utf-8') as f:
                 f.write(solution.model_dump_json(indent=4))
         except (OSError, PermissionError) as error:
-            raise MbppAgentError(f"Configuration failure: {error}")
+            raise SWEBenchAgentError(f"Configuration failure: {error}")
 
     def run(self, task: SWEBenchTaskInput) -> SolutionOutput:
         self.start_time = time.time()
