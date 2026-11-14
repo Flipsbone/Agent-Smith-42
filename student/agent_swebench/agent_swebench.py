@@ -43,14 +43,10 @@ class SWEBenchAgent:
     def _init_loop(self, task: SWEBenchTaskInput) -> None:
         system_msg = system_message(self.sandbox.get_tools_documentation())
         task_msg = task_message(task)
-
         self.history: list[Message] = [system_msg, task_msg]
-
         self.task: SWEBenchTaskInput = task
-
         self.extracted: str = ''
         self.solution: str = ''
-
         self.status: Status = Status.NEW_LOOP
         self.start_time: float = time.time()
 
@@ -122,14 +118,13 @@ class SWEBenchAgent:
                 self.history.append(observation_message(self.stdout))
 
     def code(self) -> None:
-        if self.status is Status.NO_ANSWER:
+        if self.status is Status.NO_ANSWER or not self.answer.content:
             return
 
-        if self.answer.content:
-            self.extracted = self.extractor.extract_code(self.answer.content)
+        self.extracted = self.extractor.extract_code(self.answer.content)
 
         if not self.extracted:
-            self.status = Status.NO_CODE
+            self.set_status(Status.NO_CODE)
         else:
             self._execute_code()
 
@@ -143,7 +138,7 @@ class SWEBenchAgent:
     def run(self, task: SWEBenchTaskInput) -> None:
         self._init_loop(task)
 
-        for self.index in range(self.max_iteration):
+        for _ in range(self.max_iteration):
 
             self.thought()
 
