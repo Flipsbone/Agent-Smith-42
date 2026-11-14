@@ -1,13 +1,11 @@
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 
 
 class ExitStatus(Enum):
-    VALID = "No error occurs."
-    CRASH = "Error occurs."
-    TIMEOUT = "timeout error occurs."
-    MEMORY = "max memory error occurs."
-    FINISHED = "Finished the whole exercise."
+    VALID = auto()
+    CRASH = auto()
+    FINISHED = auto()
 
 
 class TransportType(Enum):

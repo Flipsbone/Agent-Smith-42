@@ -4,15 +4,6 @@ from pydantic import BaseModel
 from openai.types.chat import ChatCompletionMessageParam
 
 
-class ErrorDetail(BaseModel):
-    code: int | str | None = None
-    message: str
-
-
-class ErrorResponse(BaseModel):
-    error: ErrorDetail
-
-
 class ActionOnError(Enum):
     SWITCH_KEY = auto()
     RETRY = auto()
@@ -37,29 +28,3 @@ class Message(BaseModel):
                 return {"role": "user", "content": content}
             case Role.ASSISTANT:
                 return {"role": "assistant", "content": content}
-
-
-class LLMParamaters(BaseModel):
-    model: str
-    messages: list[Message]
-    temperature: float
-    max_tokens: int
-    stop: list[str] = ["<end_code>"]
-
-
-class Usage(BaseModel):
-    prompt_tokens: int
-    completion_tokens: int
-    total_tokens: int
-
-
-class Choice(BaseModel):
-    index: int
-    message: Message
-
-
-class MyResponse(BaseModel):
-    id: str
-    model: str
-    choices: list[Choice]
-    usage: Usage

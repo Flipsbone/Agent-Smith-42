@@ -6,7 +6,7 @@ from typing import Iterator
 from openai import OpenAI  # type: ignore
 
 from agent_common import LLMClientError, StepMetrics
-from agent_swebench.llm_client_model import Message
+from agent_swebench.llm_client_model import Message, Role
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class LLMClient:
         api_keys: list[str] = []
 
         for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
-            if k.startswith("API_KEY") and v.strip():
+            if k.startswith("OPENROUTER_API_KEY") and v.strip():
                 api_keys.append(v)
 
         if not api_keys:
@@ -47,11 +47,13 @@ class LLMClient:
         except StopIteration:
             raise LLMClientError("No available API_KEY left.")
 
-    def call_llm(self, messages: list[Message]) -> Message | None:
+    def call_llm(self, messages: list[Message]) -> Message:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[m.to_openai() for m in messages],
         )
 
-        print(response.choices[0].message.content)
-        return None
+        return Message(
+            role=Role.ASSISTANT,
+            content=response.choices[0].message.content
+        )
