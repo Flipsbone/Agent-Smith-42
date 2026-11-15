@@ -1,5 +1,3 @@
-
-from typing import List
 from pydantic import BaseModel, Field
 
 
@@ -8,22 +6,22 @@ class MBPPTaskInput(BaseModel):
 
     Your agent receives this as the task definition to solve.
     """
+
     task_id: int = Field(..., description="MBPP task identifier (integer)")
     task_definition: str = Field(
         ...,
-        description="Natural language description of the function to implement"
+        description="Natural language description of the function to implement",
     )
     function_definition: str = Field(
-        ...,
-        description="Function signature (e.g., 'def solve(nums):')"
+        ..., description="Function signature (e.g., 'def solve(nums):')"
     )
-    test_imports: List[str] = Field(
+    test_imports: list[str] = Field(
         default_factory=list,
-        description="Import statements needed to run the public tests"
+        description="Import statements needed to run the public tests",
     )
-    test_list: List[str] = Field(
+    test_list: list[str] = Field(
         default_factory=list,
-        description="Public test assertions the solution must pass"
+        description="Public test assertions the solution must pass",
     )
 
 
@@ -32,31 +30,30 @@ class SWEBenchTaskInput(BaseModel):
     Your agent receives this and must produce a git patch that fixes
     the issue.
     """
+
     instance_id: str = Field(
         ...,
         description="\
-            SWE-bench instance identifier (e.g., 'sympy__sympy-23534')"
+            SWE-bench instance identifier (e.g., 'sympy__sympy-23534')",
     )
     problem_statement: str = Field(
         ...,
         description="\
-            The GitHub issue description, what needs to be fixed"
+            The GitHub issue description, what needs to be fixed",
     )
     docker_image: str = Field(
         ...,
         description="Full Docker image name to pull \
-        (e.g., 'swebench/sweb.eval.x86_64.sympy_1776_sympy-23534:latest')"
+        (e.g., 'swebench/sweb.eval.x86_64.sympy_1776_sympy-23534:latest')",
     )
     eval_script: str = Field(
         ...,
         description="\
-            Bash script to run inside the container to evaluate the patch"
+            Bash script to run inside the container to evaluate the patch",
     )
     hints_text: str = Field(
-        default="",
-        description="Optional hints about the issue (may be empty)"
+        default="", description="Optional hints about the issue (may be empty)"
     )
     repo: str = Field(
-        default="",
-        description="Repository name (e.g., 'sympy/sympy')"
+        default="", description="Repository name (e.g., 'sympy/sympy')"
     )

@@ -97,4 +97,8 @@ moulinette/.installed: archives/moulinette.zip
 	@unzip -qo archives/moulinette.zip
 	@touch $@
 
+# -----------------------------------------------------------------------------
+
+tasks: moulinette-task-mbpp moulinette-task-swebench
+
 .PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette-mbpp moulinette-validate-mbpp clean lint lint-strict help

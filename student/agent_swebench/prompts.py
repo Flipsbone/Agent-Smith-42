@@ -55,7 +55,15 @@ def system_message(tools_doc: str) -> Message:
 
 
 def task_message(task: SWEBenchTaskInput) -> Message:
-    return Message(role=Role.USER, content=str(task))
+    return Message(
+        role=Role.USER,
+        content=(
+            f"# Task: {task.instance_id}\n"
+            f"Repository: {task.repo}\n\n"
+            f"## Issue\n{task.problem_statement}\n\n"
+            f"## Hints\n{task.hints_text}"
+        )
+    )
 
 
 def observation_message(stdout: str) -> Message:
