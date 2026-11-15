@@ -1,14 +1,16 @@
+import dotenv
 import logging
 import os
 import time
-from collections.abc import Iterator
+import uuid
 
-import dotenv
-from agent_common import LLMClientError, StepMetrics
-from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
+from collections.abc import Iterator
+from openai import APIConnectionError, APIStatusError, OpenAI
 from openai.types.chat import ChatCompletion
 
-from agent_swebench.llm_client_model import Message, Role
+from agent_common import LLMClientError, StepMetrics
+from agent_swebench.message import Message, Role
+
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +22,7 @@ class LLMClient:
         self.model: str = model
         self.url: str = url
         self.max_retries: int = max_retries
+        self.session_id: str = str(uuid.uuid4())
 
         self.total_requests: int = 0
         self.steps: list[StepMetrics] = []
@@ -29,13 +32,10 @@ class LLMClient:
         self.client: OpenAI = self._create_client(self.api_key)
 
     def _create_client(self, api_key: str) -> OpenAI:
-        base_url = self.url.rstrip("/")
-        if base_url.endswith("/chat/completions"):
-            base_url = base_url.removesuffix("/chat/completions")
-
         return OpenAI(
-            base_url=base_url,
+            base_url=self.url.rstrip("/").removesuffix("/chat/completions"),
             api_key=api_key,
+            default_headers={"X-Session-Id": self.session_id},
             max_retries=self.max_retries,
             timeout=60,
         )
@@ -46,7 +46,7 @@ class LLMClient:
 
         for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
             if k.startswith("OPENROUTER_API_KEY") and v.strip():
-                api_keys.append(v)
+                api_keys.append(v.strip())
 
         if not api_keys:
             raise LLMClientError("API_KEY is missing or empty. Check .env")
@@ -78,21 +78,26 @@ class LLMClient:
             )
         return choice.message.content
 
-    def _save_step(self, chat: ChatCompletion, elapsed_time: float) -> None:
+    def _save_step(self, response: ChatCompletion, elapsed_t: float) -> None:
+        prompt_tokens = getattr(response.usage, "prompt_tokens", None)
+        completion_tokens = getattr(response.usage, "completion_tokens", None)
+
         step = StepMetrics(
             step=len(self.steps) + 1,
-            input_tokens=chat.usage.prompt_tokens,
-            output_tokens=chat.usage.completion_tokens,
-            request_time_ms=elapsed_time,
+            input_tokens=prompt_tokens or 0,
+            output_tokens=completion_tokens or 0,
+            request_time_ms=elapsed_t * 1000,
             api_url=self.url,
         )
+        logger.debug("Step metrics: %s", step.model_dump())
         self.steps.append(step)
 
     def call_llm(self, messages: list[Message]) -> Message:
-        self.total_requests += 1
+
+        start = time.perf_counter()
 
         while True:
-            start = time.perf_counter()
+            self.total_requests += 1
             try:
                 response = self.client.chat.completions.create(
                     model=self.model,
@@ -111,18 +116,9 @@ class LLMClient:
                 self.api_key = self._get_next_api_key()
                 self.client = self._create_client(self.api_key)
 
-            except (APIConnectionError, APITimeoutError) as error:
+            except APIConnectionError as error:
                 raise LLMClientError(f"Network error: {error}") from error
 
-        latency = time.perf_counter() - start
-        usage = response.usage
-        logger.info(
-            "LLM call ok: %.2fs, prompt=%s, completion=%s",
-            latency,
-            getattr(usage, "prompt_tokens", None),
-            getattr(usage, "completion_tokens", None),
-        )
-
-        self._save_step(response, latency)
+        self._save_step(response, time.perf_counter() - start)
 
         return Message(role=Role.ASSISTANT, content=content)

@@ -10,8 +10,8 @@ from agent_common import (
 )
 
 from agent_swebench.llm_client import LLMClient
-from agent_swebench.llm_client_model import Message
-from agent_swebench.prompts import (
+from agent_swebench.message import (
+    Message,
     NO_ANSWER,
     NO_CODE,
     NO_OUTPUT,
@@ -46,9 +46,6 @@ class SWEBenchAgent:
         system_msg = system_message(self.sandbox.get_tools_documentation())
         task_msg = task_message(task)
         self.history: list[Message] = [system_msg, task_msg]
-        from pprint import pprint
-        
-        pprint([m.model_dump() for m in self.history], width=100, sort_dicts=False)
         self.task: SWEBenchTaskInput = task
         self.extracted: str = ""
         self.solution: str = ""
