@@ -187,11 +187,11 @@ class Sandbox:
                     signal.setitimer(signal.ITIMER_REAL, 0)
 
             except MemoryError:
-                status = ExitStatus.MEMORY
+                status = ExitStatus.CRASH
                 stderr_buf.write(
                     f"MemoryError: memory exceeded ({max_memory_mb} MB)\n")
             except SandboxTimeoutError:
-                status = ExitStatus.TIMEOUT
+                status = ExitStatus.CRASH
                 stderr_buf.write(
                     f"TimeoutError: time exceeded ({timeout}s)\n")
             except Exception:

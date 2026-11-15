@@ -32,13 +32,10 @@ clean:
 	@uv clean
 
 lint:
-	cd student && uv run -m flake8 agent_mbpp && uv run -m mypy $(LINT_FLAG) agent_mbpp
-	cd sandbox && uv run -m flake8 sandbox && uv run -m mypy $(LINT_FLAG) sandbox
-
+	cd student && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
 
 lint-strict:
-	cd student && uv run -m flake8 agent_mbpp && uv run -m mypy $(LINT_FLAG) --strict agent_mbpp
-	cd sandbox && uv run -m flake8 sandbox && uv run -m mypy $(LINT_FLAG) --strict sandbox
+	cd student && (uv run -m flake8 . ; uv run -m mypy --strict .)
 
 help:
 	@echo "Available commands:"
@@ -96,5 +93,9 @@ moulinette: moulinette/.installed
 moulinette/.installed: archives/moulinette.zip
 	@unzip -qo archives/moulinette.zip
 	@touch $@
+
+# -----------------------------------------------------------------------------
+
+tasks: moulinette-task-mbpp moulinette-task-swebench
 
 .PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette-mbpp moulinette-validate-mbpp clean lint lint-strict help

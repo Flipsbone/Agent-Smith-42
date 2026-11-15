@@ -3,7 +3,7 @@ import argparse
 
 def parse_arguments() -> argparse.Namespace:
 
-    parser = argparse.ArgumentParser(description=" Lunch agent MBPP...")
+    parser = argparse.ArgumentParser()
 
     parser.add_argument(
         "--task-file",
