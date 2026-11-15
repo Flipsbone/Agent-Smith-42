@@ -1,16 +1,15 @@
-import dotenv
 import logging
 import os
 import time
 import uuid
-
 from collections.abc import Iterator
+
+import dotenv
+from agent_common import LLMClientError, StepMetrics
 from openai import APIConnectionError, APIStatusError, OpenAI
 from openai.types.chat import ChatCompletion
 
-from agent_common import LLMClientError, StepMetrics
 from agent_swebench.message import Message, Role
-
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +73,7 @@ class LLMClient:
             logger.warning("Truncated response (finish_reason=length).")
         if choice.message.content is None:
             raise LLMClientError(
-                f"No content in response (finish_reason={choice.finish_reason})."
+                f"Empty content (finish_reason={choice.finish_reason})."
             )
         return choice.message.content
 

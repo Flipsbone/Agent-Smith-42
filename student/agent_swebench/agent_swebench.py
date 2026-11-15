@@ -11,10 +11,10 @@ from agent_common import (
 
 from agent_swebench.llm_client import LLMClient
 from agent_swebench.message import (
-    Message,
     NO_ANSWER,
     NO_CODE,
     NO_OUTPUT,
+    Message,
     crash_message,
     observation_message,
     system_message,
@@ -94,7 +94,8 @@ class SWEBenchAgent:
         self.stdout = execution_result.stdout
         self.stderr = execution_result.stderr
 
-        # we need to find a compromise on this part, this 'if/else' may be removed
+        # we need to find a compromise on this part
+        # this 'if/else' may be removed
         if (
             self.status is Status.NEW_LOOP
             and not self.stdout
