@@ -10,8 +10,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from types import ModuleType
 from typing import Any
 
-from fastmcp.client.client import CallToolResult
-
+# from fastmcp.client.client import CallToolResult
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
 from sandbox.memory_and_timeout import _on_timeout, memory_limit
@@ -25,7 +24,6 @@ from sandbox.transformator import Transformator
 
 
 class Sandbox:
-
     def __init__(self, config: EnvironmentConfig) -> None:
         self.env_config = config
         self.finished: bool = False
@@ -33,8 +31,8 @@ class Sandbox:
         self.raw_tools: list[dict[str, Any]] | None = []
 
     async def setup(
-            self,
-            transport: TransportData | None,
+        self,
+        transport: TransportData | None,
     ) -> None:
         if transport:
             self.mcp_client = McpClient(transport)
@@ -73,23 +71,22 @@ class Sandbox:
         return env
 
     def _register_tools(
-            self, env: dict[str, object],
-            tools: list[Any]) -> None:
+        self, env: dict[str, object], tools: list[Any]
+    ) -> None:
         for each_tool in tools:
             self._add_tool(env, each_tool)
 
     def _add_tool(self, env: dict[str, object], tool: dict[str, Any]) -> None:
-        def sync_function(*args: Any, **kwargs: Any) -> CallToolResult:
-            param = (list(tool["input_schema"]["properties"].keys()))
+        def sync_function(*args: Any, **kwargs: Any) -> Any:
+            param = list(tool["input_schema"]["properties"].keys())
             zipped = list(zip(param, args))
             assigned = dict(zipped)
             assigned.update(kwargs)
             loop = asyncio.get_event_loop()
             return loop.run_until_complete(
-                self.mcp_client.call_tool(
-                    tool["name"], assigned
-                )
+                self.mcp_client.call_tool(tool["name"], assigned)
             )
+
         env[tool["name"]] = sync_function
 
     def _secure_importer(
@@ -98,7 +95,7 @@ class Sandbox:
         globals: dict[str, object] = {},
         locals: dict[str, object] = {},
         fromlist: list[str] = [],
-        level: int = 0
+        level: int = 0,
     ) -> ModuleType:
         is_allowed = any(
             fnmatch.fnmatch(module_name, pattern)
@@ -173,8 +170,7 @@ class Sandbox:
 
         previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
 
-        with (redirect_stdout(stdout_buf), redirect_stderr(stderr_buf)):
-
+        with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
             try:
                 self._verify_code_security(code)
                 signal.setitimer(signal.ITIMER_REAL, timeout)
@@ -189,11 +185,11 @@ class Sandbox:
             except MemoryError:
                 status = ExitStatus.CRASH
                 stderr_buf.write(
-                    f"MemoryError: memory exceeded ({max_memory_mb} MB)\n")
+                    f"MemoryError: memory exceeded ({max_memory_mb} MB)\n"
+                )
             except SandboxTimeoutError:
                 status = ExitStatus.CRASH
-                stderr_buf.write(
-                    f"TimeoutError: time exceeded ({timeout}s)\n")
+                stderr_buf.write(f"TimeoutError: time exceeded ({timeout}s)\n")
             except Exception:
                 status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc(limit=-3))
