@@ -1,15 +1,16 @@
 import logging
 import time
-from pathlib import Path
+from typing import cast
 
 from agent_common import (
     Agent,
     Extractor,
     SolutionOutput,
     Status,
-    SWEBenchAgentError,
     SWEBenchTaskInput,
+    TaskInput,
 )
+
 from agent_swebench.llm_client import LLMClient
 from agent_swebench.prompts import (
     NO_ANSWER,
@@ -21,7 +22,6 @@ from agent_swebench.prompts import (
     system_message,
     task_message,
 )
-
 from sandbox import ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
@@ -51,18 +51,6 @@ class SWEBenchAgent(Agent):
         self.solution: str = ""
         self.status: Status = Status.NEW_LOOP
         self.start_time: float = time.time()
-
-    def _save_solution(self, solution: SolutionOutput) -> None:
-        try:
-            target_file = Path(self.output_file)
-            cache_dir = target_file.parent
-            cache_dir.mkdir(parents=True, exist_ok=True)
-
-            with open(target_file, "w", encoding="utf-8") as f:
-                f.write(solution.model_dump_json(indent=4))
-
-        except (OSError, PermissionError) as error:
-            raise SWEBenchAgentError(f"Configuration failure: {error}")
 
     def generate_solution(self, success: bool, error: str = "") -> None:
         steps = self.client.steps
@@ -135,8 +123,8 @@ class SWEBenchAgent(Agent):
         if not self.answer or not self.answer.content:
             self.set_status(Status.NO_ANSWER)
 
-    def run(self, task: SWEBenchTaskInput) -> None:
-        self._init_loop(task)
+    def run(self, task: TaskInput) -> None:
+        self._init_loop(cast(SWEBenchTaskInput, task))
 
         for _ in range(self.max_iteration):
             self.thought()

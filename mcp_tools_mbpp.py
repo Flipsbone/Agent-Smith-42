@@ -24,7 +24,7 @@ class McpHost:
         Returns:
             bool: True if all assertions pass. False if any assertion fails.
         """
-        env = {}
+        env: dict[str, str] = {}
         try:
             exec(code, env)
         except Exception:

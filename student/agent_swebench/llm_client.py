@@ -1,5 +1,4 @@
 import logging
-import os
 import time
 import uuid
 from collections.abc import Iterator
@@ -24,7 +23,9 @@ class LLMClient(Client):
         self.total_requests: int = 0
         self.steps: list[StepMetrics] = []
 
-        self.api_key_iterator: Iterator[str] = iter(self._list_api_keys())
+        self.api_key_iterator: Iterator[str] = iter(
+            self._list_api_keys(super().find_format(url))
+        )
         self.api_key: str = self._get_next_api_key()
         self.client: OpenAI = self._create_client(self.api_key)
 
@@ -54,30 +55,9 @@ class LLMClient(Client):
             )
         return str(choice.message.content)
 
-    @staticmethod
-    def _list_api_keys() -> list[str]:
-        api_keys: list[str] = []
-
-        for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
-            if k.startswith("OPENROUTER_API_KEY") and v.strip():
-                api_keys.append(v.strip())
-
-        if not api_keys:
-            raise LLMClientError("API_KEY is missing or empty. Check .env")
-
-        return api_keys
-
-    def _get_next_api_key(self) -> str:
-        try:
-            api_key = next(self.api_key_iterator)
-            return api_key
-
-        except StopIteration:
-            raise LLMClientError("No available API_KEY left.") from None
-
     def _create_client(self, api_key: str) -> OpenAI:
         return OpenAI(
-            base_url=self.url.rstrip("/").removesuffix("/chat/completions"),
+            base_url=self.url,
             api_key=api_key,
             default_headers={"X-Session-Id": self.session_id},
             max_retries=self.max_retries,
