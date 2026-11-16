@@ -1,16 +1,18 @@
 import logging
 import time
-from pathlib import Path
+from typing import cast
 
 from agent_common import (
+    Agent,
     Extractor,
     SolutionOutput,
-    SWEBenchAgentError,
+    Status,
     SWEBenchTaskInput,
+    TaskInput,
 )
 
 from agent_swebench.llm_client import LLMClient
-from agent_swebench.message import (
+from agent_swebench.prompts import (
     NO_ANSWER,
     NO_CODE,
     NO_OUTPUT,
@@ -20,19 +22,18 @@ from agent_swebench.message import (
     system_message,
     task_message,
 )
-from agent_swebench.status import Status
 from sandbox import ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
 
 
-class SWEBenchAgent:
+class SWEBenchAgent(Agent):
     def __init__(
         self,
         client: LLMClient,
         extractor: Extractor,
         sandbox: Sandbox,
-        output_file: str
+        output_file: str,
     ) -> None:
 
         self.client: LLMClient = client
@@ -50,18 +51,6 @@ class SWEBenchAgent:
         self.solution: str = ""
         self.status: Status = Status.NEW_LOOP
         self.start_time: float = time.time()
-
-    def _save_solution(self, solution: SolutionOutput) -> None:
-        try:
-            target_file = Path(self.output_file)
-            cache_dir = target_file.parent
-            cache_dir.mkdir(parents=True, exist_ok=True)
-
-            with open(target_file, "w", encoding="utf-8") as f:
-                f.write(solution.model_dump_json(indent=4))
-
-        except (OSError, PermissionError) as error:
-            raise SWEBenchAgentError(f"Configuration failure: {error}")
 
     def generate_solution(self, success: bool, error: str = "") -> None:
         steps = self.client.steps
@@ -99,34 +88,25 @@ class SWEBenchAgent:
                 self.history.append(crash_message(self.stderr, self.stdout))
             case Status.OUTPUT:
                 self.history.append(observation_message(self.stdout))
+
         self.set_status(Status.NEW_LOOP)
 
     def acting(self) -> None:
         if self.status in {Status.NO_ANSWER, Status.NO_CODE}:
             return
 
-        execution_result = self.sandbox.execute(self.extracted)
+        exec_result = self.sandbox.execute(self.extracted)
+        self.stdout, self.stderr = exec_result.stdout, exec_result.stderr
+        if not self.stdout and not self.stderr:
+            return self.set_status(Status.NO_OUTPUT)
 
-        self.stdout = execution_result.stdout
-        self.stderr = execution_result.stderr
-
-        # we need to find a compromise on this part
-        # this 'if/else' may be removed
-        if (
-            self.status is Status.NEW_LOOP
-            and not self.stdout
-            and not self.stderr
-        ):
-            self.set_status(Status.NO_OUTPUT)
-
-        else:
-            match execution_result.status:
-                case ExitStatus.VALID:
-                    self.set_status(Status.OUTPUT)
-                case ExitStatus.CRASH:
-                    self.set_status(Status.CRASH)
-                case ExitStatus.FINISHED:
-                    self.set_status(Status.FINISHED)
+        match exec_result.status:
+            case ExitStatus.VALID:
+                self.set_status(Status.OUTPUT)
+            case ExitStatus.CRASH:
+                self.set_status(Status.CRASH)
+            case ExitStatus.FINISHED:
+                self.set_status(Status.FINISHED)
 
     def extracting(self) -> None:
         if self.status is Status.NO_ANSWER or not self.answer.content:
@@ -138,14 +118,13 @@ class SWEBenchAgent:
             self.set_status(Status.NO_CODE)
 
     def thought(self) -> None:
-
         self.answer = self.client.call_llm(self.history)
 
         if not self.answer or not self.answer.content:
             self.set_status(Status.NO_ANSWER)
 
-    def run(self, task: SWEBenchTaskInput) -> None:
-        self._init_loop(task)
+    def run(self, task: TaskInput) -> None:
+        self._init_loop(cast(SWEBenchTaskInput, task))
 
         for _ in range(self.max_iteration):
             self.thought()
@@ -159,7 +138,4 @@ class SWEBenchAgent:
             if self.sandbox.finished:
                 self.generate_solution(True)
 
-        self.generate_solution(
-            error="Max iterations reached without calling final_answer.",
-            success=False,
-        )
+        self.generate_solution(error=self.stderr, success=False)

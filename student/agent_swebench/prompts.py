@@ -1,30 +1,4 @@
-from enum import Enum, auto
-
-from agent_common import SWEBenchTaskInput
-from openai.types.chat import ChatCompletionMessageParam
-from pydantic import BaseModel
-
-
-class Role(str, Enum):
-    SYSTEM = auto()
-    USER = auto()
-    ASSISTANT = auto()
-
-
-class Message(BaseModel):
-    role: Role
-    content: str | None = None
-
-    def to_openai(self) -> ChatCompletionMessageParam:
-        content = self.content or ""
-        match self.role:
-            case Role.SYSTEM:
-                return {"role": "system", "content": content}
-            case Role.USER:
-                return {"role": "user", "content": content}
-            case Role.ASSISTANT:
-                return {"role": "assistant", "content": content}
-
+from agent_common import Message, Role, SWEBenchTaskInput
 
 NO_ANSWER = Message(
     role=Role.USER,
