@@ -26,7 +26,12 @@ class Role(str, Enum):
 class Message(BaseModel):
     role: Role
     content: str | None = None
-    # reasoning: str | None = Field(default=None)
+    reasoning: str | None = None
+
+
+class ReasoningConfig(BaseModel):
+    effort: str | None = None  # for Openrouter
+    exclude: bool = False
 
 
 class LLMParamaters(BaseModel):
@@ -34,7 +39,10 @@ class LLMParamaters(BaseModel):
     messages: list[Message]
     temperature: float
     max_tokens: int
-    stop: list[str] = ["<end_code>"]
+    # stop: list[str] = ["<end_code>"]
+    session_id: str | None = None
+    reasoning: ReasoningConfig | None = None
+    reasoning_effort: str | None = None  # for google
 
 
 class Usage(BaseModel):
@@ -46,6 +54,7 @@ class Usage(BaseModel):
 class Choice(BaseModel):
     index: int
     message: Message
+    finish_reason: str | None = None
 
 
 class MyResponse(BaseModel):

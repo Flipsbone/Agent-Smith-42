@@ -242,3 +242,37 @@ Au départ, même les modules autorisés étaient bloqués. Voici les 3 problèm
 
 3. **La structure de la configuration :**
    `Sandbox` attendait `SandboxConfig` mais cherchait `.sandbox.authorized_imports` (qui appartient à `EnvironmentConfig`). Il faut aligner le type avec la structure utilisée.
+
+   ## Optimisation à prévoir pour réduire les tokens
+
+Lorsqu'une réponse OpenRouter renvoie `"content": null`, vérifier si le modèle
+a consommé toute la limite de sortie avec des tokens de raisonnement. Ces tokens
+sont facturés même si aucun contenu visible n'est renvoyé. À prévoir :
+
+- désactiver ou limiter le raisonnement pour les modèles qui le permettent ;
+- détecter une réponse vide ou tronquée avant d'ajouter un nouveau prompt ;
+- éviter les relances répétées qui augmentent inutilement la taille de l'historique ;
+- mesurer séparément les tokens de raisonnement et les tokens de contenu.
+
+
+
+optimisation : Tres important: /!\ 
+traceback.format_exc(limit=-3) limitant aux 3 dernières étapes Se focaliser directement sur la source exacte du bug (ce qu'on cherche la plupart du temps).
+
+complique
+  "task_id": 95,
+
+
+system : Les instructions globales données au modèle (ses règles de comportement).
+
+user : Ce que tu écris (tes questions ou requêtes).
+
+assistant : Ce que le modèle a répondu en retour.
+
+
+
+Paye token output  :
+Les tokens de réflexion (reasoning_tokens) : tout ce que le modèle consomme pour analyser, douter et structurer sa solution en interne.
+Les tokens de contenu (content) : le texte ou le bloc de code final qu'il rédige pour vous.
+
+max_tokens empêche un seul tour bavard de vider tout ton réservoir d'un coup, tandis que output_token_limit garantit que la somme de tous les tours reste sous les 1 500 tokens du benchmark.
