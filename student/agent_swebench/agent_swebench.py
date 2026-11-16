@@ -32,15 +32,14 @@ class SWEBenchAgent:
         client: LLMClient,
         extractor: Extractor,
         sandbox: Sandbox,
-        output_file: str,
-        max_iteration: int = 30,
+        output_file: str
     ) -> None:
 
         self.client: LLMClient = client
         self.extractor: Extractor = extractor
         self.sandbox: Sandbox = sandbox
         self.output_file: str = output_file
-        self.max_iteration: int = max_iteration
+        self.max_iteration: int = 30
 
     def _init_loop(self, task: SWEBenchTaskInput) -> None:
         system_msg = system_message(self.sandbox.get_tools_documentation())
