@@ -183,3 +183,11 @@ class ExitStatus(Enum):
             results[a] = status.value
 
         return results
+
+Dans OpenAI(...) : api_key, base_url, timeout, max_retries, default_headers, http_client.
+
+Dans create(...) : model, messages, temperature, max_tokens (ou max_completion_tokens pour certains modèles), top_p, stop, seed, tools, response_format, stream, etc.
+
+        from pprint import pprint
+        pprint([m.model_dump() for m in self.history], width=100, sort_dicts=False)
+

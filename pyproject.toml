@@ -12,6 +12,7 @@ dependencies = [
     "fastmcp>=4.1.8",
     "flake8>=7.4.1",
     "mypy>=2.4.0",
+    "openai>=3.50.0",
     "pydantic>=2.14.1",
     "requests>=2.34.2",
     "sandbox",
@@ -19,10 +20,7 @@ dependencies = [
 ]
 
 [tool.uv.workspace]
-members = [
-    "sandbox",
-    "student",
-]
+members = ["sandbox", "student"]
 
 [tool.uv.sources]
 sandbox = { workspace = true }
@@ -37,3 +35,9 @@ only-include = ["mcp_tools_mbpp.py", "mcp_tools_swebench.py"]
 
 [tool.mypy]
 mypy_path = "sandbox"
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.format]
+indent-style = "space"
