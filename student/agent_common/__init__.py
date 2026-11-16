@@ -1,3 +1,5 @@
+from agent_common.agent_abc import Agent
+from agent_common.client_protocol import Client
 from agent_common.errors import (
     AgentError,
     LLMClientError,
@@ -19,7 +21,9 @@ from agent_common.models import (
 from agent_common.parser import parse_arguments, parse_tasks
 
 __all__ = [
+    "Agent",
     "AgentError",
+    "Client",
     "Extractor",
     "LLMClientError",
     "MBPPAgentError",

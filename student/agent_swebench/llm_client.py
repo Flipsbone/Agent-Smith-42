@@ -5,16 +5,14 @@ import uuid
 from collections.abc import Iterator
 
 import dotenv
-from agent_common import LLMClientError, StepMetrics
+from agent_common import Client, LLMClientError, Message, Role, StepMetrics
 from openai import APIConnectionError, APIStatusError, OpenAI
 from openai.types.chat import ChatCompletion
-
-from agent_swebench.message import Message, Role
 
 logger = logging.getLogger(__name__)
 
 
-class LLMClient:
+class LLMClient(Client):
     def __init__(self, model: str, url: str, max_retries: int = 1) -> None:
         dotenv.load_dotenv()
 

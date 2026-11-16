@@ -1,8 +1,7 @@
 from collections.abc import Iterator
-from typing import Protocol
+from typing import Any, Protocol
 
-from agent_common import StepMetrics
-from agent_common.models.message import Message
+from agent_common.models import Message, StepMetrics
 
 
 class Client(Protocol):
@@ -23,6 +22,6 @@ class Client(Protocol):
 
     def _get_next_api_key(self) -> str: ...
 
-    def _save_step(self) -> None: ...
+    def _save_step(self, response: Any, elapsed_t: float) -> None: ...
 
     def call_llm(self, messages: list[Message]) -> Message: ...
