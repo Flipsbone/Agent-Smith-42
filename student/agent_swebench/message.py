@@ -1,9 +1,8 @@
+from enum import Enum, auto
 
 from agent_common import SWEBenchTaskInput
-
-from enum import Enum, auto
-from pydantic import BaseModel
 from openai.types.chat import ChatCompletionMessageParam
+from pydantic import BaseModel
 
 
 class Role(str, Enum):
@@ -30,17 +29,17 @@ class Message(BaseModel):
 NO_ANSWER = Message(
     role=Role.USER,
     content="Observation: your previous response was empty. "
-            "Reply with one ```python code block.",
+    "Reply with one ```python code block.",
 )
 NO_CODE = Message(
     role=Role.USER,
     content="Observation: no ```python code block was found. "
-            "Reply with exactly one ```python code block.",
+    "Reply with exactly one ```python code block.",
 )
 NO_OUTPUT = Message(
     role=Role.USER,
     content="Observation: the code ran without errors but printed nothing. "
-            "Continue, or call final_answer(...) if the fix is verified.",
+    "Continue, or call final_answer(...) if the fix is verified.",
 )
 
 SYSTEM_PROMPT = """
@@ -86,7 +85,7 @@ def task_message(task: SWEBenchTaskInput) -> Message:
             f"Repository: {task.repo}\n\n"
             f"## Issue\n{task.problem_statement}\n\n"
             f"## Hints\n{task.hints_text}"
-        )
+        ),
     )
 
 

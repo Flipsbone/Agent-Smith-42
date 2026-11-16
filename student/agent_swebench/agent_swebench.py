@@ -32,15 +32,14 @@ class SWEBenchAgent:
         client: LLMClient,
         extractor: Extractor,
         sandbox: Sandbox,
-        output_file: str,
-        max_iteration: int = 30,
+        output_file: str
     ) -> None:
 
         self.client: LLMClient = client
         self.extractor: Extractor = extractor
         self.sandbox: Sandbox = sandbox
         self.output_file: str = output_file
-        self.max_iteration: int = max_iteration
+        self.max_iteration: int = 30
 
     def _init_loop(self, task: SWEBenchTaskInput) -> None:
         system_msg = system_message(self.sandbox.get_tools_documentation())
@@ -88,7 +87,24 @@ class SWEBenchAgent:
         if self.status is Status.NEW_LOOP:
             self.status = status
 
-    def _execute_code(self) -> None:
+    def observation(self) -> None:
+        match self.status:
+            case Status.NO_ANSWER:
+                self.history.append(NO_ANSWER)
+            case Status.NO_CODE:
+                self.history.append(NO_CODE)
+            case Status.NO_OUTPUT:
+                self.history.append(NO_OUTPUT)
+            case Status.CRASH:
+                self.history.append(crash_message(self.stderr, self.stdout))
+            case Status.OUTPUT:
+                self.history.append(observation_message(self.stdout))
+        self.set_status(Status.NEW_LOOP)
+
+    def acting(self) -> None:
+        if self.status in {Status.NO_ANSWER, Status.NO_CODE}:
+            return
+
         execution_result = self.sandbox.execute(self.extracted)
 
         self.stdout = execution_result.stdout
@@ -112,21 +128,7 @@ class SWEBenchAgent:
                 case ExitStatus.FINISHED:
                     self.set_status(Status.FINISHED)
 
-    def observation(self) -> None:
-        match self.status:
-            case Status.NO_ANSWER:
-                self.history.append(NO_ANSWER)
-            case Status.NO_CODE:
-                self.history.append(NO_CODE)
-            case Status.NO_OUTPUT:
-                self.history.append(NO_OUTPUT)
-            case Status.CRASH:
-                self.history.append(crash_message(self.stderr, self.stdout))
-            case Status.OUTPUT:
-                self.history.append(observation_message(self.stdout))
-        self.set_status(Status.NEW_LOOP)
-
-    def code(self) -> None:
+    def extracting(self) -> None:
         if self.status is Status.NO_ANSWER or not self.answer.content:
             return
 
@@ -134,8 +136,6 @@ class SWEBenchAgent:
 
         if not self.extracted:
             self.set_status(Status.NO_CODE)
-        else:
-            self._execute_code()
 
     def thought(self) -> None:
 
@@ -150,7 +150,9 @@ class SWEBenchAgent:
         for _ in range(self.max_iteration):
             self.thought()
 
-            self.code()
+            self.extracting()
+
+            self.acting()
 
             self.observation()
 
