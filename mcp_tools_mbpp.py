@@ -1,5 +1,8 @@
 import argparse
 import sys
+import json
+import traceback
+from typing import Any
 from fastmcp import FastMCP
 
 
@@ -8,7 +11,6 @@ class McpHost:
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.run_tests)
-        self.server.add_tool(self.greets)
         if port == -1:
             self.server.run()
         else:
@@ -22,22 +24,34 @@ class McpHost:
             test_list (list[str]): List of assertion strings to evaluate.
 
         Returns:
-            bool: True if all assertions pass. False if any assertion fails.
+            str: A JSON string containing:
+                - success (bool): True if all assertions pass, False otherwise.
+                - output (str | dict[str, str]): A success message, or a dict
+                  with 'test' (the failed assertion) and 'error' (the formatted
+                  traceback) if an exception occurs.
         """
-        env = {}
+        env: dict[str, Any] = {}
+        current_test: str = ""
+
         try:
             exec(code, env)
-        except Exception:
-            return "False"
-        try:
             for test in test_list:
+                current_test = test
                 exec(test, env)
-        except Exception:
-            return "False"
-        return "True"
 
-    def greets(self, name: str) -> str:
-        return f"Hello {name}"
+        except Exception:
+            return json.dumps({
+                "success": False,
+                "output": {
+                    "test": current_test,
+                    "error": traceback.format_exc(limit=-3).strip(),
+                },
+            })
+
+        return json.dumps({
+            "success": True,
+            "output": "All assertions passed.",
+        })
 
 
 if __name__ == "__main__":

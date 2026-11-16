@@ -1,9 +1,10 @@
 from enum import Enum
+from agent_mbpp.models.llm_client_model import Message, Role
 
 
 class Prompt(Enum):
 
-    SystemPrompt = (
+    SYSTEM_PROMPT = (
         "detailed thinking off\n"
         "/no_think\n"
         "You are an autonomous Python agent solving MBPP tasks.\n"
@@ -12,6 +13,7 @@ class Prompt(Enum):
         "```python ... ``` code block immediately.\n"
         "2. NO explanations, NO comments, NO docstrings.\n"
         "3. Preserve exact function names and signatures.\n"
+        "4. Use tool : {tool} to call assert"
         "4. Once all tests pass, finalize by calling `final_answer(code_string)`."
     )
 
@@ -25,12 +27,12 @@ class Prompt(Enum):
 
     CODE_BLOCK = "```python\n{code}\n```"
 
-    NoAnswer = (
+    NO_ANSWER = (
         "[FORMAT ERROR] Your previous response was empty.\n"
         "Action Required: Output ONLY a valid ```python ... ``` block."
     )
 
-    NoCode = (
+    NO_CODE = (
         "[FORMAT ERROR] No valid ```python ... ``` code block was found "
         "in your response.\n"
         "{context}"
@@ -38,7 +40,7 @@ class Prompt(Enum):
         "code block immediately."
     )
 
-    CodeCrash = (
+    CODE_CRASH = (
         "[EXECUTION CRASH] Your Python code crashed during execution.\n"
         "Previous Code:\n```python\n{code}\n```\n"
         "Stderr:\n{stderr}\n"
@@ -47,7 +49,7 @@ class Prompt(Enum):
         "immediately without long analysis."
     )
 
-    AssertCrash = (
+    ASSERT_CRASH = (
         "[TEST FAILURE] Your code failed an assertion test.\n"
         "Previous Code:\n```python\n{code}\n```\n"
         "Failed Test:\n{test}\n"
@@ -56,7 +58,7 @@ class Prompt(Enum):
         "```python ... ``` code block immediately first."
     )
 
-    AssertPassed = (
+    ASSERT_PASSED = (
         "[SUCCESS] All assertion tests passed.\n"
         "Action Required: Submit now by outputting ONLY this exact block "
         "without modifying the code:\n"
@@ -65,7 +67,7 @@ class Prompt(Enum):
         "```"
     )
 
-    FinalAnswerCrash = (
+    FINAL_ANSWER_CRASH = (
         "[SUBMISSION ERROR] `final_answer` was not called.\n"
         "Your algorithm ALREADY passed all tests. DO NOT rewrite it.\n"
         "Action Required: Output ONLY this exact block to finish:\n"
@@ -73,6 +75,10 @@ class Prompt(Enum):
         "final_answer({code!r})\n"
         "```"
     )
+
+
+def system_message(tools_doc: str) -> Message:
+    return Message(role=Role.SYSTEM, content=f"{SYSTEM_PROMPT}\n{tools_doc}")
 
 
 class AgentMsg(Enum):
