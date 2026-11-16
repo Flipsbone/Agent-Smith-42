@@ -37,7 +37,7 @@ only-include = ["mcp_tools_mbpp.py", "mcp_tools_swebench.py"]
 mypy_path = "sandbox"
 
 [tool.ruff]
-line-length = 80
+line-length = 79
 
 [tool.ruff.format]
 indent-style = "space"
