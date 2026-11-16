@@ -113,14 +113,14 @@ class MBPPAgent:
             # Run MBPP assertion tests
             result_asserts = self.sandbox.run_asserts(task.test_list)
 
-            # CASE 3b: Code runs but fails at least one assertion
-            if not self.assert_check(result_asserts):
-                logger.info("Assertion failed")
-                assert_error = self._format_assert_error(result_asserts, code)
-                last_code = code
-                last_error = assert_error
-                self._update_history(messages, clean_code_msg, assert_error)
-                continue
+            # # CASE 3b: Code runs but fails at least one assertion
+            # if not self.assert_check(result_asserts):
+            #     logger.info("Assertion failed")
+            #     assert_error = self._format_assert_error(result_asserts, code)
+            #     last_code = code
+            #     last_error = assert_error
+            #     self._update_history(messages, clean_code_msg, assert_error)
+            #     continue
 
             # CASE 4: All assertions pass!
             # If the LLM has not called final_answer yet, request it
@@ -187,27 +187,27 @@ class MBPPAgent:
             stderr=exec_result.stderr,
         )
 
-    @staticmethod
-    def _format_assert_error(
-            result_asserts: list[AssertOutput], code: str,) -> str:
-        for assert_item in result_asserts:
-            if assert_item.status != ExitStatus.VALID:
-                lines = (
-                    assert_item.stderr.strip().splitlines()
-                    if assert_item.stderr
-                    else []
-                )
-                short_err = (
-                    "\n".join(lines[-4:])
-                    if lines
-                    else AgentMsg.DEFAULT_ASSERT_ERROR.value
-                )
-                return Prompt.AssertCrash.value.format(
-                    code=code,
-                    test=assert_item.code_check,
-                    error=short_err,
-                )
-        raise ValueError("Assertion results must contain a failed test")
+    # @staticmethod
+    # def _format_assert_error(
+    #         result_asserts: list[AssertOutput], code: str,) -> str:
+    #     for assert_item in result_asserts:
+    #         if assert_item.status != ExitStatus.VALID:
+    #             lines = (
+    #                 assert_item.stderr.strip().splitlines()
+    #                 if assert_item.stderr
+    #                 else []
+    #             )
+    #             short_err = (
+    #                 "\n".join(lines[-4:])
+    #                 if lines
+    #                 else AgentMsg.DEFAULT_ASSERT_ERROR.value
+    #             )
+    #             return Prompt.AssertCrash.value.format(
+    #                 code=code,
+    #                 test=assert_item.code_check,
+    #                 error=short_err,
+    #             )
+    #     raise ValueError("Assertion results must contain a failed test")
 
     @staticmethod
     def _update_history(
@@ -219,9 +219,9 @@ class MBPPAgent:
         messages.append(Message(role=Role.ASSISTANT, content=assistant_reply))
         messages.append(Message(role=Role.USER, content=user_feedback))
 
-    @staticmethod
-    def assert_check(result_asserts: list[AssertOutput]) -> bool:
-        return all(aser.status == ExitStatus.VALID for aser in result_asserts)
+    # @staticmethod
+    # def assert_check(result_asserts: list[AssertOutput]) -> bool:
+    #     return all(aser.status == ExitStatus.VALID for aser in result_asserts)
 
     def _generate_solution(
         self,

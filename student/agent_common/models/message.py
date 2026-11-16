@@ -1,7 +1,11 @@
 from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel
-
+from enum import Enum
 from agent_common.models.role import Role
+
+
+class CommonMsg(Enum):
+    MAX_ITERATIONS = "Max iterations reached without calling final_answer."
 
 
 class Message(BaseModel):
