@@ -7,7 +7,7 @@ SWEBENCH_TASK := ../cache/swebench_task.json
 SWEBENCH_SOLUTION := ../cache/swebench_solution.json
 
 MODEL := "openrouter/free"
-PROVIDER := https://openrouter.ai/api/v1/chat/completions
+PROVIDER := https://openrouter.ai/api/v1
 SANDBOX_CONFIG := sandbox_template.json
 URL := <URL>
 
@@ -33,9 +33,15 @@ clean:
 
 lint:
 	cd student && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
+	cd sandbox && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
+	uv run -m flake8 mcp_tools_mbpp.py ; uv run -m mypy $(LINT_FLAG) mcp_tools_mbpp.py
+	uv run -m flake8 mcp_tools_swebench.py ; uv run -m mypy $(LINT_FLAG) mcp_tools_swebench.py
 
 lint-strict:
 	cd student && (uv run -m flake8 . ; uv run -m mypy --strict .)
+	cd sandbox && (uv run -m flake8 . ; uv run -m mypy --strict .)
+	uv run -m flake8 mcp_tools_mbpp.py ; uv run -m mypy --strict mcp_tools_mbpp.py
+	uv run -m flake8 mcp_tools_swebench.py ; uv run -m mypy --strict mcp_tools_swebench.py
 
 help:
 	@echo "Available commands:"

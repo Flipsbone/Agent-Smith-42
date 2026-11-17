@@ -24,7 +24,7 @@ class McpHost:
         Returns:
             bool: True if all assertions pass. False if any assertion fails.
         """
-        env = {}
+        env: dict[str, str] = {}
         try:
             exec(code, env)
         except Exception:
@@ -39,12 +39,11 @@ class McpHost:
     def greets(self, name: str) -> str:
         return f"Hello {name}"
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the MCP Host server.")
     parser.add_argument(
-        "--port",
-        type=int,
-        help="Port you want the server to be exposed on"
+        "--port", type=int, help="Port you want the server to be exposed on"
     )
     args = parser.parse_args()
     try:

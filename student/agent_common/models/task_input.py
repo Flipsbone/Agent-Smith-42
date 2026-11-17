@@ -1,3 +1,5 @@
+from typing import TypeAlias
+
 from pydantic import BaseModel, Field
 from typing import List
 
@@ -58,3 +60,6 @@ class SWEBenchTaskInput(BaseModel):
     repo: str = Field(
         default="", description="Repository name (e.g., 'sympy/sympy')"
     )
+
+
+TaskInput: TypeAlias = MBPPTaskInput | SWEBenchTaskInput

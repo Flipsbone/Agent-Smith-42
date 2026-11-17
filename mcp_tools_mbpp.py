@@ -2,7 +2,6 @@ import argparse
 import sys
 import json
 import traceback
-from typing import Any
 from fastmcp import FastMCP
 
 
@@ -30,9 +29,7 @@ class McpHost:
                   with 'test' (the failed assertion) and 'error' (the formatted
                   traceback) if an exception occurs.
         """
-        env: dict[str, Any] = {}
-        current_test: str = ""
-
+        env: dict[str, str] = {}
         try:
             exec(code, env)
             for test in test_list:
