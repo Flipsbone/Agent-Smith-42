@@ -4,10 +4,10 @@ import sys
 
 from agent_common import (
     AgentError,
+    CLIParser,
     Extractor,
     SWEBenchTaskInput,
-    parse_arguments,
-    parse_tasks,
+    TaskParser,
     setup_logging,
 )
 
@@ -29,7 +29,7 @@ def main() -> int:
     logger.info("Starting the application Agent...")
 
     try:
-        args = parse_arguments()
+        args = CLIParser().parse()
 
         client = LLMClient(model=args.model_name, url=args.provider_url)
 
@@ -42,7 +42,7 @@ def main() -> int:
         )
         loop.run_until_complete(sandbox.setup(transport))
 
-        task = parse_tasks(args.task_file, SWEBenchTaskInput)
+        task = TaskParser(SWEBenchTaskInput).load(args.task_file)
 
         agent = SWEBenchAgent(client, extractor, sandbox, args.output)
 

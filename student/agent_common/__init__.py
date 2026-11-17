@@ -18,10 +18,12 @@ from agent_common.models import (
     SWEBenchTaskInput,
     TaskInputT,
 )
+from agent_common.parser import CLIParser, TaskParser
 
 __all__ = [
     "Agent",
     "AgentError",
+    "CLIParser",
     "Client",
     "Extractor",
     "LLMClientError",
@@ -36,7 +38,6 @@ __all__ = [
     "Status",
     "StepMetrics",
     "TaskInputT",
-    "parse_arguments",
-    "parse_tasks",
+    "TaskParser",
     "setup_logging",
 ]

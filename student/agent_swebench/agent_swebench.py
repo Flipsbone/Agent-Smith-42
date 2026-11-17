@@ -12,7 +12,7 @@ from agent_common import (
 
 from agent_swebench.llm_client import LLMClient
 from agent_swebench.writer import Writer
-from sandbox import ExitStatus, Sandbox
+from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
 
@@ -32,19 +32,19 @@ class SWEBenchAgent(Agent):
         output_file: str,
     ) -> None:
         super().__init__(client, extractor, sandbox, output_file)
+        self.history: list[Message] = []
 
     def get_system_prompt(self) -> str:
         return Writer.system(self.sandbox.get_tools_documentation())
 
     def initialize(self, task: SWEBenchTaskInput) -> None:
-        system_msg = Writer.system(
-            self.sandbox.get_tools_documentation()
-        )
-        task_msg = Writer.task(task)
-
-        self.history: list[Message] = [system_msg, task_msg]
+        self.history = [
+            Writer.system(self.sandbox.clean_tools),
+            Writer.task(task),
+        ]
         self.task: SWEBenchTaskInput = task
         self.start_time: float = time.time()
+        self.index = 0
 
     def thought(self) -> None:
         self.answer = self.client.call_llm(self.history)

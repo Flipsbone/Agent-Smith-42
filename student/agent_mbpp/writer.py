@@ -1,6 +1,6 @@
 from enum import Enum
 
-from agent_common import Message, Role
+from agent_common import MBPPTaskInput, Message, Role
 
 
 class AgentMsg(Enum):
@@ -30,14 +30,14 @@ class Writer:
         )
 
     @classmethod
-    def task(cls, definition: str, signature: str, test: str) -> Message:
+    def task(cls, task: MBPPTaskInput) -> Message:
         return cls._msg(
             Role.USER,
-            f"Task: {definition}\n"
+            f"Task: {task.task_definition}\n"
             "Signature:\n"
-            f"{signature}\n"
+            f"{task.function_definition}\n"
             "Example test:\n"
-            f"{test}"
+            f"{task.test_list}"
         )
 
     @classmethod

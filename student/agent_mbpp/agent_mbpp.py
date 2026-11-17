@@ -1,17 +1,16 @@
 import logging
+import time
 
 from agent_common import (
     Agent,
     Client,
     Extractor,
     MBPPTaskInput,
-    Message,
-    Role,
     Status,
 )
 
 from agent_mbpp.writer import Writer
-from sandbox import ExecutionResult, ExitStatus, Sandbox
+from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
 
@@ -28,12 +27,13 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         output_file: str,
     ) -> None:
         super().__init__(client, extractor, sandbox, output_file)
-        self.last_code: str = ""
-        self.last_error: str = ""
+        self.stderr: str = ""
         self.validated_code: str = ""
+        self.last_code: str = ""
         self.raw_text: str = ""
         self.code: str = ""
-        self.exec_result: ExecutionResult | None = None
+        self.index: int = 0
+        self.status: Status = Status.NEW_LOOP
 
     def _previous_attempt_context(self) -> str:
         prev_code = self.validated_code or self.last_code
@@ -42,22 +42,18 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
         return (
             f"Previous Code:\n{Writer.code_block(prev_code)}\n"
-            f"Previous Error:\n{self.last_error}\n"
+            f"Previous Error:\n{self.stderr}\n"
         )
 
     def get_system_prompt(self) -> str:
         return Writer.system(self.sandbox.get_tools_documentation())
 
     def initialize(self, task: MBPPTaskInput) -> None:
-        tools_doc = self.sandbox.get_tools_documentation()
         self.history = [
-            Writer.system(tools_doc),
-            Writer.task(
-                definition=task.task_definition,
-                signature=task.function_definition,
-                test=task.test_list[0],
-            ),
+            Writer.system(self.sandbox.clean_tools),
+            Writer.task(task),
         ]
+        self.start_time = time.perf_counter()
 
     def thought(self) -> None:
         self.raw_text = ""
@@ -105,7 +101,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 self.set_status(Status.NO_OUTPUT)
             return
 
-        if self.exec_result.status == ExitStatus.CRASH:
+        if self.exec_result.stderr:
             logger.info("Code execution crashed in sandbox")
             self.set_status(Status.CRASH)
             self.last_code = self.code
@@ -134,7 +130,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NO_OUTPUT:
                 msg = Writer.final_answer_crash(self.validated_code)
-                self.last_error = msg.content
+                self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
             case Status.CRASH:
@@ -144,12 +140,12 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 msg = Writer.code_crash(
                     code=self.code, stderr=stderr, stdout=stdout
                 )
-                self.last_error = msg.content
+                self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
             case Status.NEW_LOOP:
                 msg = Writer.assert_passed(self.code)
-                self.last_error = msg.content
+                self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
             case Status.LLM_ERROR:
