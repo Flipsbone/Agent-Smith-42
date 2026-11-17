@@ -2,19 +2,20 @@ import ast
 import logging
 import time
 
-from agent_common.agent import Agent
-from agent_common.client_protocol import Client
-from agent_common.extractor import Extractor
-from agent_common.models import (
+from agent_common import (
+    Agent,
+    Client,
+    Extractor,
+    LLMClientError,
     MBPPTaskInput,
+    Message,
+    Role,
     SolutionOutput,
     Status,
 )
-from agent_common.models import Message, Role
-from agent_common.errors import LLMClientError, MBPPAgentError
-from agent_mbpp.agent_messages import Prompt
-from sandbox import Sandbox, ExitStatus, ExecutionResult
 
+from agent_mbpp.prompts import Prompt
+from sandbox import ExecutionResult, ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             logger.info("No valid code extracted")
             self.set_status(Status.NO_CODE)
         else:
-            self.clean_code_str = self._clean_code(extracted)
+            self.clean_code_str = self.extractor.clean_code(extracted)
 
     def acting(self) -> None:
         if self.status != Status.NEW_LOOP:
@@ -112,13 +113,15 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         )
         clean_code_msg = (
             Prompt.CODE_BLOCK.value.format(code=self.clean_code_str)
-            if self.clean_code_str else ""
+            if self.clean_code_str
+            else ""
         )
 
         match self.status:
             case Status.NO_ANSWER:
                 retry_prompt = self._format_missing_output(
-                    Prompt.NO_ANSWER.value)
+                    Prompt.NO_ANSWER.value
+                )
                 self._update_history(assistant_reply, retry_prompt)
 
             case Status.NO_CODE:
@@ -127,7 +130,8 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NO_OUTPUT:
                 crash_final_msg = Prompt.FINAL_ANSWER_CRASH.value.format(
-                    code=self.validated_code)
+                    code=self.validated_code
+                )
                 self.last_error = crash_final_msg
                 self._update_history(clean_code_msg, crash_final_msg)
 
@@ -145,7 +149,8 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NEW_LOOP:
                 passed_msg = Prompt.ASSERT_PASSED.value.format(
-                    code=self.clean_code_str)
+                    code=self.clean_code_str
+                )
                 self.last_error = passed_msg
                 self._update_history(clean_code_msg, passed_msg)
 
@@ -153,10 +158,12 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 pass
 
     def generate_solution(
-            self, success: bool, error: str = "") -> SolutionOutput:
-        if self.task is None:
-            raise MBPPAgentError("Cannot execute step:"
-                                 "no task has been initialized.")
+        self, success: bool, error: str = ""
+    ) -> SolutionOutput:
+        # if self.task is None:
+        #     raise MBPPAgentError(
+        #         "Cannot execute step:no task has been initialized."
+        #     )
         solution_code = (
             self.sandbox.final_code
             if self.sandbox.finished
@@ -170,9 +177,11 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             iterations=len(self.client.steps),
             total_requests=self.client.total_requests,
             total_input_tokens=sum(
-                step.input_tokens for step in self.client.steps),
+                step.input_tokens for step in self.client.steps
+            ),
             total_output_tokens=sum(
-                step.output_tokens for step in self.client.steps),
+                step.output_tokens for step in self.client.steps
+            ),
             total_time_seconds=round(time.time() - self.start_time, 2),
             steps=self.client.steps,
             system_prompt=Prompt.SYSTEM_PROMPT.value,
@@ -194,16 +203,11 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         return prompt_template.format(context=context)
 
     def _update_history(
-            self, assistant_reply: str, user_feedback: str) -> None:
+        self, assistant_reply: str, user_feedback: str
+    ) -> None:
 
         del self.history[2:]
-        self.history.append(Message(
-            role=Role.ASSISTANT, content=assistant_reply))
+        self.history.append(
+            Message(role=Role.ASSISTANT, content=assistant_reply)
+        )
         self.history.append(Message(role=Role.USER, content=user_feedback))
-
-    @staticmethod
-    def _clean_code(code: str) -> str:
-        try:
-            return ast.unparse(ast.parse(code))
-        except SyntaxError:
-            return code.strip()

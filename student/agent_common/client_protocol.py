@@ -1,4 +1,5 @@
 import os
+from collections.abc import Iterator
 from typing import Any, Protocol
 
 from agent_common.enums import ApiKeyFormat, ApiUrl
@@ -12,6 +13,7 @@ class Client(Protocol):
     max_retries: int
     total_requests: int
     steps: list[StepMetrics]
+    api_key_iterator: Iterator[str]
 
     @staticmethod
     def find_format(url: str) -> str:
