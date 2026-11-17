@@ -23,10 +23,9 @@ class Writer:
             "4. Verify: re-run your script or the relevant tests.\n"
             "5. Finish: call final_answer(patch) with the complete patch.\n\n"
             "Rules\n\n"
-            "- Never guess file contents or invent execution results; inspect first.\n"
-            "- Keep changes minimal; do not modify unrelated code or existing tests.\n"
-            "- Do not call final_answer before you have verified the fix.\n"
-            "- Outside the code block, write at most one short sentence of reasoning.\n\n"
+            "- Never guess file contents or invent execution results.\n"
+            "- Keep changes minimal.\n"
+            "- Do not call final_answer before you have verified the fix.\n\n"
             f"Available tools:\n{tools_doc}",
         )
 

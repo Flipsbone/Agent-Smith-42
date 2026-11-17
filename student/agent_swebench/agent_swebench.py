@@ -66,18 +66,21 @@ class SWEBenchAgent(Agent):
             return
 
         exec_result = self.sandbox.execute(self.code)
+
         self.stdout, self.stderr = exec_result.stdout, exec_result.stderr
+        self.solution = exec_result.solution
 
-        if not self.stdout and not self.stderr:
-            return self.set_status(Status.NO_OUTPUT)
+        if self.solution:
+            self.set_status(Status.FINISHED)
 
-        match exec_result.status:
-            case ExitStatus.VALID:
-                self.set_status(Status.OUTPUT)
-            case ExitStatus.CRASH:
-                self.set_status(Status.CRASH)
-            case ExitStatus.FINISHED:
-                self.set_status(Status.FINISHED)
+        elif not self.stdout and not self.stderr:
+            self.set_status(Status.NO_OUTPUT)
+
+        elif self.stderr:
+            self.set_status(Status.CRASH)
+
+        elif self.stdout and not self.stderr:
+            self.set_status(Status.OUTPUT)
 
     def observation(self) -> None:
         self.index += 1
@@ -99,5 +102,4 @@ class SWEBenchAgent(Agent):
                 self.history.append(Writer.observation(self.stdout))
 
             case Status.FINISHED:
-                self.solution = self.sandbox.solution
                 self.index = self.max_iterations
