@@ -35,6 +35,10 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         self.index: int = 0
         self.status: Status = Status.NEW_LOOP
 
+    @property
+    def task_id(self) -> str:
+        return str(self.task.task_id)
+
     def _previous_attempt_context(self) -> str:
         prev_code = self.validated_code or self.last_code
         if not prev_code:
@@ -46,13 +50,14 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         )
 
     def get_system_prompt(self) -> str:
-        return Writer.system(self.sandbox.get_tools_documentation())
+        return Writer.system(self.sandbox.get_tools_documentation()).content
 
     def initialize(self, task: MBPPTaskInput) -> None:
         self.history = [
             Writer.system(self.sandbox.clean_tools),
             Writer.task(task),
         ]
+        self.task = task
         self.start_time = time.perf_counter()
 
     def thought(self) -> None:

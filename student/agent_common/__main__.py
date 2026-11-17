@@ -1,6 +1,6 @@
 import asyncio
-from collections.abc import Callable
 import logging
+from collections.abc import Callable
 
 from agent_common.agent_abc import Agent
 from agent_common.client_protocol import Client
@@ -15,26 +15,27 @@ from sandbox import (
     TransportData,
     TransportType,
 )
+from student.agent_common.models import TaskInputT
 
 
 def create_sandbox(mcp_script: str) -> Sandbox:
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     config = SandboxConfigManager(
-        "../configs/sandbox_template.json").get_config()
+        "../configs/sandbox_template.json"
+    ).get_config()
     sandbox = Sandbox(config)
-    transport = TransportData(
-        TransportType.STDIO,
-        f"python {mcp_script}")
+    transport = TransportData(TransportType.STDIO, f"python {mcp_script}")
     loop.run_until_complete(sandbox.setup(transport))
     return sandbox
 
 
 def run_agent(
-        agent_cls: type[Agent[TaskT]],
-        client_cls: Callable[..., Client],
-        task_model: type[TaskT],
-        mcp_script: str) -> int:
+    agent_cls: type[Agent[TaskInputT]],
+    client_cls: Callable[..., Client],
+    task_model: type[TaskT],
+    mcp_script: str,
+) -> int:
 
     setup_logging()
     logger = logging.getLogger(__name__)
@@ -53,8 +54,7 @@ def run_agent(
             output_file=args.output,
         )
 
-        solution = agent.run(task)
-        logger.info(solution)
+        agent.run(task)
         return 0
 
     except AgentError as error:

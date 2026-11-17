@@ -1,3 +1,4 @@
+import logging
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -9,6 +10,8 @@ from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
 from agent_common.models import AgentMsg, Message, SolutionOutput, TaskInputT
 from sandbox import Sandbox
+
+logger = logging.getLogger(__name__)
 
 
 class Agent(ABC, Generic[TaskInputT]):
@@ -43,6 +46,10 @@ class Agent(ABC, Generic[TaskInputT]):
         self.extractor = extractor
         self.sandbox = sandbox
         self.output_file = output_file
+
+    @property
+    @abstractmethod
+    def task_id(self) -> str: ...
 
     @abstractmethod
     def get_system_prompt(self) -> str: ...
@@ -89,7 +96,7 @@ class Agent(ABC, Generic[TaskInputT]):
         steps = self.client.steps
 
         solution = SolutionOutput(
-            task_id=str(self.task.task_id),
+            task_id=self.task_id,
             benchmark=self.benchmark,
             success=bool(self.solution),
             solution=self.solution,
@@ -102,6 +109,7 @@ class Agent(ABC, Generic[TaskInputT]):
             system_prompt=self.get_system_prompt(),
             error=self.stderr or None,
         )
+        logger.info(solution)
         self.save_solution(solution)
 
     def run(self, task: TaskInputT) -> None:

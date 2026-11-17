@@ -1,5 +1,4 @@
 import logging
-import os
 import time
 import uuid
 from collections.abc import Iterator
@@ -57,7 +56,7 @@ class LLMClient(Client):
         dotenv.load_dotenv()
 
         self.model: str = model
-        self.url: str = url.rstrip('/') + "/chat/completions"
+        self.url: str = url.rstrip("/") + "/chat/completions"
         self.max_retries: int = max_retries
         self.max_tokens: int = max_tokens
         self.output_token_limit: int = output_token_limit

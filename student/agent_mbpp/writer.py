@@ -68,8 +68,8 @@ class Writer:
             f"Previous Code:\n{cls.code_block(code)}\n"
             f"Stderr:\n{cls._tail(stderr)}\n"
             f"Stdout:\n{cls._tail(stdout)}\n"
-            "Action Required: Write the corrected ```python ... ``` code block "
-            "immediately without long analysis."
+            "Action Required: Write the corrected ```python ... ``` code block"
+            " immediately without long analysis."
         )
 
     @classmethod

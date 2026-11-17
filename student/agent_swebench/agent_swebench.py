@@ -34,8 +34,12 @@ class SWEBenchAgent(Agent):
         super().__init__(client, extractor, sandbox, output_file)
         self.history: list[Message] = []
 
+    @property
+    def task_id(self) -> str:
+        return self.task.instance_id
+
     def get_system_prompt(self) -> str:
-        return Writer.system(self.sandbox.get_tools_documentation())
+        return Writer.system(self.sandbox.get_tools_documentation()).content
 
     def initialize(self, task: SWEBenchTaskInput) -> None:
         self.history = [
