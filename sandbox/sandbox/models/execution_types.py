@@ -23,4 +23,4 @@ class TransportData:
 class ExecutionResult:
     stdout: str
     stderr: str
-    status: ExitStatus
+    solution: str

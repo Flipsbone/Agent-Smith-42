@@ -16,7 +16,6 @@ from agent_common.models import (
     StepMetrics,
     SWEBenchTaskInput,
 )
-from agent_common.parser import parse_arguments, parse_tasks
 
 __all__ = [
     "AgentError",
@@ -32,7 +31,5 @@ __all__ = [
     "SolutionOutput",
     "Status",
     "StepMetrics",
-    "parse_arguments",
-    "parse_tasks",
     "setup_logging",
 ]

@@ -79,6 +79,8 @@ class Sandbox:
             self._add_tool(env, each_tool)
 
     def _add_tool(self, env: dict[str, object], tool: dict[str, Any]) -> None:
+        self.tools_docs[tool["name"]] = tool.get("description", "")
+
         def sync_function(*args: Any, **kwargs: Any) -> str:
             param = list(tool["input_schema"]["properties"].keys())
             assigned = dict(zip(param, args))
@@ -90,7 +92,10 @@ class Sandbox:
                 )
             )
             if result.content and hasattr(result.content[0], "text"):
-                return result.content[0].text
+                text = result.content[0].text
+                if '"success": false' in text:
+                    raise AssertionError(text)
+                return text
             return ""
 
         env[tool["name"]] = sync_function

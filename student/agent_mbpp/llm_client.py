@@ -9,17 +9,15 @@ from typing import Any
 from collections.abc import Iterator
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
-
-from agent_mbpp.errors.exceptions import LLMClientError
-from agent_mbpp.models.step_metrics import StepMetrics
+from agent_common.models import Message, Role
+from agent_common.errors import LLMClientError
+from agent_common import StepMetrics
 from agent_mbpp.models.llm_client_model import (
     ActionOnError,
     ErrorResponse,
     LLMParamaters,
-    Message,
     MyResponse,
     ReasoningConfig,
-    Role,
 )
 
 logger = logging.getLogger(__name__)

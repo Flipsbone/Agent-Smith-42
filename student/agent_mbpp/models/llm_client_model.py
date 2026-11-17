@@ -1,5 +1,6 @@
 from enum import Enum, auto
 from pydantic import BaseModel
+from agent_common import Message
 
 
 class ErrorDetail(BaseModel):
@@ -20,12 +21,6 @@ class Role(str, Enum):
     SYSTEM = "system"
     USER = "user"
     ASSISTANT = "assistant"
-
-
-class Message(BaseModel):
-    role: Role
-    content: str | None = None
-    reasoning: str | None = None
 
 
 class ReasoningConfig(BaseModel):

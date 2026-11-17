@@ -1,5 +1,5 @@
 from enum import Enum
-from agent_mbpp.models.llm_client_model import Message, Role
+from agent_common.models import Message, Role
 
 
 class Prompt(Enum):
@@ -8,13 +8,15 @@ class Prompt(Enum):
         "detailed thinking off\n"
         "/no_think\n"
         "You are an autonomous Python agent solving MBPP tasks.\n"
+        "Available MCP tools:\n{tool}\n"
         "STRICT RULES:\n"
         "1. CODE FIRST: Do NOT think or analyze. Write ONLY your "
         "```python ... ``` code block immediately.\n"
         "2. NO explanations, NO comments, NO docstrings.\n"
         "3. Preserve exact function names and signatures.\n"
-        "4. Use tool : {tool} to call assert"
-        "4. Once all tests pass, finalize by calling `final_answer(code_string)`."
+        "4. Use tool : {tool} to test your function.\n"
+        "5. Once all tests pass, finalize by calling "
+        "`final_answer(code_string)`."
     )
 
     TASK = (
@@ -78,7 +80,8 @@ class Prompt(Enum):
 
 
 def system_message(tools_doc: str) -> Message:
-    return Message(role=Role.SYSTEM, content=f"{SYSTEM_PROMPT}\n{tools_doc}")
+    content = Prompt.SYSTEM_PROMPT.value.format(tool=tools_doc)
+    return Message(role=Role.SYSTEM, content=content)
 
 
 class AgentMsg(Enum):

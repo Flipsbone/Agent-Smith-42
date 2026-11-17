@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import List
 
 
 class MBPPTaskInput(BaseModel):
@@ -6,22 +7,22 @@ class MBPPTaskInput(BaseModel):
 
     Your agent receives this as the task definition to solve.
     """
-
     task_id: int = Field(..., description="MBPP task identifier (integer)")
     task_definition: str = Field(
         ...,
         description="Natural language description of the function to implement"
     )
     function_definition: str = Field(
-        ..., description="Function signature (e.g., 'def solve(nums):')"
+        ...,
+        description="Function signature (e.g., 'def solve(nums):')"
     )
-    test_imports: list[str] = Field(
+    test_imports: List[str] = Field(
         default_factory=list,
-        description="Import statements needed to run the public tests",
+        description="Import statements needed to run the public tests"
     )
-    test_list: list[str] = Field(
+    test_list: List[str] = Field(
         default_factory=list,
-        description="Public test assertions the solution must pass",
+        description="Public test assertions the solution must pass"
     )
 
 

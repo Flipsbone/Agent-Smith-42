@@ -1,23 +1,26 @@
-from openai.types.chat import ChatCompletionMessageParam
+# from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel
 from enum import Enum
 from agent_common.models.role import Role
 
 
-class CommonMsg(Enum):
+class AgentMsg(Enum):
     MAX_ITERATIONS = "Max iterations reached without calling final_answer."
+    DEFAULT_ASSERT_ERROR = "AssertionError: test condition returned False."
+    CONFIG_FAILURE = "Configuration failure: {error}"
 
 
 class Message(BaseModel):
     role: Role
     content: str | None = None
+    reasoning: str | None = None
 
-    def to_openai(self) -> ChatCompletionMessageParam:
-        content = self.content or ""
-        match self.role:
-            case Role.SYSTEM:
-                return {"role": "system", "content": content}
-            case Role.USER:
-                return {"role": "user", "content": content}
-            case Role.ASSISTANT:
-                return {"role": "assistant", "content": content}
+    # def to_openai(self) -> ChatCompletionMessageParam:
+    #     content = self.content or ""
+    #     match self.role:
+    #         case Role.SYSTEM:
+    #             return {"role": "system", "content": content}
+    #         case Role.USER:
+    #             return {"role": "user", "content": content}
+    #         case Role.ASSISTANT:
+    #             return {"role": "assistant", "content": content}
