@@ -10,35 +10,34 @@ class McpHost:
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
         # self.server.add_tool(self.run_tests)
-        self.server.add_tool(self.r)
-        self.server.add_tool(self.greets)
+        self.server.add_tool(self.run_tests)
 
         if port == -1:
             self.server.run()
         else:
             self.server.run(transport="http", port=port)
 
-    def r(self, code: str, test_list: list[str]) -> str:
+    def run_tests(self, code: str, test_list: list[str]) -> str:
 
         for test in test_list:
-            new_code = code + "\n" + test
+            new_code = f"{code}\n\n{test}"
 
             try:
                 subprocess.run(
                     [sys.executable, "-c", new_code],
                     check=True,
-                    timeout=5
+                    text=True,
+                    timeout=5,
+                    capture_output=True
                 )
-            except subprocess.CalledProcessError:
-                return test
+            except subprocess.CalledProcessError as e:
+                if "AssertionError" in e.stderr:
+                    return str(e.stderr.strip() + "\n" + test)
+                else:
+                    return str(e.stderr.strip())
             except subprocess.TimeoutExpired as e:
-                return str(f"Timeout: {e.timeout}")
+                return str(f"Timeout: {e.timeout} seconds")
         return "True"
-
-# to test with many asserts which crash
-
-    def greets(self, name: str) -> str:
-        return f"Hello {name}"
 
 
 if __name__ == "__main__":
