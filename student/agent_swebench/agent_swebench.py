@@ -1,33 +1,29 @@
+
 import logging
 import time
-from typing import cast
 
 from agent_common import (
     Agent,
     Extractor,
-    SolutionOutput,
+    Message,
     Status,
     SWEBenchTaskInput,
-    TaskInput,
 )
 
 from agent_swebench.llm_client import LLMClient
-from agent_swebench.prompts import (
-    NO_ANSWER,
-    NO_CODE,
-    NO_OUTPUT,
-    Message,
-    crash_message,
-    observation_message,
-    system_message,
-    task_message,
-)
+from agent_swebench.writer import Writer
 from sandbox import ExitStatus, Sandbox
 
 logger = logging.getLogger(__name__)
 
 
 class SWEBenchAgent(Agent):
+    max_iterations = 30
+    benchmark = "swebench"
+    code: str = ""
+    solution: str = ""
+    status: Status = Status.NEW_LOOP
+
     def __init__(
         self,
         client: LLMClient,
@@ -35,68 +31,43 @@ class SWEBenchAgent(Agent):
         sandbox: Sandbox,
         output_file: str,
     ) -> None:
+        super().__init__(client, extractor, sandbox, output_file)
 
-        self.client: LLMClient = client
-        self.extractor: Extractor = extractor
-        self.sandbox: Sandbox = sandbox
-        self.output_file: str = output_file
-        self.max_iteration: int = 30
+    def get_system_prompt(self) -> str:
+        return Writer.system(self.sandbox.get_tools_documentation())
 
-    def _init_loop(self, task: SWEBenchTaskInput) -> None:
-        system_msg = system_message(self.sandbox.get_tools_documentation())
-        task_msg = task_message(task)
+    def initialize(self, task: SWEBenchTaskInput) -> None:
+        system_msg = Writer.system(
+            self.sandbox.get_tools_documentation()
+        )
+        task_msg = Writer.task(task)
+
         self.history: list[Message] = [system_msg, task_msg]
         self.task: SWEBenchTaskInput = task
-        self.extracted: str = ""
-        self.solution: str = ""
-        self.status: Status = Status.NEW_LOOP
         self.start_time: float = time.time()
 
-    def generate_solution(self, success: bool, error: str = "") -> None:
-        steps = self.client.steps
+    def thought(self) -> None:
+        self.answer = self.client.call_llm(self.history)
 
-        self._save_solution(
-            SolutionOutput(
-                task_id=str(self.task.instance_id),
-                benchmark="swebench",
-                success=success,
-                solution=self.solution,
-                iterations=len(steps),
-                total_requests=self.client.total_requests,
-                total_input_tokens=sum(step.input_tokens for step in steps),
-                total_output_tokens=sum(step.output_tokens for step in steps),
-                total_time_seconds=round(time.time() - self.start_time, 2),
-                steps=self.client.steps,
-                system_prompt=str(self.history[0].content),
-                error=error or None,
-            )
-        )
+        if not self.answer or not self.answer.content:
+            self.set_status(Status.NO_ANSWER)
 
-    def set_status(self, status: Status) -> None:
-        if self.status is Status.NEW_LOOP:
-            self.status = status
+    def extracting(self) -> None:
+        if self.status is Status.NO_ANSWER or not self.answer.content:
+            return
 
-    def observation(self) -> None:
-        match self.status:
-            case Status.NO_ANSWER:
-                self.history.append(NO_ANSWER)
-            case Status.NO_CODE:
-                self.history.append(NO_CODE)
-            case Status.NO_OUTPUT:
-                self.history.append(NO_OUTPUT)
-            case Status.CRASH:
-                self.history.append(crash_message(self.stderr, self.stdout))
-            case Status.OUTPUT:
-                self.history.append(observation_message(self.stdout))
+        self.code = self.extractor.extract_code(self.answer.content)
 
-        self.set_status(Status.NEW_LOOP)
+        if not self.code:
+            self.set_status(Status.NO_CODE)
 
     def acting(self) -> None:
         if self.status in {Status.NO_ANSWER, Status.NO_CODE}:
             return
 
-        exec_result = self.sandbox.execute(self.extracted)
+        exec_result = self.sandbox.execute(self.code)
         self.stdout, self.stderr = exec_result.stdout, exec_result.stderr
+
         if not self.stdout and not self.stderr:
             return self.set_status(Status.NO_OUTPUT)
 
@@ -108,34 +79,25 @@ class SWEBenchAgent(Agent):
             case ExitStatus.FINISHED:
                 self.set_status(Status.FINISHED)
 
-    def extracting(self) -> None:
-        if self.status is Status.NO_ANSWER or not self.answer.content:
-            return
+    def observation(self) -> None:
+        self.index += 1
 
-        self.extracted = self.extractor.extract_code(self.answer.content)
+        match self.status:
+            case Status.NO_ANSWER:
+                self.history.append(Writer.no_answer())
 
-        if not self.extracted:
-            self.set_status(Status.NO_CODE)
+            case Status.NO_CODE:
+                self.history.append(Writer.no_code())
 
-    def thought(self) -> None:
-        self.answer = self.client.call_llm(self.history)
+            case Status.NO_OUTPUT:
+                self.history.append(Writer.no_output())
 
-        if not self.answer or not self.answer.content:
-            self.set_status(Status.NO_ANSWER)
+            case Status.CRASH:
+                self.history.append(Writer.crash(self.stderr, self.stdout))
 
-    def run(self, task: TaskInput) -> None:
-        self._init_loop(cast(SWEBenchTaskInput, task))
+            case Status.OUTPUT:
+                self.history.append(Writer.observation(self.stdout))
 
-        for _ in range(self.max_iteration):
-            self.thought()
-
-            self.extracting()
-
-            self.acting()
-
-            self.observation()
-
-            if self.sandbox.finished:
-                self.generate_solution(True)
-
-        self.generate_solution(error=self.stderr, success=False)
+            case Status.FINISHED:
+                self.solution = self.sandbox.solution
+                self.index = self.max_iterations

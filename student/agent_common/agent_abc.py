@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Generic
 
 from agent_common.client_protocol import Client
-from agent_common.enums import Status
+from agent_common.enums import Role, Status
 from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
 from agent_common.models import AgentMsg, Message, SolutionOutput, TaskInputT
@@ -19,14 +19,17 @@ class Agent(ABC, Generic[TaskInputT]):
 
     # Configuration
     output_file: str
+    benchmark: str
     max_iterations: int
 
     # Runtime state
+    history: list[Message]
     task: TaskInputT
+    index: int
     stdout: str
     stderr: str
+    solution: str
     start_time: float
-    history: list[Message]
     status: Status
 
     def __init__(
@@ -40,10 +43,9 @@ class Agent(ABC, Generic[TaskInputT]):
         self.extractor = extractor
         self.sandbox = sandbox
         self.output_file = output_file
-        self.max_iterations = 10
-        self.start_time = 0
-        self.history = []
-        self.status = Status.NEW_LOOP
+
+    @abstractmethod
+    def get_system_prompt(self) -> str: ...
 
     @abstractmethod
     def initialize(self, task: TaskInputT) -> None: ...
@@ -60,28 +62,17 @@ class Agent(ABC, Generic[TaskInputT]):
     @abstractmethod
     def observation(self) -> None: ...
 
-    def generate_solution(self) -> None:
-        solution = SolutionOutput(
-            task_id=str(self.task.task_id),
-            benchmark="mbpp",
-            success=success,
-            solution=solution_code,
-            iterations=len(self.client.steps),
-            total_requests=self.client.total_requests,
-            total_input_tokens=sum(
-                step.input_tokens for step in self.client.steps
-            ),
-            total_output_tokens=sum(
-                step.output_tokens for step in self.client.steps
-            ),
-            total_time_seconds=round(time.time() - self.start_time, 2),
-            steps=self.client.steps,
-            system_prompt=Prompt.SYSTEM_PROMPT.value,
-            error=error or self.last_error or None,
+    def _update_history(self, assistant_reply: str, user_msg: Message) -> None:
+        del self.history[2:]
+        self.history.append(
+            Message(role=Role.ASSISTANT, content=assistant_reply)
         )
-        self.save_solution(solution)
-        return solution
-    
+        self.history.append(user_msg)
+
+    def set_status(self, status: Status) -> None:
+        if self.status == Status.NEW_LOOP or status == Status.NEW_LOOP:
+            self.status = status
+
     def save_solution(self, solution: SolutionOutput) -> None:
         try:
             target_file = Path(self.output_file)
@@ -89,20 +80,34 @@ class Agent(ABC, Generic[TaskInputT]):
             cache_dir.mkdir(parents=True, exist_ok=True)
             with open(target_file, "w", encoding="utf-8") as f:
                 f.write(solution.model_dump_json(indent=4))
+
         except (OSError, PermissionError) as error:
             msg = AgentMsg.CONFIG_FAILURE.value.format(error=error)
             raise AgentError(msg)
 
-    def set_status(self, status: Status) -> None:
-        if self.status == Status.NEW_LOOP or status == Status.NEW_LOOP:
-            self.status = status
+    def generate_solution(self) -> None:
+        steps = self.client.steps
 
-    def run(self, task: TaskInputT) -> SolutionOutput:
-        self.start_time = time.time()
-        self.task = task
+        solution = SolutionOutput(
+            task_id=str(self.task.task_id),
+            benchmark=self.benchmark,
+            success=bool(self.solution),
+            solution=self.solution,
+            iterations=len(steps),
+            total_requests=self.client.total_requests,
+            total_input_tokens=sum(step.input_tokens for step in steps),
+            total_output_tokens=sum(step.output_tokens for step in steps),
+            total_time_seconds=round(time.time() - self.start_time, 2),
+            steps=steps,
+            system_prompt=self.get_system_prompt(),
+            error=self.stderr or None,
+        )
+        self.save_solution(solution)
+
+    def run(self, task: TaskInputT) -> None:
         self.initialize(task)
 
-        for _ in range(self.max_iterations):
+        while self.index < self.max_iterations:
             self.set_status(Status.NEW_LOOP)
 
             self.thought()
@@ -113,12 +118,4 @@ class Agent(ABC, Generic[TaskInputT]):
 
             self.observation()
 
-            if self.sandbox.finished:
-                return self.generate_solution(success=True)
-
         self.generate_solution()
-
-        return self.generate_solution(
-            success=False,
-            error=AgentMsg.MAX_ITERATIONS.value,
-        )

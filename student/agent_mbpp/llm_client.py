@@ -249,14 +249,3 @@ class LLMClient:
             logger.warning("Empty choices list received.")
             return None
         return response.choices[0].message
-
-
-if __name__ == "__main__":
-    client = LLMClient()
-    message = Message(
-        role=Role.USER,
-        content="write a python function block that print hello bcondemax."
-        )
-
-    answer = client.call_llm([message])
-    print(answer)

@@ -16,7 +16,7 @@ from agent_common.models import (
     SolutionOutput,
     StepMetrics,
     SWEBenchTaskInput,
-    TaskInput,
+    TaskInputT,
 )
 
 __all__ = [
@@ -35,7 +35,7 @@ __all__ = [
     "SolutionOutput",
     "Status",
     "StepMetrics",
-    "TaskInput",
+    "TaskInputT",
     "parse_arguments",
     "parse_tasks",
     "setup_logging",
