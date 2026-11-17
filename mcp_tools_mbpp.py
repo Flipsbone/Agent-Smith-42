@@ -1,5 +1,7 @@
 import argparse
+import subprocess
 import sys
+
 from fastmcp import FastMCP
 
 
@@ -7,37 +9,35 @@ class McpHost:
 
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
+        # self.server.add_tool(self.run_tests)
         self.server.add_tool(self.run_tests)
-        self.server.add_tool(self.greets)
+
         if port == -1:
             self.server.run()
         else:
             self.server.run(transport="http", port=port)
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
-        """Executes given code against provided assertions.
 
-        Args:
-            code (str): The Python source code to execute.
-            test_list (list[str]): List of assertion strings to evaluate.
+        for test in test_list:
+            new_code = f"{code}\n\n{test}"
 
-        Returns:
-            bool: True if all assertions pass. False if any assertion fails.
-        """
-        env: dict[str, str] = {}
-        try:
-            exec(code, env)
-        except Exception:
-            return "False"
-        try:
-            for test in test_list:
-                exec(test, env)
-        except Exception:
-            return "False"
+            try:
+                subprocess.run(
+                    [sys.executable, "-c", new_code],
+                    check=True,
+                    text=True,
+                    timeout=5,
+                    capture_output=True
+                )
+            except subprocess.CalledProcessError as e:
+                if "AssertionError" in e.stderr:
+                    return str(e.stderr.strip() + "\n" + test)
+                else:
+                    return str(e.stderr.strip())
+            except subprocess.TimeoutExpired as e:
+                return str(f"Timeout: {e.timeout} seconds")
         return "True"
-
-    def greets(self, name: str) -> str:
-        return f"Hello {name}"
 
 
 if __name__ == "__main__":
