@@ -13,7 +13,7 @@ from typing import Any
 # from fastmcp.client.client import CallToolResult
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
-from sandbox.memory_and_timeout import _on_timeout, memory_limit
+# from sandbox.memory_and_timeout import _on_timeout, memory_limit
 from sandbox.models.execution_types import (
     ExecutionResult,
     ExitStatus,
@@ -168,7 +168,7 @@ class Sandbox:
         timeout = self.env_config.sandbox_config.max_execution_time_seconds
         max_memory_mb = self.env_config.sandbox_config.max_memory_mb
 
-        previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
+        # previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
 
         with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
             try:
@@ -176,8 +176,8 @@ class Sandbox:
                 signal.setitimer(signal.ITIMER_REAL, timeout)
 
                 try:
-                    with memory_limit(max_memory_mb):
-                        exec(code, self.restrict_env)
+                    # with memory_limit(max_memory_mb):
+                    exec(code, self.restrict_env)
 
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)
@@ -194,8 +194,8 @@ class Sandbox:
                 status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc(limit=-3))
 
-            finally:
-                signal.signal(signal.SIGALRM, previous_handler)
+            # finally:
+                # signal.signal(signal.SIGALRM, previous_handler)
 
         if self.finished:
             status = ExitStatus.FINISHED
