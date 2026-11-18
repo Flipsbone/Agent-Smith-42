@@ -10,35 +10,49 @@ class McpHost:
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.read_file)
+        self.server.add_tool(self.edit_file)
         if port == -1:
             self.server.run()
         else:
             self.server.run(transport="http", port=port)
 
     def read_file(self, filepath: str, start_line: int, end_line: int) -> str:
-        proc = subprocess.run(
+        try:
+            proc = subprocess.run(
             f"cat -n {filepath}",
             capture_output=True,
             check=True,
             shell=True,
             text=True
         )
-        temp = proc.stdout.split("\n")[start_line:end_line]
-        output: str = ""
-        for elt in temp:
-            output += elt + "\n"
-        return output
+            temp = proc.stdout.split("\n")[start_line:end_line]
+            output: str = ""
+            for elt in temp:
+                output += elt + "\n"
+            return output
+        except BaseException as e:
+            return str(e)
 
-# def edit_file(filepath, old_str: str, new_str: str):
-#     with open(filepath, "w") as f:
-#         # f.write("Hello there")
-#         print(f.write_through)
+    def edit_file(self, filepath, old_str: str, new_str: str) -> str:
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                content = f.read()
+
+            content = content.replace(old_str, new_str, 1)
+
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(content)
+            return "SUCESS"
+        except BaseException as e:
+            return str(e)
 
 
 if __name__ == "__main__":
-    edit_file("test.txt", "", "")
+    # a = edit_file("test.txt", "mboutteeeeew", "sandbox")
+    # print(a)
     # a = read_file("pyproject.toml", 0, 10)
     # print(a)
+
     # parser = argparse.ArgumentParser(description="Run the MCP Host server.")
     # parser.add_argument(
     #     "--port", type=int, help="Port you want the server to be exposed on"
