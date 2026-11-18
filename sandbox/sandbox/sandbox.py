@@ -16,7 +16,6 @@ from sandbox.mcp_client import McpClient
 from sandbox.memory_and_timeout import _on_timeout, memory_limit
 from sandbox.models.execution_types import (
     ExecutionResult,
-    ExitStatus,
     TransportData,
 )
 from sandbox.models.sandbox_config import EnvironmentConfig
@@ -135,8 +134,7 @@ class Sandbox:
                 )
 
     def _final_answer(self, final_code: str) -> None:
-        self.finished = True
-        self.final_code = final_code
+        self.solution = final_code
 
     def interactive(self) -> None:
         while True:
@@ -159,14 +157,13 @@ class Sandbox:
                 break
 
     def execute(self, code: str) -> ExecutionResult:
-        self.finished = False
-        status = ExitStatus.VALID
+        self.solution = ''
 
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
 
         timeout = self.env_config.sandbox_config.max_execution_time_seconds
-        max_memory_mb = self.env_config.sandbox_config.max_memory_mb
+        max_memory = self.env_config.sandbox_config.max_memory_mb
 
         previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
 
@@ -176,31 +173,23 @@ class Sandbox:
                 signal.setitimer(signal.ITIMER_REAL, timeout)
 
                 try:
-                    with memory_limit(max_memory_mb):
+                    with memory_limit(max_memory):
                         exec(code, self.restrict_env)
 
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)
 
             except MemoryError:
-                status = ExitStatus.CRASH
-                stderr_buf.write(
-                    f"MemoryError: memory exceeded ({max_memory_mb} MB)\n"
-                )
+                stderr_buf.write(f"MemoryError: exceeded ({max_memory} MB)\n")
             except SandboxTimeoutError:
-                status = ExitStatus.CRASH
                 stderr_buf.write(f"TimeoutError: time exceeded ({timeout}s)\n")
             except Exception:
-                status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc(limit=-3))
 
             finally:
                 signal.signal(signal.SIGALRM, previous_handler)
 
-        if self.finished:
-            status = ExitStatus.FINISHED
-
         stdout = stdout_buf.getvalue()
         stderr = stderr_buf.getvalue()
 
-        return ExecutionResult(stdout, stderr, status)
+        return ExecutionResult(stdout, stderr, self.solution)

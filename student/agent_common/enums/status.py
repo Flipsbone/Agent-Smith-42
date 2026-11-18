@@ -9,3 +9,4 @@ class Status(Enum):
     CRASH = auto()
     OUTPUT = auto()
     FINISHED = auto()
+    LLM_ERROR = auto()

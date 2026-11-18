@@ -11,11 +11,9 @@ class Client(Protocol):
     model: str
     url: str
     max_retries: int
-
     total_requests: int
     steps: list[StepMetrics]
     api_key_iterator: Iterator[str]
-    api_key: str
 
     @staticmethod
     def find_format(url: str) -> str:
@@ -52,4 +50,4 @@ class Client(Protocol):
 
     def _save_step(self, response: Any, elapsed_t: float) -> None: ...
 
-    def call_llm(self, messages: list[Message]) -> Message: ...
+    def call_llm(self, messages: list[Message]) -> Message | None: ...

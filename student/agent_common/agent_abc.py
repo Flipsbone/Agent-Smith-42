@@ -1,15 +1,40 @@
+import logging
+import time
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import Generic
 
 from agent_common.client_protocol import Client
-from agent_common.enums import Status
+from agent_common.enums import Role, Status
 from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
-from agent_common.models import SolutionOutput, TaskInput
+from agent_common.models import AgentMsg, Message, SolutionOutput, TaskInputT
 from sandbox import Sandbox
 
+logger = logging.getLogger(__name__)
 
-class Agent(ABC):
+
+class Agent(ABC, Generic[TaskInputT]):
+    # Dependencies
+    client: Client
+    extractor: Extractor
+    sandbox: Sandbox
+
+    # Configuration
+    output_file: str
+    benchmark: str
+    max_iterations: int
+
+    # Runtime state
+    history: list[Message]
+    task: TaskInputT
+    index: int
+    stdout: str
+    stderr: str
+    solution: str
+    start_time: float
+    status: Status
+
     def __init__(
         self,
         client: Client,
@@ -20,38 +45,85 @@ class Agent(ABC):
         self.client = client
         self.extractor = extractor
         self.sandbox = sandbox
-
         self.output_file = output_file
 
-    def _save_solution(self, solution: SolutionOutput) -> None:
-        try:
-            target_file = Path(self.output_file)
-            cache_dir = target_file.parent
-            cache_dir.mkdir(parents=True, exist_ok=True)
-
-            with open(target_file, "w", encoding="utf-8") as f:
-                f.write(solution.model_dump_json(indent=4))
-
-        except (OSError, PermissionError) as error:
-            raise AgentError(f"Configuration failure: {error}")
+    @property
+    @abstractmethod
+    def task_id(self) -> str: ...
 
     @abstractmethod
-    def generate_solution(self, success: bool, error: str = "") -> None: ...
+    def get_system_prompt(self) -> str: ...
 
     @abstractmethod
-    def set_status(self, status: Status) -> None: ...
-
-    @abstractmethod
-    def observation(self) -> None: ...
-
-    @abstractmethod
-    def acting(self) -> None: ...
-
-    @abstractmethod
-    def extracting(self) -> None: ...
+    def initialize(self, task: TaskInputT) -> None: ...
 
     @abstractmethod
     def thought(self) -> None: ...
 
     @abstractmethod
-    def run(self, task: TaskInput) -> None: ...
+    def extracting(self) -> None: ...
+
+    @abstractmethod
+    def acting(self) -> None: ...
+
+    @abstractmethod
+    def observation(self) -> None: ...
+
+    def _update_history(self, assistant_reply: str, user_msg: Message) -> None:
+        del self.history[2:]
+        self.history.append(
+            Message(role=Role.ASSISTANT, content=assistant_reply)
+        )
+        self.history.append(user_msg)
+
+    def set_status(self, status: Status) -> None:
+        if self.status == Status.NEW_LOOP or status == Status.NEW_LOOP:
+            self.status = status
+
+    def save_solution(self, solution: SolutionOutput) -> None:
+        try:
+            target_file = Path(self.output_file)
+            cache_dir = target_file.parent
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            with open(target_file, "w", encoding="utf-8") as f:
+                f.write(solution.model_dump_json(indent=4))
+
+        except (OSError, PermissionError) as error:
+            msg = AgentMsg.CONFIG_FAILURE.value.format(error=error)
+            raise AgentError(msg)
+
+    def generate_solution(self) -> None:
+        steps = self.client.steps
+
+        solution = SolutionOutput(
+            task_id=self.task_id,
+            benchmark=self.benchmark,
+            success=bool(self.solution),
+            solution=self.solution,
+            iterations=len(steps),
+            total_requests=self.client.total_requests,
+            total_input_tokens=sum(step.input_tokens for step in steps),
+            total_output_tokens=sum(step.output_tokens for step in steps),
+            total_time_seconds=round(time.time() - self.start_time, 2),
+            steps=steps,
+            system_prompt=self.get_system_prompt(),
+            error=self.stderr or None,
+        )
+        logger.info(solution)
+        self.save_solution(solution)
+
+    def run(self, task: TaskInputT) -> None:
+        self.initialize(task)
+
+        while self.index < self.max_iterations:
+            self.set_status(Status.NEW_LOOP)
+
+            self.thought()
+
+            self.extracting()
+
+            self.acting()
+
+            self.observation()
+
+        self.generate_solution()
