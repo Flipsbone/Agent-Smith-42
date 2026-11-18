@@ -19,12 +19,12 @@ from agent_common.models import (
     TaskInputT,
     TextMessage,
 )
-from agent_common.parser import CLIParser, TaskParser
+from agent_common.parsing import parse_arguments, parse_task
+from agent_common.run import run_agent
 
 __all__ = [
     "Agent",
     "AgentError",
-    "CLIParser",
     "Client",
     "Extractor",
     "LLMClientError",
@@ -39,7 +39,9 @@ __all__ = [
     "Status",
     "StepMetrics",
     "TaskInputT",
-    "TaskParser",
+    "TextMessage",
+    "parse_arguments",
+    "parse_task",
+    "run_agent",
     "setup_logging",
-    "TextMessage"
 ]

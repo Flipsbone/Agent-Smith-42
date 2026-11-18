@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import sys
 from collections.abc import Callable
 
 from agent_common.agent_abc import Agent
@@ -7,15 +8,14 @@ from agent_common.client_protocol import Client
 from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
 from agent_common.logger.config_logging import setup_logging
-from agent_common.parser import CLIParser, TaskParser
-from agent_common.parser.task_parser import TaskT
+from agent_common.models import TaskInputT
+from agent_common.parsing import parse_arguments, parse_task
 from sandbox import (
     Sandbox,
     SandboxConfigManager,
     TransportData,
     TransportType,
 )
-from student.agent_common.models import TaskInputT
 
 
 def create_sandbox(mcp_script: str) -> Sandbox:
@@ -33,7 +33,7 @@ def create_sandbox(mcp_script: str) -> Sandbox:
 def run_agent(
     agent_cls: type[Agent[TaskInputT]],
     client_cls: Callable[..., Client],
-    task_model: type[TaskT],
+    task_model: type[TaskInputT],
     mcp_script: str,
 ) -> int:
 
@@ -42,8 +42,8 @@ def run_agent(
     client = None
 
     try:
-        args = CLIParser().parse()
-        task = TaskParser(task_model).load(args.task_file)
+        args = parse_arguments(sys.argv)
+        task = parse_task(args.task_file, task_model)
         client = client_cls(model=args.model_name, url=args.provider_url)
         sandbox = create_sandbox(mcp_script)
 
