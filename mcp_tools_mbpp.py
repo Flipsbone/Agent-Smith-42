@@ -1,4 +1,5 @@
 import argparse
+import subprocess
 import sys
 import json
 import traceback
@@ -9,46 +10,35 @@ class McpHost:
 
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
+        # self.server.add_tool(self.run_tests)
         self.server.add_tool(self.run_tests)
+
         if port == -1:
             self.server.run()
         else:
             self.server.run(transport="http", port=port)
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
-        """Executes given code against provided assertions.
 
-        Args:
-            code (str): The Python source code to execute.
-            test_list (list[str]): List of assertion strings to evaluate.
+        for test in test_list:
+            new_code = f"{code}\n\n{test}"
 
-        Returns:
-            str: A JSON string containing:
-                - success (bool): True if all assertions pass, False otherwise.
-                - output (str | dict[str, str]): A success message, or a dict
-                  with 'test' (the failed assertion) and 'error' (the formatted
-                  traceback) if an exception occurs.
-        """
-        env: dict[str, str] = {}
-        try:
-            exec(code, env)
-            for test in test_list:
-                current_test = test
-                exec(test, env)
-
-        except Exception:
-            return json.dumps({
-                "success": False,
-                "output": {
-                    "test": current_test,
-                    "error": traceback.format_exc(limit=-3).strip(),
-                },
-            })
-
-        return json.dumps({
-            "success": True,
-            "output": "All assertions passed.",
-        })
+            try:
+                subprocess.run(
+                    [sys.executable, "-c", new_code],
+                    check=True,
+                    text=True,
+                    timeout=5,
+                    capture_output=True
+                )
+            except subprocess.CalledProcessError as e:
+                if "AssertionError" in e.stderr:
+                    return str(e.stderr.strip() + "\n" + test)
+                else:
+                    return str(e.stderr.strip())
+            except subprocess.TimeoutExpired as e:
+                return str(f"Timeout: {e.timeout} seconds")
+        return "True"
 
 
 if __name__ == "__main__":
