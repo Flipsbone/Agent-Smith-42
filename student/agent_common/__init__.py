@@ -16,8 +16,11 @@ from agent_common.models import (
     SolutionOutput,
     StepMetrics,
     SWEBenchTaskInput,
-    TaskInput,
+    TaskInputT,
+    TextMessage,
 )
+from agent_common.parsing import parse_arguments, parse_task
+from agent_common.run import run_agent
 
 __all__ = [
     "Agent",
@@ -35,8 +38,10 @@ __all__ = [
     "SolutionOutput",
     "Status",
     "StepMetrics",
-    "TaskInput",
+    "TaskInputT",
+    "TextMessage",
     "parse_arguments",
-    "parse_tasks",
+    "parse_task",
+    "run_agent",
     "setup_logging",
 ]

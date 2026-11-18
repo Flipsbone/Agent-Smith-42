@@ -1,6 +1,8 @@
-# from openai.types.chat import ChatCompletionMessageParam
-from pydantic import BaseModel
 from enum import Enum
+
+from openai.types.chat import ChatCompletionMessageParam
+from pydantic import BaseModel
+
 from agent_common.enums import Role
 from agent_common.errors import AgentError
 
@@ -27,3 +29,7 @@ class Message(BaseModel):
                 return {"role": "assistant", "content": content}
             case _:
                 raise AgentError("Invalid Role type.")
+
+
+class TextMessage(Message):
+    content: str

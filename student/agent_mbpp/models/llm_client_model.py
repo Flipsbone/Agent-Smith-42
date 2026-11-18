@@ -1,6 +1,7 @@
 from enum import Enum, auto
-from pydantic import BaseModel
+
 from agent_common import Message
+from pydantic import BaseModel
 
 
 class ErrorDetail(BaseModel):

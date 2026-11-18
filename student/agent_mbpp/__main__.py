@@ -1,7 +1,8 @@
 import sys
 
-from agent_common.__main__ import run_agent
 from agent_common.models import MBPPTaskInput
+from agent_common.run import run_agent
+
 from agent_mbpp.agent_mbpp import MBPPAgent
 from agent_mbpp.llm_client import LLMClient
 

@@ -1,11 +1,5 @@
 from dataclasses import dataclass
-from enum import Enum, auto
-
-
-class ExitStatus(Enum):
-    VALID = auto()
-    CRASH = auto()
-    FINISHED = auto()
+from enum import Enum
 
 
 class TransportType(Enum):

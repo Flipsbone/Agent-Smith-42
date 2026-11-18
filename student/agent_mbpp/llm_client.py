@@ -1,17 +1,17 @@
-import os
-import time
-import dotenv
 import logging
+import time
 import uuid
+from collections.abc import Iterator
 from enum import Enum
 from typing import Any
 
-from collections.abc import Iterator
+import dotenv
+from agent_common import Client, StepMetrics
+from agent_common.errors import LLMClientError
+from agent_common.models import Message
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
-from agent_common.models import Message, Role
-from agent_common.errors import LLMClientError
-from agent_common import StepMetrics
+
 from agent_mbpp.models.llm_client_model import (
     ActionOnError,
     ErrorResponse,
@@ -26,8 +26,10 @@ logger = logging.getLogger(__name__)
 class ApiUrl(Enum):
     MISTRAL = "https://api.mistral.ai/v1/chat/completions"
     OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
-    GOOGLE = "https://generativelanguage.googleapis.com" \
+    GOOGLE = (
+        "https://generativelanguage.googleapis.com"
         "/v1beta/openai/chat/completions"
+    )
 
 
 class DefaultModel(Enum):
@@ -42,20 +44,19 @@ class ApiKeyFormat(Enum):
     GOOGLE = "GOOGLE_API_KEY"
 
 
-class LLMClient:
-
+class LLMClient(Client):
     def __init__(
         self,
         model: str = DefaultModel.OPENROUTER.value,
         url: str = ApiUrl.OPENROUTER.value,
         max_tokens: int = 1000,
         output_token_limit: int = 1500,
-        max_retries: int = 3
+        max_retries: int = 3,
     ) -> None:
         dotenv.load_dotenv()
 
         self.model: str = model
-        self.url: str = url
+        self.url: str = url.rstrip("/") + "/chat/completions"
         self.max_retries: int = max_retries
         self.max_tokens: int = max_tokens
         self.output_token_limit: int = output_token_limit
@@ -66,22 +67,9 @@ class LLMClient:
 
         self.session: Session = Session()
         self.api_key_iterator: Iterator[str] = iter(
-            self._list_api_keys(
-                self.find_format(url)
-            )
+            super()._list_api_keys(super().find_format(url))
         )
         self.api_key: str = self._get_next_api_key()
-
-    @staticmethod
-    def find_format(url: str) -> str:
-        if url == ApiUrl.MISTRAL.value:
-            return ApiKeyFormat.MISTRAL.value
-        elif url == ApiUrl.GOOGLE.value:
-            return ApiKeyFormat.GOOGLE.value
-        elif url == ApiUrl.OPENROUTER.value:
-            return ApiKeyFormat.OPENROUTER.value
-        else:
-            raise LLMClientError("Unkown Provider please correct")
 
     def _init_payload(self) -> LLMParamaters:
         session_id: str | None = None
@@ -89,10 +77,7 @@ class LLMClient:
         effort: str | None = None
         if "openrouter.ai" in self.url:
             session_id = self.session_id
-            reasoning_cfg = ReasoningConfig(
-                effort="minimal",
-                exclude=False
-            )
+            reasoning_cfg = ReasoningConfig(effort="minimal", exclude=False)
         elif "googleapis.com" in self.url:
             effort = "low"
 
@@ -107,23 +92,11 @@ class LLMClient:
         )
 
     @staticmethod
-    def _list_api_keys(key_format: str) -> list[str]:
-        api_keys: list[str] = []
-
-        for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
-            if k.startswith(key_format) and v.strip():
-                api_keys.append(v)
-
-        if not api_keys:
-            raise LLMClientError("API_KEY is missing or empty. Check .env")
-
-        return api_keys
-
-    @staticmethod
     def _extract_error(response: Response) -> str:
         try:
             return ErrorResponse.model_validate_json(
-                response.content).error.message
+                response.content
+            ).error.message
         except ValidationError:
             return response.text or ""
 
@@ -154,13 +127,10 @@ class LLMClient:
         self._sync_token_limits()
         payload = self.payload.model_dump(mode="json", exclude_none=True)
         import json
+
         logger.info(json.dumps(payload, indent=4))
 
-        return {
-            "url": self.url,
-            "json": payload,
-            "timeout": (5, 60)
-            }
+        return {"url": self.url, "json": payload, "timeout": (5, 60)}
 
     def _handle_error(self, response: Response) -> ActionOnError:
         status = response.status_code
@@ -178,13 +148,13 @@ class LLMClient:
             case _:
                 raise LLMClientError(f"(Code {status}): {error_msg}")
 
-    def _save_step(self, response: MyResponse, elapsed_time: float) -> None:
+    def _save_step(self, response: MyResponse, elapsed_t: float) -> None:
         step = StepMetrics(
             step=len(self.steps) + 1,
             input_tokens=response.usage.prompt_tokens,
             output_tokens=response.usage.completion_tokens,
-            request_time_ms=elapsed_time,
-            api_url=self.url
+            request_time_ms=elapsed_t,
+            api_url=self.url,
         )
         self.steps.append(step)
 
@@ -249,14 +219,3 @@ class LLMClient:
             logger.warning("Empty choices list received.")
             return None
         return response.choices[0].message
-
-
-if __name__ == "__main__":
-    client = LLMClient()
-    message = Message(
-        role=Role.USER,
-        content="write a python function block that print hello bcondemax."
-        )
-
-    answer = client.call_llm([message])
-    print(answer)
