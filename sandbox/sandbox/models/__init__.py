@@ -1,6 +1,5 @@
 from sandbox.models.execution_types import (
     ExecutionResult,
-    ExitStatus,
     TransportData,
     TransportType,
 )

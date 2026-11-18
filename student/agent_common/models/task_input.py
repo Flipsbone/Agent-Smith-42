@@ -1,4 +1,4 @@
-from typing import TypeAlias
+from typing import TypeVar
 
 from pydantic import BaseModel, Field
 
@@ -61,4 +61,4 @@ class SWEBenchTaskInput(BaseModel):
     )
 
 
-TaskInput: TypeAlias = MBPPTaskInput | SWEBenchTaskInput
+TaskInputT = TypeVar("TaskInputT", MBPPTaskInput, SWEBenchTaskInput)

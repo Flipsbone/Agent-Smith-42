@@ -1,3 +1,4 @@
+import ast
 import logging
 from re import DOTALL, Pattern, compile
 from textwrap import dedent
@@ -9,13 +10,20 @@ class Extractor:
     def __init__(self) -> None:
         self.pattern: Pattern[str] = compile(r"```python\n(.*?)```", DOTALL)
 
+    @staticmethod
+    def clean_code(code: str) -> str:
+        try:
+            return ast.unparse(ast.parse(code))
+        except SyntaxError:
+            return code.strip()
+
     def extract_code(self, answer: str) -> str:
         if not answer:
-            return ''
+            return ""
         groups = self.pattern.search(answer)
 
         if not groups:
-            return ''
+            return ""
 
         code = groups.group(1)
         return dedent(code).strip()
