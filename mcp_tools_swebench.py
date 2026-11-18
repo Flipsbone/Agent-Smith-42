@@ -1,9 +1,8 @@
 import argparse
+import subprocess
 import sys
 
 from fastmcp import FastMCP
-import subprocess
-
 
 
 class McpHost:
@@ -20,12 +19,12 @@ class McpHost:
     def read_file(self, filepath: str, start_line: int, end_line: int) -> str:
         try:
             proc = subprocess.run(
-            f"cat -n {filepath}",
-            capture_output=True,
-            check=True,
-            shell=True,
-            text=True
-        )
+                f"cat -n {filepath}",
+                capture_output=True,
+                check=True,
+                shell=True,
+                text=True
+            )
             temp = proc.stdout.split("\n")[start_line:end_line]
             output: str = ""
             for elt in temp:
@@ -34,7 +33,7 @@ class McpHost:
         except BaseException as e:
             return str(e)
 
-    def edit_file(self, filepath, old_str: str, new_str: str) -> str:
+    def edit_file(self, filepath: str, old_str: str, new_str: str) -> str:
         try:
             with open(filepath, "r", encoding="utf-8") as f:
                 content = f.read()
@@ -50,15 +49,16 @@ class McpHost:
     def list_files(self, directory: str, pattern: str) -> str:
         try:
             proc = subprocess.run(
-            f"ls {directory} {pattern}",
-            capture_output=True,
-            check=True,
-            shell=True,
-            text=True
-                )
+                f"ls {directory} {pattern}",
+                capture_output=True,
+                check=True,
+                shell=True,
+                text=True
+            )
             return proc.stdout.strip()
         except BaseException as e:
             return str(e)
+
 
 if __name__ == "__main__":
     # g = list_files("", "")
