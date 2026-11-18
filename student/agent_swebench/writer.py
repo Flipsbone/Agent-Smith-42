@@ -1,11 +1,11 @@
-from agent_common import Message, Role, SWEBenchTaskInput
+from agent_common import TextMessage, Role, SWEBenchTaskInput
 
 
 class Writer:
     """Builds the messages used by the SWE-bench agent."""
 
     @classmethod
-    def system(cls, tools_doc: str) -> Message:
+    def system(cls, tools_doc: str) -> TextMessage:
         return cls._msg(
             Role.SYSTEM,
             "You are an autonomous software engineering agent. You must fix a "
@@ -30,7 +30,7 @@ class Writer:
         )
 
     @classmethod
-    def task(cls, task: SWEBenchTaskInput) -> Message:
+    def task(cls, task: SWEBenchTaskInput) -> TextMessage:
         return cls._msg(
             Role.USER,
             f"# Task: {task.instance_id}\n"
@@ -40,14 +40,14 @@ class Writer:
         )
 
     @classmethod
-    def observation(cls, stdout: str) -> Message:
+    def observation(cls, stdout: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             f"Observation:\n```\n{stdout}\n```",
         )
 
     @classmethod
-    def crash(cls, stderr: str, stdout: str = "") -> Message:
+    def crash(cls, stderr: str, stdout: str = "") -> TextMessage:
         content = (
             "Observation: your code raised an error.\n"
             f"stderr:\n```\n{stderr}\n```\n"
@@ -58,7 +58,7 @@ class Writer:
         return cls._msg(Role.USER, content)
 
     @classmethod
-    def no_answer(cls) -> Message:
+    def no_answer(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
             "Observation: your previous response was empty. "
@@ -66,7 +66,7 @@ class Writer:
         )
 
     @classmethod
-    def no_code(cls) -> Message:
+    def no_code(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
             "Observation: no ```python code block was found. "
@@ -74,7 +74,7 @@ class Writer:
         )
 
     @classmethod
-    def no_output(cls) -> Message:
+    def no_output(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
             "Observation: the code ran without errors but printed nothing. "
@@ -82,5 +82,5 @@ class Writer:
         )
 
     @staticmethod
-    def _msg(role: Role, content: str) -> Message:
-        return Message(role=role, content=content)
+    def _msg(role: Role, content: str) -> TextMessage:
+        return TextMessage(role=role, content=content)

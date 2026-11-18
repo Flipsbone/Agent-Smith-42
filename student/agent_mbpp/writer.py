@@ -1,6 +1,6 @@
 from enum import Enum
 
-from agent_common import MBPPTaskInput, Message, Role
+from agent_common import MBPPTaskInput, TextMessage, Role
 
 
 class AgentMsg(Enum):
@@ -12,7 +12,7 @@ class Writer:
     MAX_CHARS = 2000
 
     @classmethod
-    def system(cls, tools_doc: str) -> Message:
+    def system(cls, tools_doc: str) -> TextMessage:
         return cls._msg(
             Role.SYSTEM,
             "detailed thinking off\n"
@@ -30,7 +30,7 @@ class Writer:
         )
 
     @classmethod
-    def task(cls, task: MBPPTaskInput) -> Message:
+    def task(cls, task: MBPPTaskInput) -> TextMessage:
         return cls._msg(
             Role.USER,
             f"Task: {task.task_definition}\n"
@@ -41,7 +41,7 @@ class Writer:
         )
 
     @classmethod
-    def no_answer(cls) -> Message:
+    def no_answer(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[FORMAT ERROR] Your previous response was empty.\n"
@@ -49,7 +49,7 @@ class Writer:
         )
 
     @classmethod
-    def no_code(cls, context: str = "") -> Message:
+    def no_code(cls, context: str = "") -> TextMessage:
         context_block = f"{context.rstrip()}\n" if context else ""
         return cls._msg(
             Role.USER,
@@ -61,7 +61,7 @@ class Writer:
         )
 
     @classmethod
-    def code_crash(cls, code: str, stderr: str, stdout: str) -> Message:
+    def code_crash(cls, code: str, stderr: str, stdout: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[EXECUTION CRASH] Your Python code crashed during execution.\n"
@@ -73,7 +73,7 @@ class Writer:
         )
 
     @classmethod
-    def assert_crash(cls, code: str, test: str, stderr: str) -> Message:
+    def assert_crash(cls, code: str, test: str, stderr: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[TEST FAILURE] Your code failed an assertion test.\n"
@@ -85,7 +85,7 @@ class Writer:
         )
 
     @classmethod
-    def assert_passed(cls, code: str) -> Message:
+    def assert_passed(cls, code: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[SUCCESS] All assertion tests passed.\n"
@@ -95,7 +95,7 @@ class Writer:
         )
 
     @classmethod
-    def final_answer_crash(cls, code: str) -> Message:
+    def final_answer_crash(cls, code: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[SUBMISSION ERROR] `final_answer` was not called.\n"
@@ -105,8 +105,8 @@ class Writer:
         )
 
     @classmethod
-    def _msg(cls, role: Role, content: str) -> Message:
-        return Message(role=role, content=content)
+    def _msg(cls, role: Role, content: str) -> TextMessage:
+        return TextMessage(role=role, content=content)
 
     @classmethod
     def code_block(cls, code: str) -> str:

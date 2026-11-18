@@ -54,7 +54,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
     def initialize(self, task: MBPPTaskInput) -> None:
         self.history = [
-            Writer.system(self.sandbox.clean_tools),
+            Writer.system(self.sandbox.get_tools_documentation()),
             Writer.task(task),
         ]
         self.task = task

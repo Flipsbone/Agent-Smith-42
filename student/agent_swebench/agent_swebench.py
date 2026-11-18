@@ -17,7 +17,7 @@ from sandbox import Sandbox
 logger = logging.getLogger(__name__)
 
 
-class SWEBenchAgent(Agent):
+class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     max_iterations = 30
     benchmark = "swebench"
     code: str = ""
@@ -43,7 +43,7 @@ class SWEBenchAgent(Agent):
 
     def initialize(self, task: SWEBenchTaskInput) -> None:
         self.history = [
-            Writer.system(self.sandbox.clean_tools),
+            Writer.system(self.sandbox.get_tools_documentation()),
             Writer.task(task),
         ]
         self.task: SWEBenchTaskInput = task
@@ -51,19 +51,49 @@ class SWEBenchAgent(Agent):
         self.index = 0
 
     def thought(self) -> None:
-        self.answer = self.client.call_llm(self.history)
+        self.raw_text = ""
 
-        if not self.answer or not self.answer.content:
+        llm_answer = self.client.call_llm(self.history)
+        if llm_answer is None:
+            logger.info("No valid response from LLM.")
             self.set_status(Status.NO_ANSWER)
-
-    def extracting(self) -> None:
-        if self.status is Status.NO_ANSWER or not self.answer.content:
             return
 
-        self.code = self.extractor.extract_code(self.answer.content)
+        raw_text = llm_answer.content or ""
+        if not raw_text and llm_answer.reasoning:
+            logger.warning("Empty content, falling back on reasoning.")
+            raw_text = llm_answer.reasoning
 
-        if not self.code:
+        if not raw_text:
+            logger.info("Empty response from LLM.")
+            self.set_status(Status.NO_ANSWER)
+            return
+
+        self.raw_text = raw_text
+        # self.answer = self.client.call_llm(self.history)
+
+        # if not self.answer or not self.answer.content:
+        #     self.set_status(Status.NO_ANSWER)
+
+    def extracting(self) -> None:
+        if self.status != Status.NEW_LOOP:
+            return
+
+        raw_extracted_code = self.extractor.extract_code(self.raw_text)
+        logger.info(f"Extracted code: {raw_extracted_code}")
+
+        if not raw_extracted_code:
+            logger.info("No valid code extracted.")
             self.set_status(Status.NO_CODE)
+        else:
+            self.code = self.extractor.clean_code(raw_extracted_code)
+        # if self.status is Status.NO_ANSWER or not self.answer.content:
+        #     return
+
+        # self.code = self.extractor.extract_code(self.answer.content)
+
+        # if not self.code:
+        #     self.set_status(Status.NO_CODE)
 
     def acting(self) -> None:
         if self.status in {Status.NO_ANSWER, Status.NO_CODE}:

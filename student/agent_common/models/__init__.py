@@ -1,4 +1,4 @@
-from agent_common.models.message import AgentMsg, Message
+from agent_common.models.message import AgentMsg, Message, TextMessage
 from agent_common.models.solution_output import SolutionOutput
 from agent_common.models.step_metrics import StepMetrics
 from agent_common.models.task_input import (
@@ -15,4 +15,5 @@ __all__ = [
     "SolutionOutput",
     "StepMetrics",
     "TaskInputT",
+    "TextMessage"
 ]

@@ -17,6 +17,7 @@ from agent_common.models import (
     StepMetrics,
     SWEBenchTaskInput,
     TaskInputT,
+    TextMessage,
 )
 from agent_common.parser import CLIParser, TaskParser
 
@@ -40,4 +41,5 @@ __all__ = [
     "TaskInputT",
     "TaskParser",
     "setup_logging",
+    "TextMessage"
 ]

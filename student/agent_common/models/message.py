@@ -29,3 +29,7 @@ class Message(BaseModel):
                 return {"role": "assistant", "content": content}
             case _:
                 raise AgentError("Invalid Role type.")
+
+
+class TextMessage(Message):
+    content: str
