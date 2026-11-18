@@ -42,7 +42,7 @@ def run_agent(
     client = None
 
     try:
-        args = parse_arguments(sys.argv)
+        args = parse_arguments(sys.argv[1:])
         task = parse_task(args.task_file, task_model)
         client = client_cls(model=args.model_name, url=args.provider_url)
         sandbox = create_sandbox(mcp_script)
@@ -63,6 +63,7 @@ def run_agent(
     except KeyboardInterrupt:
         logger.warning("Manual interruption by the user.")
         return 130
+
     finally:
         if client is not None:
             session = getattr(client, "session", None)
