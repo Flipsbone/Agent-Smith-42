@@ -126,4 +126,7 @@ class Agent(ABC, Generic[TaskInputT]):
 
             self.observation()
 
+            if self.status == Status.FINISHED:
+                break
+
         self.generate_solution()

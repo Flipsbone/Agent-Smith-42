@@ -100,6 +100,11 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
         self.exec_result = self.sandbox.execute(self.code)
 
+        if self.sandbox.finished:
+            logger.info("final_answer called, stopping loop")
+            self.set_status(Status.FINISHED)
+            return
+
         if self.validated_code:
             if not self.sandbox.finished:
                 logger.info("final_answer was not called")
@@ -112,10 +117,9 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             self.last_code = self.code
             return
 
-        if not self.sandbox.finished:
-            logger.info("All asserts passed; requesting final_answer call")
-            self.validated_code = self.code
-            self.last_code = self.code
+        logger.info("All asserts passed; requesting final_answer call")
+        self.validated_code = self.code
+        self.last_code = self.code
 
     def observation(self) -> None:
         assistant_reply = (
@@ -154,4 +158,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 self._update_history(clean_code_msg, msg)
 
             case Status.LLM_ERROR:
+                pass
+
+            case Status.FINISHED:
                 pass

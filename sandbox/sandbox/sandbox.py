@@ -133,6 +133,7 @@ class Sandbox:
 
     def _final_answer(self, final_code: str) -> None:
         self.solution = final_code
+        self.finished = True
 
     def interactive(self) -> None:
         while True:
