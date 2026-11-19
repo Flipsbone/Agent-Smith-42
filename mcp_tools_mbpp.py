@@ -1,8 +1,7 @@
 import argparse
 import subprocess
 import sys
-import json
-import traceback
+
 from fastmcp import FastMCP
 
 
@@ -10,7 +9,6 @@ class McpHost:
 
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
-        # self.server.add_tool(self.run_tests)
         self.server.add_tool(self.run_tests)
 
         if port == -1:
@@ -19,7 +17,19 @@ class McpHost:
             self.server.run(transport="http", port=port)
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
+        """Executes a list of test cases against the provided Python code.
+        Appends each test to the code and runs it in an isolated subprocess
+        with a 5-second timeout, stopping at the first failure.
 
+        Args:
+            code: The Python source code to test.
+            test_list: A list of test statements or assertions to evaluate.
+
+        Returns:
+            "True" if all tests pass. Otherwise,
+            returns the standard error output (with the failing test appended
+            for AssertionError) or a timeout message.
+        """
         for test in test_list:
             new_code = f"{code}\n\n{test}"
 
