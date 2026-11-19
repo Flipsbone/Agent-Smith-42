@@ -4,6 +4,7 @@ from agent_common.errors.exceptions import (
     MBPPAgentError,
     SWEBenchAgentError,
     ParsingError,
+    DockerError,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "LLMClientError",
     "MBPPAgentError",
     "SWEBenchAgentError",
+    "DockerError"
 ]
