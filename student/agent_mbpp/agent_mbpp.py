@@ -1,5 +1,4 @@
 import logging
-import time
 
 from agent_common import (
     Agent,
@@ -58,7 +57,6 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             Writer.task(task),
         ]
         self.task = task
-        self.start_time = time.perf_counter()
 
     def thought(self) -> None:
         self.raw_text = ""
@@ -102,13 +100,13 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
         if self.sandbox.finished:
             logger.info("final_answer called, stopping loop")
+            self.solution = self.sandbox.solution
             self.set_status(Status.FINISHED)
             return
 
         if self.validated_code:
-            if not self.sandbox.finished:
-                logger.info("final_answer was not called")
-                self.set_status(Status.NO_OUTPUT)
+            logger.info("final_answer was not called")
+            self.set_status(Status.NO_OUTPUT)
             return
 
         if self.exec_result.stderr:
@@ -154,11 +152,4 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NEW_LOOP:
                 msg = Writer.assert_passed(self.code)
-                self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
-
-            case Status.LLM_ERROR:
-                pass
-
-            case Status.FINISHED:
-                pass

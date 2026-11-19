@@ -6,7 +6,7 @@ from typing import Generic
 
 from agent_common.client_protocol import Client
 from agent_common.enums import Role, Status
-from agent_common.errors import AgentError
+from agent_common.errors import AgentError, LLMClientError
 from agent_common.extractor import Extractor
 from agent_common.models import AgentMsg, Message, SolutionOutput, TaskInputT
 from sandbox import Sandbox
@@ -94,6 +94,7 @@ class Agent(ABC, Generic[TaskInputT]):
 
     def generate_solution(self) -> None:
         steps = self.client.steps
+        success = bool(self.solution)
 
         solution = SolutionOutput(
             task_id=self.task_id,
@@ -107,26 +108,39 @@ class Agent(ABC, Generic[TaskInputT]):
             total_time_seconds=round(time.time() - self.start_time, 2),
             steps=steps,
             system_prompt=self.get_system_prompt(),
-            error=self.stderr or None,
+            error=None if success else (self.stderr or None),
         )
         logger.info(solution)
         self.save_solution(solution)
 
     def run(self, task: TaskInputT) -> None:
+        self.index = 0
+        self.status = Status.NEW_LOOP
+        self.solution = ""
+        self.stderr = ""
+        self.start_time = time.time()
+
         self.initialize(task)
 
-        while self.index < self.max_iterations:
-            self.set_status(Status.NEW_LOOP)
+        try:
+            while self.index < self.max_iterations:
+                self.set_status(Status.NEW_LOOP)
 
-            self.thought()
+                self.thought()
 
-            self.extracting()
+                self.extracting()
 
-            self.acting()
+                self.acting()
 
-            self.observation()
+                self.observation()
 
-            if self.status == Status.FINISHED:
-                break
+                if self.status == Status.FINISHED:
+                    self.index = self.max_iterations
+                self.index += 1
+
+        except LLMClientError as error:
+            logger.error(f"LLM client error: {error}")
+            self.stderr = str(error)
+            self.index = self.max_iterations
 
         self.generate_solution()

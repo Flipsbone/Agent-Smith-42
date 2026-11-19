@@ -30,6 +30,7 @@ class Sandbox:
         self.tools_docs: dict[str, str] = {}
         self.raw_tools: list[Tool] = []
         self.transport: TransportData | None = None
+        self.solution: str = ""
 
     async def setup(
         self,
@@ -157,6 +158,7 @@ class Sandbox:
 
     def execute(self, code: str) -> ExecutionResult:
         self.solution = ''
+        self.finished = False
 
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
