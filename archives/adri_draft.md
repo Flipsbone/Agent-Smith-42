@@ -276,3 +276,118 @@ Les tokens de réflexion (reasoning_tokens) : tout ce que le modèle consomme po
 Les tokens de contenu (content) : le texte ou le bloc de code final qu'il rédige pour vous.
 
 max_tokens empêche un seul tour bavard de vider tout ton réservoir d'un coup, tandis que output_token_limit garantit que la somme de tous les tours reste sous les 1 500 tokens du benchmark.
+
+
+# SUBPROCESS
+Le module subprocess permet de lancer de nouveaux processus, d'interagir avec eux en envoyant des données, en lisant leur sortie et en récupérant leurs codes de retour.
+Principalement utilisé pour exécuter des commandes système
+
+## Main Function
+### subprocess.run()
+Exécute une commande, met tout ton script en pause, attend que la commande se termine, et renvoie un objet `CompletedProcess` contenant le code de retour et les éventuelles sorties.
+
+#### Example : 
+```
+resultat = subprocess.run(["ls", "-l"], capture_output=True, text=True)
+print("Code de retour :", resultat.returncode)
+print("Sortie standard :\n", resultat.stdout)
+```
+#### Flag unique at Subprocess.run()
+##### capture_output=True
+Redirige et intercepte la sortie standard `(stdout)` et la sortie d'erreur `(stderr)` de la commande pour les stocker dans l'objet de retour `(CompletedProcess)`.
+##### text=True
+Convertir en chaînes de caractères
+
+### subprocess.Popen()
+Permet de lancer un processus en parallele (de manière asynchrone) et d'interagir avec ses flux d'entrées/sorties en temps réel.Pour cela il te rend la main 
+immédiatement la main avec un objet télécommande (proc).
+
+#### Flag unique at Subprocess.Popen()
+
+##### Pipe
+capture_output n existe pas il faut faire a la place : 
+```
+stdout=subprocess.PIPE
+stderr=subprocess.PIPE
+```
+##### DEVNULL
+renvoie de la donnees dans le trou noir de linux pour eviter le stockage en ram de donnes qui nest pas interesssant
+```
+stdout=subprocess.DEVNULL
+stderr=subprocess.DEVNULL
+```
+
+
+# Processus zombie Z
+Quand un processus enfant se termine, Linux libère sa mémoire mais garde son PID et son code de retour dans la table des processus jusqu'à ce que le parent vienne les lire. Sans cette lecture, l'enfant reste à l'état de zombie.
+## Tester 
+```
+import subprocess
+import time
+
+proc = subprocess.Popen(["sleep", "1"])
+print(f"PID de l'enfant : {proc.pid}")
+time.sleep(30)
+```
+
+terminal : 
+```
+python3 zombie_test.py
+ps aux | grep -E "PID|sleep"
+```
+
+
+# Context Manager
+un objet conçu pour préparer une ressource avant utilisation, puis garantir son nettoyage à la sortie,
+Un context manager remplace un bloc try ... finally verbeux en encapsulant directement l'ouverture et la fermeture sécurisée d'une ressource dans l'objet lui-même.
+
+__enter__(self) : Exécutée au moment où Python entre dans le bloc with
+__exit__(self, exc_type, exc_val, exc_tb) : Exécutée automatiquement dès que Python quitte l'indentation du bloc with (fin normale ou crash sur exception)
+
+DOCKER 
+
+[ MACHINE HÔTE ]                                      [ CONTENEUR DOCKER (Image SWE-bench) ]
+
+┌──────────────────────────┐                          ┌────────────────────────────────────────┐
+│  1. Agent SWE-bench      │                          │  Processus principal : `cat`           │
+│  (Orchestrateur + LLM +  │                          │  (maintenu en vie par stdin ouvert)    │
+│   solution.json)         │                          │                                        │
+│           │              │                          │  Montages read-only (-v ...:ro) :      │
+│           ▼              │                          │   - /usr/local/bin/uv                  │
+│  2. Sandbox Python       │                          │   - /tmp/mcp_tools_swebench.py         │
+│  (locale, inchangée)     │                          │                                        │
+│  ┌────────────────────┐  │  docker exec -i (STDIO)  │  ┌──────────────────────────────────┐  │
+│  │    Client MCP      │◄═╪═════════════════════════►│  │ 3. Serveur MCP                   │  │
+│  └────────────────────┘  │  -e TESTBED_PATH=/testbed│  │    uv run --python 3.10          │  │
+└──────────────────────────┘                          │  │    --with mcp python -u          │  │
+                                                      │  │    /tmp/mcp_tools_swebench.py    │  │
+                                                      │  └───────────────┬──────────────────┘  │
+                                                      │                  ▼                     │
+                                                      │  /testbed (repo Git) + /eval.sh        │
+                                                      └────────────────────────────────────────┘
+
+
+## Gestion du conteneur Docker (`Popen` vs `run`)
+
+Dans ce projet, le conteneur Docker doit rester ouvert pendant que l'agent réfléchit et discute avec le serveur MCP. On utilise deux outils Python différents selon le besoin :
+
+### 1. `subprocess.Popen` : Pour garder le conteneur en vie
+* **Action :** Lance le conteneur avec `docker run -i --rm ... cat`.
+* **Pourquoi `Popen` et pas `run` ?** `subprocess.run` met tout le code en pause tant que le conteneur est allumé : l'agent ne pourrait donc jamais démarrer. `Popen` allume le conteneur en parallèle et passe immédiatement à la ligne suivante pour lancer l'agent.
+* **La sécurité anti-crash (`kill -9`) :** `Popen` garde un lien direct (`stdin=PIPE`) avec le conteneur. Si l'agent dépasse les 900 secondes et se fait tuer brutalement, Linux coupe ce lien et Docker supprime automatiquement le conteneur (`--rm`).
+
+### 2. `subprocess.run` : Pour les actions rapides
+* **Action :** Vérifier l'image (`inspect`), la télécharger (`pull`) ou récupérer le code final (`git diff`).
+* **Pourquoi `run` et pas `Popen` ?** Ici, l'agent doit obligatoirement attendre la fin de la commande pour lire le résultat avant de continuer. `subprocess.run` bloque le code le temps que l'action se termine.
+
+
+
+
+"-i" (interactive) : Garde l'entrée standard (STDIN) du conteneur ouverte
+"--rm" : Supprime automatiquement le conteneur et son système de fichiers dès qu'il s'arrête, évitant ainsi d'accumuler des conteneurs morts sur la machine.
+"cat" : C'est la commande exécutée à l'intérieur du conteneur au démarrage. Comme cat sans argument attend indéfiniment des données sur son entrée standard (STDIN), cette astuce permet de maintenir le conteneur en vie en arrière-plan tant que stdin reste ouvert.
+
+
+docker ps -a --filter "name=agent_swe" 
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+ps aux | grep -E "defunct|docker run|agent_swe" | grep -v grep

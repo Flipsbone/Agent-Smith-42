@@ -1,5 +1,12 @@
+import logging
 import subprocess
+import sys
+from types import TracebackType
 from agent_common.errors import DockerError
+from agent_common.logger import setup_logging
+
+
+logger = logging.getLogger(__name__)
 
 
 class SWEBenchDockerManager:
@@ -9,43 +16,147 @@ class SWEBenchDockerManager:
         self.eval_script: str = eval_script
         self.repo: str = repo
         self.container_name: str = "agent_swe"
+        self._proc: subprocess.Popen[bytes] | None = None
 
     def _image_exists(self) -> bool:
-        result = subprocess.run(
-            ["docker", "image", "inspect", self.docker_image],
-            capture_output=True)
-        return result.returncode == 0
+        try:
+            logger.info("_Image_exist")
+            result = subprocess.run(
+                ["docker", "image", "inspect", self.docker_image],
+                capture_output=True)
+            return result.returncode == 0
+        except OSError as error:
+            raise DockerError(f"Docker CLI unavailable: {error}") from error
 
-    def download_docker_image(self) -> None:
+    def _download_docker_image(self) -> None:
         if self._image_exists():
             return
+        logger.info("_download_docker_image")
         try:
             subprocess.run(["docker", "pull", self.docker_image], check=True)
         except (FileNotFoundError, subprocess.CalledProcessError) as error:
             raise DockerError(f"Failed to pull '{self.docker_image}' {error}")
 
     def start_container(self) -> None:
-        container = subprocess.run([
-            "docker", "run", "--init", "-d",
-            "--name", self.container_name, self.docker_image],
-            capture_output=True, text=True)
-        if container.returncode != 0:
+        if self._proc is not None and self._proc.poll() is None:
+            return
+        self._download_docker_image()
+        logger.info("_start_container")
+        try:
+            self._proc = subprocess.Popen(
+                [
+                    "docker",
+                    "run",
+                    "-i",
+                    "--rm",
+                    "--init",
+                    "--name",
+                    self.container_name,
+                    self.docker_image,
+                    "cat",
+                ],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL)
+            self._wait_until_ready()
+        except OSError as error:
             raise DockerError(
-                f"Failed to start container '{self.container_name}': "
-                f"{container.stderr}")
+                f"Failed to start '{self.container_name}': {error}")
 
+    def _wait_until_ready(self) -> None:
+        if (
+            self._proc is None or
+                self._proc.stdin is None or
+                self._proc.stdout is None):
+            raise DockerError("Container process pipes are not initialized")
+        logger.info("_wait_until_ready")
+        try:
+            self._proc.stdin.write(b"ready\n")
+            self._proc.stdin.flush()
+            response = self._proc.stdout.readline()
+            logger.info(response)
+        except OSError as error:
+            raise DockerError(
+                f"Container '{self.container_name}' failed to start: {error}")
+        if response != b"ready\n":
+            raise DockerError(
+                f"Container '{self.container_name}' exit before beeing ready")
+
+    def copy_eval_script(self) -> None:
+        try:
+            subprocess.run(
+                [
+                    "docker",
+                    "exec",
+                    "-i",
+                    self.container_name,
+                    "sh",
+                    "-c",
+                    "cat > /tmp/eval.sh",
+                ],
+                input=self.eval_script,
+                text=True,
+                check=True,
+                capture_output=True,
+            )
+        except subprocess.CalledProcessError as error:
+            raise DockerError(
+                f"Failed to write eval_script in container: {error.stderr}")
+
+    def stop_container(self) -> None:
+        if self._proc is None:
+            return
+        try:
+            if self._proc.stdin is not None:
+                self._proc.stdin.close()
+            if self._proc.stdout is not None:
+                self._proc.stdout.close()
+            if self._proc.stderr is not None:
+                self._proc.stderr.close()
+            self._proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self._proc.kill()
+            self._proc.wait()
+        finally:
+            self._proc = None
+
+    def __enter__(self) -> "SWEBenchDockerManager":
+        self.start_container()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        self.stop_container()
 
 
 def main() -> None:
+    setup_logging()
+    image = "swebench/sweb.eval.x86_64.django_1776_django-16145:latest"
     docker = SWEBenchDockerManager(
-        docker_image="swebench/sweb.eval.x86_64.django_1776_django-16145:latest",
+        docker_image=image,
         eval_script="a",
         repo="s",
     )
     try:
-        docker.download_docker_image()
+        with docker:
+            logging.info("ready docker")
+            logging.info("DOCKER SCRIPT")
+            docker.copy_eval_script()
+            check = subprocess.run(
+                ["docker",
+                 "exec", docker.container_name, "cat", "/tmp/eval.sh"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            logging.info(f"Docker content: {check.stdout}")
     except DockerError as e:
-        print(f"Error: {e}")
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
