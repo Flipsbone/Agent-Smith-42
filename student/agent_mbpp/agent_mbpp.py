@@ -97,6 +97,10 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             return
 
         self.exec_result = self.sandbox.execute(self.code)
+        logger.info(
+            f"Sandbox stdout: {self.exec_result.stdout!r} | "
+            f"stderr: {self.exec_result.stderr!r}"
+        )
 
         if self.sandbox.finished:
             logger.info("final_answer called, stopping loop")
@@ -120,6 +124,9 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         self.last_code = self.code
 
     def observation(self) -> None:
+        if self.status == Status.FINISHED:
+            return
+
         assistant_reply = (
             self.raw_text
             if self.status != Status.NO_ANSWER
