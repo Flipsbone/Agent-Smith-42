@@ -5,15 +5,11 @@ from mcp.shared.exceptions import MCPError
 
 from sandbox.models.execution_types import TransportData, TransportType
 from sandbox.sandbox import Sandbox
-# from sandbox.models import TransportType
 from sandbox.sandbox_config_parser import SandboxConfigManager
-# from mcp_serveur import MCPStdioClient  # adapt when server will be creat
 
 
 def main() -> None:
     try:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
         parser = argparse.ArgumentParser()
         parser.add_argument(
             "sandbox_config_file",
@@ -32,6 +28,8 @@ def main() -> None:
         args = parser.parse_args()
 
         if args.mcp_stdio:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
             transport = TransportData(
                 TransportType.STDIO,
                 args.mcp_stdio
@@ -42,6 +40,8 @@ def main() -> None:
             loop.run_until_complete(sandbox.setup(transport))
             sandbox.interactive()
         elif args.mcp_server:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
             transport = TransportData(
                 TransportType.HTTP,
                 args.mcp_server
@@ -55,7 +55,7 @@ def main() -> None:
             config_manager = SandboxConfigManager(args.sandbox_config_file)
             sandbox_config = config_manager.get_config()
             sandbox = Sandbox(sandbox_config)
-            loop.run_until_complete(sandbox.setup(None))
+            sandbox.restrict_env = sandbox._create_restricted_env()
             sandbox.interactive()
     except MCPError as e:
         print(f"[SERVER ERROR] {e}")

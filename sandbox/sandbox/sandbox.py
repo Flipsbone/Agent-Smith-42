@@ -10,7 +10,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from types import ModuleType
 from typing import Any
 
-# from fastmcp.client.client import CallToolResult
+from mcp.types import Tool
+
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
 from sandbox.memory_and_timeout import _on_timeout, memory_limit
@@ -27,25 +28,22 @@ class Sandbox:
         self.env_config = config
         self.finished: bool = False
         self.tools_docs: dict[str, str] = {}
-        self.raw_tools: list[dict[str, Any]] | None = []
+        self.raw_tools: list[Tool] = []
+        self.transport: TransportData | None = None
 
     async def setup(
         self,
         transport: TransportData | None,
     ) -> None:
+        self.transport = transport
         if transport:
             self.mcp_client = McpClient(transport)
-            cleaner = Transformator(await self.mcp_client.get_tools())
-            self.clean_tools = cleaner.get_clean_tools()
-            self.raw_tools = cleaner.tools
-        else:
-            self.raw_tools = None
+            self.raw_tools = await self.mcp_client.get_tools()
+            self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
+            self.callable_tools = [
+                tool.model_dump() for tool in self.raw_tools
+            ]
         self.restrict_env: dict[str, object] = self._create_restricted_env()
-
-    def get_tools_documentation(self) -> str:
-        return "\n".join(
-            f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
-        )
 
     def _create_restricted_env(self) -> dict[str, object]:
         policy = self.env_config.ast_policy
@@ -65,14 +63,14 @@ class Sandbox:
         }
         for dunder in policy.allowed_dunders:
             env[dunder] = dunder
-        if self.raw_tools:
-            self._register_tools(env, self.raw_tools)
+        if self.transport:
+            self._register_tools(env)
         return env
 
     def _register_tools(
-        self, env: dict[str, object], tools: list[Any]
+        self, env: dict[str, object]
     ) -> None:
-        for each_tool in tools:
+        for each_tool in self.callable_tools:
             self._add_tool(env, each_tool)
 
     def _add_tool(self, env: dict[str, object], tool: dict[str, Any]) -> None:
