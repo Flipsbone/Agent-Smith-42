@@ -1,10 +1,36 @@
 import argparse
-import re
 import subprocess
 import sys
 
 from fastmcp import FastMCP
 
+
+MAX_LINE_LEN = 150
+MAX_N_LINE_RESULT = 200
+
+
+def _format_output(output: str) -> str:
+    lines: list[str] = []
+
+    for line in output.splitlines():        
+        parts = line.split(':', 2)
+        if len(parts) != 3:
+            continue
+
+        if len(lines) == MAX_N_LINE_RESULT:
+            lines.append(f"... truncated at {MAX_N_LINE_RESULT} matches, "
+                         "refine your pattern or file_pattern")
+            break
+
+        path, num, content = parts
+        text = content.strip()
+
+        if len(text) > MAX_LINE_LEN:
+            text = text[:MAX_LINE_LEN] + '...'
+
+        lines.append(f"{path}:{num} {text}")
+
+    return '\n'.join(lines) or "No matches found"
 
 class McpHost:
     def __init__(self, port: int):
@@ -77,12 +103,18 @@ class McpHost:
         /absolute/path_to_other_file.py:<line_number> <line_content>
         ...
         """
-        try:
-            re.compile(pattern)
-            re.compile(file_pattern)
 
+        cmd = [
+            "docker", "exec", self.container_id, "rg",
+            "--no-heading", "--color=never", "--line-number",
+            f"--glob={file_pattern}", f"--regexp={pattern}",
+            self.root_directory
+        ]
+  
+        try:
             result = subprocess.run(
-                f"rg --no-heading -n {pattern} {file_pattern}",
+                args=cmd,
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=30
@@ -94,11 +126,15 @@ class McpHost:
                 case 1:
                     return "No matches found"
                 case 2:
-                    return f"Search error: {result.stderr.strip()}"
+                    return f"Search error: {result.stderr}"
+                case _:
+                    err = result.stderr.strip() or "no error message"
+                    return f"Search error (code {result.returncode}): {err}"
 
-        except re.error as e:
-            return e.msg
-        except 
+        except subprocess.TimeoutExpired:
+            return "Search error: timeout, refine your pattern or file_pattern"
+        except FileNotFoundError:
+            return "Search error: docker or rg not found"
             
     def search_function_or_class_definition_in_code(self, name) -> str:
         """
