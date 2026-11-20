@@ -116,11 +116,6 @@ class MCPServer:
         except BaseException as e:
             return str(e)
 
-# def search_code(pattern, file_pattern):
-
-# def search_function_or_class_definition_in_code(name):
-
-# def find_references(name, filepath, line):
     def search_code(self, pattern: str, file_pattern: str = "*") -> str:
         cmd = [
             "rg",
