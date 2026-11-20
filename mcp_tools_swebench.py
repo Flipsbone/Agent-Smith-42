@@ -1,4 +1,5 @@
 import argparse
+import re
 import subprocess
 import sys
 
@@ -17,6 +18,13 @@ class McpHost:
             self.server.run(transport="http", port=port)
 
     def read_file(self, filepath: str, start_line: int, end_line: int) -> str:
+        """
+        Read the content of a file with line numbers.
+        The output format must be similar to cat -n:
+        <line_number>: <line_content>
+        <line_number>: <line_content>
+        ...
+        """
         try:
             proc = subprocess.run(
                 f"cat -n {filepath}",
@@ -34,6 +42,7 @@ class McpHost:
             return str(e)
 
     def edit_file(self, filepath: str, old_str: str, new_str: str) -> str:
+        """Replace an exact string in a file with a new string."""
         try:
             with open(filepath, "r", encoding="utf-8") as f:
                 content = f.read()
@@ -47,6 +56,7 @@ class McpHost:
             return str(e)
 
     def list_files(self, directory: str, pattern: str) -> str:
+        """List files in a directory matching a given pattern."""
         try:
             proc = subprocess.run(
                 f"ls {directory} {pattern}",
@@ -58,6 +68,69 @@ class McpHost:
             return proc.stdout.strip()
         except BaseException as e:
             return str(e)
+
+    def search_code(self, pattern: str, file_pattern: str = "*") -> str:
+        """
+        Perform a grep-like search in the codebase.
+        The output must follow this format:
+        /absolute/path_to_file.py:<line_number> <line_content>
+        /absolute/path_to_other_file.py:<line_number> <line_content>
+        ...
+        """
+        try:
+            re.compile(pattern)
+            re.compile(file_pattern)
+
+            result = subprocess.run(
+                f"rg --no-heading -n {pattern} {file_pattern}",
+                capture_output=True,
+                text=True,
+                timeout=30
+            )
+
+            match result.returncode:
+                case 0:
+                    return _format_output(result.stdout)
+                case 1:
+                    return "No matches found"
+                case 2:
+                    return f"Search error: {result.stderr.strip()}"
+
+        except re.error as e:
+            return e.msg
+        except 
+            
+    def search_function_or_class_definition_in_code(self, name) -> str:
+        """
+        Find the definition of a function or a class.
+        The output format must be similar to search_code format.
+        """
+        ...
+
+    def find_references(self, name, filepath, line) -> str:
+        """
+        Find all usages of a symbol (function or class).
+        The output format must be similar to search_code format.
+        """
+        ...
+
+    def run_tests(self, ) -> str:
+        """Execute the evaluation script."""
+        ...
+
+    def get_patch(self, ) -> str:
+        """
+        Retrieve the unified git diff of all changes made to the repository, 
+        depending on the implementation.
+        """
+        ...
+
+    def run_command(self, command, workdir) -> str:
+        """
+        Execute a shell command in the specified working directory.
+        Returns the command’s stdout, stderr, and exit code.
+        """
+        ...
 
 
 if __name__ == "__main__":
