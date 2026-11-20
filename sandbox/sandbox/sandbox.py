@@ -30,6 +30,7 @@ class Sandbox:
         self.tools_docs: dict[str, str] = {}
         self.raw_tools: list[Tool] = []
         self.transport: TransportData | None = None
+        self.solution: str = ""
 
     async def setup(
         self,
