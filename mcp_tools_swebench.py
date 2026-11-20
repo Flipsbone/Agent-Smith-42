@@ -1,44 +1,53 @@
 import argparse
-import re
+import os
 import subprocess
 import sys
 
-from fastmcp import FastMCP, @mcp.tool
-
+from fastmcp import FastMCP
 
 MAX_LINE_LEN = 150
 MAX_N_LINE_RESULT = 200
-
+RUN_PARAMETER = {
+    "text": True,
+    "capture_output": True,
+    "shell": True,
+    "timeout": 30
+}
 
 def _format_output(output: str) -> str:
     lines: list[str] = []
 
-    for line in output.splitlines():        
-        parts = line.split(':', 2)
+    for line in output.splitlines():
+        parts = line.split(":", 2)
         if len(parts) != 3:
             continue
 
         if len(lines) == MAX_N_LINE_RESULT:
-            lines.append(f"... truncated at {MAX_N_LINE_RESULT} matches, "
-                         "refine your pattern or file_pattern")
+            lines.append(
+                f"... truncated at {MAX_N_LINE_RESULT} matches, "
+                "refine your pattern or file_pattern"
+            )
             break
 
         path, num, content = parts
         text = content.strip()
 
         if len(text) > MAX_LINE_LEN:
-            text = text[:MAX_LINE_LEN] + '...'
+            text = text[:MAX_LINE_LEN] + "..."
 
         lines.append(f"{path}:{num} {text}")
 
-    return '\n'.join(lines) or "No matches found"
+    return "\n".join(lines) or "No matches found"
 
 
 class MCPServer:
-    def __init__(self, container_id: str, root: str) -> None:
+    def __init__(self) -> None:
         self.server = FastMCP("MCP Server")
-        self.container_id = container_id
-        self.root = root
+
+        testbed = os.environ.get("TESTBED_PATH")
+        if not testbed:
+            raise RuntimeError("TESTBED_PATH environment variable is not set")
+        self.root = testbed
 
         self.server.add_tool(self.read_file)
         self.server.add_tool(self.edit_file)
@@ -46,6 +55,8 @@ class MCPServer:
         self.server.add_tool(self.search_code)
         self.server.add_tool(self.search_function_or_class_definition_in_code)
         self.server.add_tool(self.find_references)
+        self.server.add_tool(self.run_tests)
+        self.server.add_tool(self.run_command)
 
     def run(self, port: int) -> None:
         if port == -1:
@@ -67,7 +78,7 @@ class MCPServer:
                 capture_output=True,
                 check=True,
                 shell=True,
-                text=True
+                text=True,
             )
             temp = proc.stdout.split("\n")[start_line:end_line]
             output: str = ""
@@ -99,74 +110,43 @@ class MCPServer:
                 capture_output=True,
                 check=True,
                 shell=True,
-                text=True
+                text=True,
             )
             return proc.stdout.strip()
         except BaseException as e:
             return str(e)
 
     def search_code(self, pattern: str, file_pattern: str = "*") -> str:
-        """
-        Search the codebase for lines matching a regex (grep-like).
-    
-        Args:
-            pattern: Case-sensitive regex, e.g. "def \\w+_handler". Avoid
-                engine-specific features (lookaheads, backreferences).
-            file_pattern: Glob (not a regex) to filter files, e.g. "*.py" or
-                "src/**/*.ts". Defaults to "*" (all files).
-    
-        Returns:
-            One match per line:
-                /absolute/path_to_file.py:<line_number> <line_content>
-            Lines are cut at 150 characters and output at 200 matches (a final
-            line then asks you to refine the search).
-            Returns "No matches found" or "Search error: ..." otherwise.
-            Gitignored, hidden and binary files are skipped.
-        """
         cmd = [
-            "docker", "exec", self.container_id,
-            "rg", "--no-heading", "--color=never", "--line-number",# for format
-            f"--regexp={pattern}", f"--glob={file_pattern}",
-            self.root
+            "rg",
+            "--no-heading",
+            "--color=never",
+            "--line-number",
+            f"--regexp={pattern}",
+            f"--glob={file_pattern}",
+            self.root,
         ]
-  
-        try:
-            result = subprocess.run(
-                args=cmd,
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=30
-            )
 
-            match result.returncode:
-                case 0:
-                    return _format_output(result.stdout)
-                case 1:
-                    return "No matches found"
-                case 2:
-                    return f"Search error: {result.stderr}"
-                case _:
-                    err = result.stderr.strip() or "no error message"
-                    return f"Search error (code {result.returncode}): {err}"
+        try:
+            process = subprocess.run(cmd, check=False, **RUN_PARAMETER)
 
         except subprocess.TimeoutExpired:
             return "Search error: timeout, refine your pattern or file_pattern"
         except FileNotFoundError:
             return "Search error: docker or rg not found"
 
+        match process.returncode:
+            case 0:
+                return _format_output(process.stdout)
+            case 1:
+                return "No matches found"
+            case 2:
+                return f"Search error: {process.stderr}"
+            case _:
+                err = process.stderr.strip() or "no error message"
+                return f"Search error (code {process.returncode}): {err}"
+
     def search_function_or_class_definition_in_code(self, name: str) -> str:
-        """
-        Find where a Python function, method or class is defined.
-        
-        Args:
-            name: Exact name (no parentheses or module path), e.g. "parse_config".
-        
-        Returns:
-            Same format as search_code. Only `def`, `async def` and `class`
-            lines in .py files are matched: use search_code to find usages,
-            imports, or assignments such as `name = lambda ...`.
-        """
         if not name.isidentifier():
             return "Search error: name must be a valid Python identifier"
 
@@ -174,78 +154,87 @@ class MCPServer:
         return self.search_code(regex, "*.py")
 
     def find_references(self, name: str, filepath: str, line: int) -> str:
-        """
-        Find usages of a Python function or class by name (grep-like, approximate).
-    
-        Args:
-            name: Exact symbol name, e.g. "parse_config" (no parentheses or
-                module path).
-            filepath: Absolute path of the file where the symbol is defined, as
-                returned by search_function_or_class_definition_in_code.
-            line: 1-based line number of that definition.
-    
-        Returns:
-            One match per line:
-                /absolute/path_to_file.py:<line_number> <line_content>
-            The definition line itself is excluded. Only .py files are searched,
-            and matching is textual: homonyms, comments and strings may appear.
-            Lines are cut at 150 characters and output at 200 matches.
-            Returns "No matches found" or "Search error: ..." otherwise.
-        """
         if not name.isidentifier():
             return "Search error: name must be a valid Python identifier"
         if line < 1:
-            return f"Search error: line must be a positive integer, got {line}"
-    
+            return "Search error: line must be a positive integer"
+
         cmd = [
-            "docker", "exec", self.container_id, "rg",
-            "--no-heading", "--color=never", "--line-number",
+            "rg",
+            "--no-heading",
+            "--color=never",
+            "--line-number",
             "--fixed-strings",  # literal search, not a regex
-            "--word-regexp",    # whole word, like \bword\b
-            "--glob=*.py", f"--regexp={name}",
+            "--word-regexp",  # whole word, like \bword\b
+            "--glob=*.py",
+            f"--regexp={name}",
             self.root,
         ]
-    
+
         try:
-            result = subprocess.run(
-                cmd, check=False, capture_output=True, text=True, timeout=30
-            )
+            process = subprocess.run(cmd, check=False, **RUN_PARAMETER)
+
         except subprocess.TimeoutExpired:
             return "Search error: timeout"
         except FileNotFoundError:
             return "Search error: docker not found on host"
-    
-        match result.returncode:
+
+        match process.returncode:
             case 0:
                 definition_prefix = f"{filepath}:{line}:"
                 lines = [
-                    l for l in result.stdout.splitlines()
+                    l
+                    for l in process.stdout.splitlines()
                     if not l.startswith(definition_prefix)
                 ]
                 return _format_output("\n".join(lines))
             case 1:
                 return "No matches found"
+            case 2:
+                return f"Search error: {process.stderr}"
             case _:
-                err = result.stderr.strip() or "no error message"
-                return f"Search error (code {result.returncode}): {err}"
+                err = process.stderr.strip() or "no error message"
+                return f"Search error (code {process.returncode}): {err}"
 
     def run_tests(self) -> str:
         """Execute the evaluation script."""
-        ...
 
     def get_patch(self) -> str:
         """
-        Retrieve the unified git diff of all changes made to the repository, 
+        Retrieve the unified git diff of all changes made to the repository,
         depending on the implementation.
         """
-        ...
+        cmd = "git --no-pager diff ."
+        try:
+            process = subprocess.run(cmd, check=False, **RUN_PARAMETER)
 
-    def run_command(self, command, workdir) -> str:
+        except subprocess.TimeoutExpired:
+            return "Search error: timeout"
+
+        match process.returncode:
+            case 0:
+                return process.stdout
+            case 1:
+                return "No matches found"
+            case 2:
+                return f"Search error: {process.stderr}"
+            case _:
+                err = process.stderr.strip() or "no error message"
+                return f"Search error (code {process.returncode}): {err}"
+
+    def run_command(self, command: str, workdir: str) -> tuple[str, str, int]:
         """
         Execute a shell command in the specified working directory.
         Returns the command’s stdout, stderr, and exit code.
         """
-        ...
+        cmd = [command, workdir]
+        try:
+            process = subprocess.run(cmd, check=False, **RUN_PARAMETER)
+
+        except subprocess.TimeoutExpired:
+            return '', "Search error: timeout", 2
+
+        return process.stdout, process.stderr, process.returncode
 
 
 if __name__ == "__main__":
