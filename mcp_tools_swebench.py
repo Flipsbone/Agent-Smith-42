@@ -3,7 +3,7 @@ import re
 import subprocess
 import sys
 
-from fastmcp import FastMCP
+from fastmcp import FastMCP, @mcp.tool
 
 
 MAX_LINE_LEN = 150
@@ -33,12 +33,21 @@ def _format_output(output: str) -> str:
 
     return '\n'.join(lines) or "No matches found"
 
-class McpHost:
-    def __init__(self, port: int):
+
+class MCPServer:
+    def __init__(self, container_id: str, root: str) -> None:
         self.server = FastMCP("MCP Server")
+        self.container_id = container_id
+        self.root = root
+
         self.server.add_tool(self.read_file)
         self.server.add_tool(self.edit_file)
         self.server.add_tool(self.list_files)
+        self.server.add_tool(self.search_code)
+        self.server.add_tool(self.search_function_or_class_definition_in_code)
+        self.server.add_tool(self.find_references)
+
+    def run(self, port: int) -> None:
         if port == -1:
             self.server.run()
         else:
@@ -115,10 +124,10 @@ class McpHost:
             Gitignored, hidden and binary files are skipped.
         """
         cmd = [
-            "docker", "exec", self.container_id, "rg",
-            "--no-heading", "--color=never", "--line-number",
-            f"--glob={file_pattern}", f"--regexp={pattern}",
-            self.root_directory
+            "docker", "exec", self.container_id,
+            "rg", "--no-heading", "--color=never", "--line-number",# for format
+            f"--regexp={pattern}", f"--glob={file_pattern}",
+            self.root
         ]
   
         try:
@@ -145,7 +154,7 @@ class McpHost:
             return "Search error: timeout, refine your pattern or file_pattern"
         except FileNotFoundError:
             return "Search error: docker or rg not found"
-            
+
     def search_function_or_class_definition_in_code(self, name: str) -> str:
         """
         Find where a Python function, method or class is defined.
@@ -164,18 +173,67 @@ class McpHost:
         regex = rf"^\s*(async\s+def|def|class)\s+{name}\b"
         return self.search_code(regex, "*.py")
 
-    def find_references(self, name, filepath, line) -> str:
+    def find_references(self, name: str, filepath: str, line: int) -> str:
         """
-        Find all usages of a symbol (function or class).
-        The output format must be similar to search_code format.
+        Find usages of a Python function or class by name (grep-like, approximate).
+    
+        Args:
+            name: Exact symbol name, e.g. "parse_config" (no parentheses or
+                module path).
+            filepath: Absolute path of the file where the symbol is defined, as
+                returned by search_function_or_class_definition_in_code.
+            line: 1-based line number of that definition.
+    
+        Returns:
+            One match per line:
+                /absolute/path_to_file.py:<line_number> <line_content>
+            The definition line itself is excluded. Only .py files are searched,
+            and matching is textual: homonyms, comments and strings may appear.
+            Lines are cut at 150 characters and output at 200 matches.
+            Returns "No matches found" or "Search error: ..." otherwise.
         """
-        ...
+        if not name.isidentifier():
+            return "Search error: name must be a valid Python identifier"
+        if line < 1:
+            return f"Search error: line must be a positive integer, got {line}"
+    
+        cmd = [
+            "docker", "exec", self.container_id, "rg",
+            "--no-heading", "--color=never", "--line-number",
+            "--fixed-strings",  # literal search, not a regex
+            "--word-regexp",    # whole word, like \bword\b
+            "--glob=*.py", f"--regexp={name}",
+            self.root,
+        ]
+    
+        try:
+            result = subprocess.run(
+                cmd, check=False, capture_output=True, text=True, timeout=30
+            )
+        except subprocess.TimeoutExpired:
+            return "Search error: timeout"
+        except FileNotFoundError:
+            return "Search error: docker not found on host"
+    
+        match result.returncode:
+            case 0:
+                definition_prefix = f"{filepath}:{line}:"
+                lines = [
+                    l for l in result.stdout.splitlines()
+                    if not l.startswith(definition_prefix)
+                ]
+                return _format_output("\n".join(lines))
+            case 1:
+                return "No matches found"
+            case _:
+                err = result.stderr.strip() or "no error message"
+                return f"Search error (code {result.returncode}): {err}"
 
-    def run_tests(self, ) -> str:
+    def run_tests(self) -> str:
         """Execute the evaluation script."""
         ...
 
-    def get_patch(self, ) -> str:
+    def get_patch(self) -> str:
         """
         Retrieve the unified git diff of all changes made to the repository, 
         depending on the implementation.
@@ -205,12 +263,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.port is None:
-            McpHost(-1)
+            MCPServer().run(-1)
         else:
             if args.port < 0:
                 print("What are you trying to do")
                 sys.exit()
-            McpHost(args.port)
+            MCPServer(args.port)
     except KeyboardInterrupt:
         print("[INFO]: KeyboardInterrupt")
     except BaseException as e:

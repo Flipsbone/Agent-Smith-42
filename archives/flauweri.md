@@ -191,3 +191,8 @@ Dans create(...) : model, messages, temperature, max_tokens (ou max_completion_t
         from pprint import pprint
         pprint([m.model_dump() for m in self.history], width=100, sort_dicts=False)
 
+
+1. Le nom échappé
+
+C’est le nom dont les caractères spéciaux de regex ont été neutralisés par un antislash, pour qu’ils soient cherchés comme du texte ordinaire. C’est ce que fait re.escape (vu plus haut).
+

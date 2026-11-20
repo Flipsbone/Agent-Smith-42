@@ -5,7 +5,7 @@ import sys
 from fastmcp import FastMCP
 
 
-class McpHost:
+class MCPServer:
 
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
@@ -50,12 +50,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.port is None:
-            McpHost(-1)
+            MCPServer(-1)
         else:
             if args.port < 0:
                 print("What are you trying to do")
                 sys.exit()
-            McpHost(args.port)
+            MCPServer(args.port)
     except KeyboardInterrupt:
         print("[INFO]: KeyboardInterrupt")
     except BaseException as e:
