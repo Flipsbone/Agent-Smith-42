@@ -22,7 +22,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     benchmark = "swebench"
     code: str = ""
     solution: str = ""
-    status: Status = Status.NEW_LOOP
+    status: Status = Status.NEUTRAL
 
     def __init__(
         self,
@@ -76,7 +76,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
         #     self.set_status(Status.NO_ANSWER)
 
     def extracting(self) -> None:
-        if self.status != Status.NEW_LOOP:
+        if self.status != Status.NEUTRAL:
             return
 
         raw_extracted_code = self.extractor.extract_code(self.raw_text)

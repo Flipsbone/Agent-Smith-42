@@ -32,7 +32,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         self.raw_text: str = ""
         self.code: str = ""
         self.index: int = 0
-        self.status: Status = Status.NEW_LOOP
+        self.status: Status = Status.NEUTRAL
 
     @property
     def task_id(self) -> str:
@@ -80,7 +80,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         self.raw_text = raw_text
 
     def extracting(self) -> None:
-        if self.status != Status.NEW_LOOP:
+        if self.status != Status.NEUTRAL:
             return
 
         raw_extracted_code = self.extractor.extract_code(self.raw_text)
@@ -93,7 +93,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             self.code = self.extractor.clean_code(raw_extracted_code)
 
     def acting(self) -> None:
-        if self.status != Status.NEW_LOOP:
+        if self.status != Status.NEUTRAL:
             return
 
         self.exec_result = self.sandbox.execute(self.code)
@@ -157,6 +157,6 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
-            case Status.NEW_LOOP:
+            case Status.NEUTRAL:
                 msg = Writer.assert_passed(self.code)
                 self._update_history(clean_code_msg, msg)
