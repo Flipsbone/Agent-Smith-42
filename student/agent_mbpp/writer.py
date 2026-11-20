@@ -9,7 +9,7 @@ class AgentMsg(Enum):
 
 
 class Writer:
-    MAX_CHARS = 2000
+    # MAX_CHARS = 2000
 
     @classmethod
     def system(cls, tools_doc: str) -> TextMessage:
@@ -66,8 +66,8 @@ class Writer:
             Role.USER,
             "[EXECUTION CRASH] Your Python code crashed during execution.\n"
             f"Previous Code:\n{cls.code_block(code)}\n"
-            f"Stderr:\n{cls._tail(stderr)}\n"
-            f"Stdout:\n{cls._tail(stdout)}\n"
+            f"Stderr:\n{stderr}\n"
+            f"Stdout:\n{stdout}\n"
             "Fix `code` and run "
             "`print(run_tests(code=code, test_list=...))`."
         )
@@ -79,7 +79,7 @@ class Writer:
             "[TEST FAILURE] Your code failed an assertion test.\n"
             f"Previous Code:\n{cls.code_block(code)}\n"
             f"Failed Test:\n{test}\n"
-            f"Traceback / Error:\n{cls._tail(stderr)}\n"
+            f"Traceback / Error:\n{stderr}\n"
             "Action Required: Fix the logic and write the updated "
             "```python ... ``` code block immediately first."
         )
@@ -112,8 +112,8 @@ class Writer:
     def _final_answer_block(cls, code: str) -> str:
         return cls.code_block(f"final_answer({code!r})")
 
-    @classmethod
-    def _tail(cls, text: str) -> str:
-        if len(text) <= cls.MAX_CHARS:
-            return text
-        return "...[truncated]...\n" + text[-cls.MAX_CHARS:]
+    # @classmethod
+    # def _tail(cls, text: str) -> str:
+    #     if len(text) <= cls.MAX_CHARS:
+    #         return text
+    #     return "...[truncated]...\n" + text[-cls.MAX_CHARS:]

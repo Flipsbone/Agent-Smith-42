@@ -102,7 +102,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             f"stderr: {self.exec_result.stderr!r}"
         )
 
-        if self.sandbox.finished:
+        if self.sandbox.solution:
             logger.info("final_answer called, stopping loop")
             self.solution = self.sandbox.solution
             self.set_status(Status.FINISHED)

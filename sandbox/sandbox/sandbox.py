@@ -134,7 +134,6 @@ class Sandbox:
 
     def _final_answer(self, final_code: str) -> None:
         self.solution = final_code
-        self.finished = True
 
     def interactive(self) -> None:
         while True:
@@ -158,7 +157,6 @@ class Sandbox:
 
     def execute(self, code: str) -> ExecutionResult:
         self.solution = ''
-        self.finished = False
 
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
