@@ -97,11 +97,21 @@ class McpHost:
 
     def search_code(self, pattern: str, file_pattern: str = "*") -> str:
         """
-        Perform a grep-like search in the codebase.
-        The output must follow this format:
-        /absolute/path_to_file.py:<line_number> <line_content>
-        /absolute/path_to_other_file.py:<line_number> <line_content>
-        ...
+        Search the codebase for lines matching a regex (grep-like).
+    
+        Args:
+            pattern: Case-sensitive regex, e.g. "def \\w+_handler". Avoid
+                engine-specific features (lookaheads, backreferences).
+            file_pattern: Glob (not a regex) to filter files, e.g. "*.py" or
+                "src/**/*.ts". Defaults to "*" (all files).
+    
+        Returns:
+            One match per line:
+                /absolute/path_to_file.py:<line_number> <line_content>
+            Lines are cut at 150 characters and output at 200 matches (a final
+            line then asks you to refine the search).
+            Returns "No matches found" or "Search error: ..." otherwise.
+            Gitignored, hidden and binary files are skipped.
         """
 
         cmd = [
