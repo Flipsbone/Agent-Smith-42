@@ -77,7 +77,7 @@ class Agent(ABC, Generic[TaskInputT]):
         self.history.append(user_msg)
 
     def set_status(self, status: Status) -> None:
-        if self.status == Status.NEW_LOOP or status == Status.NEW_LOOP:
+        if self.status == Status.NEUTRAL or status == Status.NEUTRAL:
             self.status = status
 
     def save_solution(self, solution: SolutionOutput) -> None:
@@ -115,7 +115,7 @@ class Agent(ABC, Generic[TaskInputT]):
 
     def run(self, task: TaskInputT) -> None:
         self.index = 0
-        self.status = Status.NEW_LOOP
+        self.status = Status.NEUTRAL
         self.solution = ""
         self.stderr = ""
         self.start_time = time.time()
@@ -124,7 +124,7 @@ class Agent(ABC, Generic[TaskInputT]):
 
         try:
             while self.index < self.max_iterations:
-                self.set_status(Status.NEW_LOOP)
+                self.set_status(Status.NEUTRAL)
 
                 self.thought()
 
