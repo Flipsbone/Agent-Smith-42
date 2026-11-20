@@ -1,5 +1,4 @@
 import logging
-import time
 
 from agent_common import (
     Agent,
@@ -58,7 +57,6 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             Writer.task(task),
         ]
         self.task = task
-        self.start_time = time.perf_counter()
 
     def thought(self) -> None:
         self.raw_text = ""
@@ -99,11 +97,20 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             return
 
         self.exec_result = self.sandbox.execute(self.code)
+        logger.info(
+            f"Sandbox stdout: {self.exec_result.stdout!r} | "
+            f"stderr: {self.exec_result.stderr!r}"
+        )
+
+        if self.sandbox.solution:
+            logger.info("final_answer called, stopping loop")
+            self.solution = self.sandbox.solution
+            self.set_status(Status.FINISHED)
+            return
 
         if self.validated_code:
-            if not self.sandbox.finished:
-                logger.info("final_answer was not called")
-                self.set_status(Status.NO_OUTPUT)
+            logger.info("final_answer was not called")
+            self.set_status(Status.NO_OUTPUT)
             return
 
         if self.exec_result.stderr:
@@ -112,12 +119,14 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             self.last_code = self.code
             return
 
-        if not self.sandbox.finished:
-            logger.info("All asserts passed; requesting final_answer call")
-            self.validated_code = self.code
-            self.last_code = self.code
+        logger.info("All asserts passed; requesting final_answer call")
+        self.validated_code = self.code
+        self.last_code = self.code
 
     def observation(self) -> None:
+        if self.status == Status.FINISHED:
+            return
+
         assistant_reply = (
             self.raw_text
             if self.status != Status.NO_ANSWER
@@ -150,8 +159,4 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NEW_LOOP:
                 msg = Writer.assert_passed(self.code)
-                self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
-
-            case Status.LLM_ERROR:
-                pass
