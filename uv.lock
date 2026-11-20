@@ -39,6 +39,7 @@ dependencies = [
     { name = "dotenv" },
     { name = "fastmcp" },
     { name = "flake8" },
+    { name = "json-schema-to-pydantic" },
     { name = "mypy" },
     { name = "openai" },
     { name = "pydantic" },
@@ -56,6 +57,7 @@ requires-dist = [
     { name = "dotenv", specifier = ">=0.9.9" },
     { name = "fastmcp", specifier = ">=4.1.8" },
     { name = "flake8", specifier = ">=7.4.1" },
+    { name = "json-schema-to-pydantic", specifier = ">=0.5.0" },
     { name = "mypy", specifier = ">=2.4.0" },
     { name = "openai", specifier = ">=3.50.0" },
     { name = "pydantic", specifier = ">=2.14.1" },
@@ -600,6 +602,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/bd/15/48ff246732232d35ee234228def22b52455fcc55577f06146602399a29b0/joserfc-1.7.7.tar.gz", hash = "sha256:471d0fd12a5a0d1c0942de280f39efe6f597878315033270b504d4d006d25510", size = 237446, upload-time = "2026-10-19T00:30:29.974Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/df/9f/934db284aa22f37af59708e382903860d4b81329c137b1b0ed2745daeb65/joserfc-1.7.7-py3-none-any.whl", hash = "sha256:06979cfbab78bc802f14c0358f32969826cc26720e13cb38926ffdc86bc0cb2c", size = 71758, upload-time = "2026-10-19T00:30:28.498Z" },
+]
+
+[[package]]
+name = "json-schema-to-pydantic"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6c/e2/5c5263ead9368da59121c83ab7a47f9206f70ba1c81d89084bfbe804e851/json_schema_to_pydantic-0.5.0.tar.gz", hash = "sha256:fb115538fe32d28e5689632d0b61da8a4135bbe994313869372a57a3d0aa2cc9", size = 54977, upload-time = "2026-10-21T08:25:31.36Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3a/b3/c82dbd4872634405a07c281dd51b7bb175b4a762937f65ea0e4635da212b/json_schema_to_pydantic-0.5.0-py3-none-any.whl", hash = "sha256:c484aa2a0f05ac22bc1866762bdaf563faa13f7641ba59e89fb73ff7cb460a27", size = 18302, upload-time = "2026-10-21T08:25:30.093Z" },
 ]
 
 [[package]]

@@ -50,11 +50,11 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         )
 
     def get_system_prompt(self) -> str:
-        return Writer.system(self.sandbox.get_tools_documentation()).content
+        return Writer.system(self.sandbox.clean_tools).content
 
     def initialize(self, task: MBPPTaskInput) -> None:
         self.history = [
-            Writer.system(self.sandbox.get_tools_documentation()),
+            Writer.system(self.sandbox.clean_tools),
             Writer.task(task),
         ]
         self.task = task
