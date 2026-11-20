@@ -1,4 +1,5 @@
 import argparse
+import re
 import subprocess
 import sys
 
@@ -113,7 +114,6 @@ class McpHost:
             Returns "No matches found" or "Search error: ..." otherwise.
             Gitignored, hidden and binary files are skipped.
         """
-
         cmd = [
             "docker", "exec", self.container_id, "rg",
             "--no-heading", "--color=never", "--line-number",
@@ -146,12 +146,23 @@ class McpHost:
         except FileNotFoundError:
             return "Search error: docker or rg not found"
             
-    def search_function_or_class_definition_in_code(self, name) -> str:
+    def search_function_or_class_definition_in_code(self, name: str) -> str:
         """
-        Find the definition of a function or a class.
-        The output format must be similar to search_code format.
+        Find where a Python function, method or class is defined.
+        
+        Args:
+            name: Exact name (no parentheses or module path), e.g. "parse_config".
+        
+        Returns:
+            Same format as search_code. Only `def`, `async def` and `class`
+            lines in .py files are matched: use search_code to find usages,
+            imports, or assignments such as `name = lambda ...`.
         """
-        ...
+        if not name.isidentifier():
+            return "Search error: name must be a valid Python identifier"
+
+        regex = rf"^\s*(async\s+def|def|class)\s+{name}\b"
+        return self.search_code(regex, "*.py")
 
     def find_references(self, name, filepath, line) -> str:
         """
