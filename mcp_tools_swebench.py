@@ -55,15 +55,15 @@ class MCPServer:
 
         return "\n".join(lines) or "No matches found"
 
-    def _get_run_parameter(self, cmd: list[str]) -> dict[str, Any]:
+    def _get_run_parameter(self) -> dict[str, Any]:
         return {
-            "args": cmd,
-            "cwd": self.root,
-            "encoding": "utf-8",
             "text": True,
             "capture_output": True,
             "shell": False,
+            "check": False,
             "timeout": 30,
+            "cwd": self.root,
+            "encoding": "utf-8"
         }
 
     def run(self, port: int) -> None:
@@ -83,9 +83,14 @@ class MCPServer:
         <line_number>: <line_content>
         ...
         """
-        cmd = ["cat", "--number", filepath]
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            proc = subprocess.run(
+                f"cat -n {filepath}",
+                capture_output=True,
+                check=True,
+                shell=True,
+                text=True,
+            )
             temp = proc.stdout.split("\n")[start_line:end_line]
             output: str = ""
             for elt in temp:
@@ -112,7 +117,13 @@ class MCPServer:
         """List files in a directory matching a given pattern."""
         cmd = ["ls", directory, pattern]
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                check=True,
+                shell=False,
+                text=True,
+            )
             return proc.stdout.strip()
         except Exception as e:
             return str(e)
@@ -129,23 +140,23 @@ class MCPServer:
         ]
 
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            process = subprocess.run(cmd, **self._get_run_parameter())
 
         except subprocess.TimeoutExpired:
             return "Search error: timeout, refine your pattern or file_pattern"
         except FileNotFoundError:
             return "Search error: docker or rg not found"
 
-        match proc.returncode:
+        match process.returncode:
             case 0:
-                return self._format_output(proc.stdout)
+                return self._format_output(process.stdout)
             case 1:
                 return "No matches found"
             case 2:
-                return f"Search error: {proc.stderr}"
+                return f"Search error: {process.stderr}"
             case _:
-                err = proc.stderr.strip() or "no error message"
-                return f"Search error (code {proc.returncode}): {err}"
+                err = process.stderr.strip() or "no error message"
+                return f"Search error (code {process.returncode}): {err}"
 
     def search_function_or_class_definition_in_code(self, name: str) -> str:
         if not name.isidentifier():
@@ -173,40 +184,40 @@ class MCPServer:
         ]
 
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            process = subprocess.run(cmd, **self._get_run_parameter())
 
         except subprocess.TimeoutExpired:
             return "Search error: timeout"
         except FileNotFoundError:
             return "Search error: docker not found on host"
 
-        match proc.returncode:
+        match process.returncode:
             case 0:
                 definition_prefix = f"{filepath}:{line}:"
                 lines = [
                     ln
-                    for ln in proc.stdout.splitlines()
+                    for ln in process.stdout.splitlines()
                     if not ln.startswith(definition_prefix)
                 ]
                 return self._format_output("\n".join(lines))
             case 1:
                 return "No matches found"
             case 2:
-                return f"Search error: {proc.stderr}"
+                return f"Search error: {process.stderr}"
             case _:
-                err = proc.stderr.strip() or "no error message"
-                return f"Search error (code {proc.returncode}): {err}"
+                err = process.stderr.strip() or "no error message"
+                return f"Search error (code {process.returncode}): {err}"
 
     def run_tests(self) -> str:
         """Execute the evaluation script."""
         cmd = ["bash", "/tmp/eval.sh"]
 
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            process = subprocess.run(cmd, **self._get_run_parameter())
             return (
-                f"Exit code: {proc.returncode}\n\n"
-                f"STDOUT:\n{proc.stdout}\n\n"
-                f"STDERR:\n{proc.stderr}"
+                f"Exit code: {process.returncode}\n\n"
+                f"STDOUT:\n{process.stdout}\n\n"
+                f"STDERR:\n{process.stderr}"
             )
         except subprocess.TimeoutExpired:
             return "Search error: timeout"
@@ -218,23 +229,23 @@ class MCPServer:
         """
         cmd = ["git", "--no-pager", "diff"]
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            process = subprocess.run(cmd, **self._get_run_parameter())
 
         except subprocess.TimeoutExpired:
             return "GetPatchError: timeout"
         except FileNotFoundError:
             return "GetPatchError: no current directory"
 
-        match proc.returncode:
+        match process.returncode:
             case 0:
-                return proc.stdout
+                return process.stdout
             case 1:
                 return "No matches found"
             case 2:
-                return f"GetPatchError: {proc.stderr}"
+                return f"GetPatchError: {process.stderr}"
             case _:
-                err = proc.stderr.strip() or "no error message"
-                return f"GetPatchError (code {proc.returncode}): {err}"
+                err = process.stderr.strip() or "no error message"
+                return f"GetPatchError (code {process.returncode}): {err}"
 
     def run_command(self, command: str, workdir: str) -> str:
         """
@@ -245,16 +256,16 @@ class MCPServer:
         output = {"stdout": '', "stderr": '', "returncode": ''}
 
         try:
-            proc = subprocess.run(**self._get_run_parameter(cmd), check=False)
+            process = subprocess.run(cmd, **self._get_run_parameter())
 
         except subprocess.TimeoutExpired:
             output["stderr"] = "Search error: timeout"
             output["returncode"] = '2'
             return str(output)
 
-        output["stdout"] = proc.stdout
-        output["stderr"] = proc.stderr
-        output["returncode"] = proc.returncode
+        output["stdout"] = process.stdout
+        output["stderr"] = process.stderr
+        output["returncode"] = process.returncode
 
         return str(output)
 
