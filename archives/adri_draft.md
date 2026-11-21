@@ -343,6 +343,9 @@ Un context manager remplace un bloc try ... finally verbeux en encapsulant direc
 
 __enter__(self) : Exécutée au moment où Python entre dans le bloc with
 __exit__(self, exc_type, exc_val, exc_tb) : Exécutée automatiquement dès que Python quitte l'indentation du bloc with (fin normale ou crash sur exception)
+        exc_type: La classe de l'exception levée
+        exc_val: L'instance exacte de l'erreur
+        exc_tb: Traceback
 
 DOCKER 
 
@@ -383,11 +386,36 @@ Dans ce projet, le conteneur Docker doit rester ouvert pendant que l'agent réfl
 
 
 
+
+
+
+
+# COMMANDE POUR SAVOIR SI TOUT EST PROPRE
+docker ps -a --filter "name=agent_swe" 
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+ps aux | grep -E "defunct|docker run|agent_swe" | grep -v grep
+
+
+## Commande Docker
 "-i" (interactive) : Garde l'entrée standard (STDIN) du conteneur ouverte
 "--rm" : Supprime automatiquement le conteneur et son système de fichiers dès qu'il s'arrête, évitant ainsi d'accumuler des conteneurs morts sur la machine.
 "cat" : C'est la commande exécutée à l'intérieur du conteneur au démarrage. Comme cat sans argument attend indéfiniment des données sur son entrée standard (STDIN), cette astuce permet de maintenir le conteneur en vie en arrière-plan tant que stdin reste ouvert.
 
 
-docker ps -a --filter "name=agent_swe" 
-CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
-ps aux | grep -E "defunct|docker run|agent_swe" | grep -v grep
+"sh" : shell
+"-c" : lancer des commande sans cette argument il n excuterai pas de commande
+"cat > /tmp/eval.sh", : lit et redirige
+
+
+Envoi de commande a la sandbox : 
+"docker", "exec", "-i"
+Ouvre un tunnel interactif dans le conteneur déjà démarré. le protocole MCP (stdio) envoie ses requêtes JSON-RPC via stdin et lit les réponses sur stdout.
+"-e", "TESTBED_PATH=/testbed"
+"uv", "run", "--python", "3.10", "--with", "fastmcp"
+uv run s occupe d aller telecharger python et le decompresse dans /root/.local/share/uv/python/ du conteneur
+L'option --with demande à uv de fabriquer un environnement virtuel temporaire. si on relance une seconde fois dans le meme conteneur le cache réutilise le dossier déjà prêt.
+"python", "-u", "/tmp/mcp_server.py"
+lance ton script serveur. Le drapeau -u (unbuffered) force Python à vider immédiatement stdout et stderr à chaque message
+
+
+cmd = docker.get_mcp_command()
