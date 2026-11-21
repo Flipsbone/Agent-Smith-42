@@ -72,7 +72,7 @@ class LLMClient(Client):
             step=len(self.steps) + 1,
             input_tokens=prompt_tokens or 0,
             output_tokens=completion_tokens or 0,
-            request_time_ms=elapsed_t * 1000,
+            request_time_ms=elapsed_t,
             api_url=self.url,
         )
         logger.debug("Step metrics: %s", step.model_dump())
@@ -80,7 +80,7 @@ class LLMClient(Client):
 
     def call_llm(self, messages: list[Message]) -> Message:
 
-        start = time.perf_counter()
+        start = time.time()
 
         while True:
             self.total_requests += 1
@@ -105,6 +105,6 @@ class LLMClient(Client):
             except APIConnectionError as error:
                 raise LLMClientError(f"Network error: {error}") from error
 
-        self._save_step(response, time.perf_counter() - start)
+        self._save_step(response, time.time() - start)
 
         return Message(role=Role.ASSISTANT, content=content)
