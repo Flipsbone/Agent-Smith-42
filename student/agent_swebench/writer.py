@@ -1,4 +1,4 @@
-from agent_common import TextMessage, Role, SWEBenchTaskInput
+from agent_common import Role, SWEBenchTaskInput, TextMessage
 
 
 class Writer:

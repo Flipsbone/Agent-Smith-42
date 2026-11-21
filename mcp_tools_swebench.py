@@ -403,6 +403,8 @@ if __name__ == "__main__":
     #     except OSError as e:
     #         return f"EditFileError: {e}"
 
+    #     msg = f"
+    # edit_file: old_str has been replaced by new_str in {filepath}"
     #    msg = f"edit_file: old_str has been replaced by new_str in {filepath}"
     #     if count > 1:
     #         msg += (
