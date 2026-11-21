@@ -2,6 +2,7 @@ import logging
 import subprocess
 import sys
 import shutil
+import uuid
 from pathlib import Path
 from types import TracebackType
 from agent_common.errors import DockerError
@@ -22,7 +23,7 @@ class SWEBenchDockerManager:
         self.eval_script: str = eval_script
         self.mcp_tools_path: Path = mcp_tools_path
         self.repo: str = repo
-        self.container_name: str = "agent_swe"
+        self.container_name: str = f"agent_swe_{uuid.uuid4().hex[:8]}"
         self._proc: subprocess.Popen[bytes] | None = None
 
     def _image_exists(self) -> bool:
@@ -197,6 +198,12 @@ class SWEBenchDockerManager:
 
     def __enter__(self) -> "SWEBenchDockerManager":
         self.start_container()
+        try:
+            self.copy_eval_script()
+            self.copy_mcp_server()
+        except BaseException:
+            self.stop_container()
+            raise
         return self
 
     def __exit__(
@@ -212,7 +219,7 @@ def main() -> None:
     setup_logging()
     image = (
         "swebench/"
-        "sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13439:latest")
+        "sweb.eval.x86_64.django_1776_django-11066:latest")
     mcp_tools_path = (
         Path(__file__).resolve().parents[2] / "mcp_tools_swebench.py")
     if not mcp_tools_path.is_file():

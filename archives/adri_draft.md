@@ -419,3 +419,19 @@ lance ton script serveur. Le drapeau -u (unbuffered) force Python à vider immé
 
 
 cmd = docker.get_mcp_command()
+
+
+Connect docker to our agent  :
+
+agent_swebench/__main__.py  ──►  run_agent(..., mcp_context=swebench_mcp_context)
+                                       ├──► parse_task() -> SWEBenchTaskInput
+                                       └──► with swebench_mcp_context(task) as mcp_cmd:
+                                                 ├── starts Docker + copies eval.sh & mcp_server.py
+                                                 ├── yields shlex.join(docker.get_mcp_command())
+                                                 ├── create_sandbox(mcp_cmd)  ← STDIO bridges into Docker!
+                                                 └── agent.run(task)
+                                            (exiting `with` always stops the container)
+
+
+important  :
+In Python, if __enter__ raises an exception, __exit__ is not called. If start_container() succeeds and copy_mcp_server() fails, the container would leak unless you stop it on error.
