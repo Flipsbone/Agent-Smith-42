@@ -435,3 +435,21 @@ agent_swebench/__main__.py  ──►  run_agent(..., mcp_context=swebench_mcp_c
 
 important  :
 In Python, if __enter__ raises an exception, __exit__ is not called. If start_container() succeeds and copy_mcp_server() fails, the container would leak unless you stop it on error.
+
+
+SystemExit(143) (et 128 + 15 = 143 pour SIGTERM)
+
+Convention UNIX pour les codes de sortie liés aux signaux : $128 + \text{numéro du signal}$. Comme SIGTERM vaut 15, on obtient 128 + 15 = 143. 
+
+intercepte le signal d'arrêt du système d'exploitation pour forcer ton programme Python à quitter proprement en déclenchant les mécanismes de nettoyage
+
+# 1. Vérifie que le conteneur tourne bien
+docker ps --filter "name=agent_swe"
+
+# 2. Envoie SIGTERM au processus Python de l'agent
+pkill -TERM -f "agent_swebench"
+
+# 2. look log
+receive_response_headers.started
+response_closed.started      <-- Python a déroulé la pile (finally / __exit__) !
+response_closed.complete

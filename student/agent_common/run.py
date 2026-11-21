@@ -2,6 +2,7 @@ import asyncio
 import logging
 import sys
 import shlex
+import signal
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
@@ -44,7 +45,7 @@ def run_agent(
     setup_logging()
     logger = logging.getLogger(__name__)
     client = None
-
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
     try:
         args = parse_arguments(sys.argv[1:])
         task = parse_task(args.task_file, task_model)
@@ -67,6 +68,7 @@ def run_agent(
                     sandbox=sandbox,
                     output_file=args.output,
                 )
+                agent.run(task)
         else:
             sandbox = create_sandbox(f"python {mcp_script}")
             agent = agent_cls(
@@ -75,8 +77,7 @@ def run_agent(
                 sandbox=sandbox,
                 output_file=args.output,
             )
-
-        agent.run(task)
+            agent.run(task)
         return 0
 
     except AgentError as error:

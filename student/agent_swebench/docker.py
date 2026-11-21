@@ -28,7 +28,7 @@ class SWEBenchDockerManager:
 
     def _image_exists(self) -> bool:
         try:
-            logger.info("_Image_exist")
+            logger.info("Image exist")
             result = subprocess.run(
                 [
                     "docker",
@@ -44,7 +44,7 @@ class SWEBenchDockerManager:
     def _download_docker_image(self) -> None:
         if self._image_exists():
             return
-        logger.info("_download_docker_image")
+        logger.info("Download docker image")
         try:
             subprocess.run(
                 [
@@ -60,7 +60,7 @@ class SWEBenchDockerManager:
         if self._proc is not None and self._proc.poll() is None:
             return
         self._download_docker_image()
-        logger.info("_start_container")
+        logger.info("start container")
         try:
             self._proc = subprocess.Popen(
                 [
@@ -90,7 +90,7 @@ class SWEBenchDockerManager:
                 self._proc.stdin is None or
                 self._proc.stdout is None):
             raise DockerError("Container process pipes are not initialized")
-        logger.info("_wait_until_ready")
+        logger.info("Wait until ready")
         try:
             self._proc.stdin.write(b"ready\n")
             self._proc.stdin.flush()
@@ -180,6 +180,7 @@ class SWEBenchDockerManager:
         ]
 
     def stop_container(self) -> None:
+        logger.info("stop container")
         if self._proc is None:
             return
         try:
@@ -235,8 +236,6 @@ def main() -> None:
         with docker:
             logging.info("ready docker")
             logging.info("DOCKER SCRIPT")
-            docker.copy_eval_script()
-            docker.copy_mcp_server()
             # check = subprocess.run(
             #     [
             #       "docker",
