@@ -2,7 +2,7 @@ import asyncio
 
 from fastmcp import Client
 
-from mcp_tools_swebench_ import MCPServer
+from mcp_tools_swebench import MCPServer
 
 EXPECTED_TOOLS = {
     "read_file",

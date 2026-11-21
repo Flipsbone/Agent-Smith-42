@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from mcp_tools_swebench_ import MCPServer
+from mcp_tools_swebench import MCPServer
 
 SRC = "def foo():\n    return 1\n\n\nclass Bar:\n    pass\n\n\nx = foo()\n"
 
