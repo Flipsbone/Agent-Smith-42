@@ -21,7 +21,6 @@ GIT_DIFF_CMD = ["git", "-c", "core.fileMode=false", "--no-pager", "diff"]
 
 
 class MCPServer:
-
     def __init__(self) -> None:
         testbed = os.environ.get("TESTBED_PATH")
         if not testbed:
@@ -406,6 +405,7 @@ if __name__ == "__main__":
 
     #     msg = f"
     # edit_file: old_str has been replaced by new_str in {filepath}"
+    #    msg = f"edit_file: old_str has been replaced by new_str in {filepath}"
     #     if count > 1:
     #         msg += (
     #             f"\nWARNING: {count} occurrences found, "
