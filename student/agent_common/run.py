@@ -1,18 +1,18 @@
 import asyncio
 import logging
-import sys
 import shlex
 import signal
+import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
 
 from agent_common.agent_abc import Agent
 from agent_common.client_protocol import Client
 from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
 from agent_common.logger.config_logging import setup_logging
-from agent_common.models import TaskInputT, SWEBenchTaskInput
+from agent_common.models import SWEBenchTaskInput, TaskInputT
 from agent_common.parsing import parse_arguments, parse_task
 from sandbox import (
     Sandbox,

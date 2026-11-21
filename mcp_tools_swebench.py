@@ -1,5 +1,4 @@
 import argparse
-import ast
 import json
 import os
 import subprocess
@@ -326,7 +325,6 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-
     # def read_file(
     #     self,
     #     filepath: str,
@@ -406,7 +404,8 @@ if __name__ == "__main__":
     #     except OSError as e:
     #         return f"EditFileError: {e}"
 
-    #     msg = f"edit_file: old_str has been replaced by new_str in {filepath}"
+    #     msg = f"
+    # edit_file: old_str has been replaced by new_str in {filepath}"
     #     if count > 1:
     #         msg += (
     #             f"\nWARNING: {count} occurrences found, "
