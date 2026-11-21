@@ -1,7 +1,7 @@
-from enum import Enum, auto
+from enum import Enum
 
 
 class Role(str, Enum):
-    SYSTEM = auto()
-    USER = auto()
-    ASSISTANT = auto()
+    SYSTEM = "system"
+    USER = "user"
+    ASSISTANT = "assistant"

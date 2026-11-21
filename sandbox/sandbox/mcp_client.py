@@ -6,6 +6,7 @@ from fastmcp import Client
 
 # from fastmcp.client.client import CallToolResult
 from fastmcp.client.transports import StdioTransport
+from mcp.types import Tool
 
 from sandbox.models import TransportType
 from sandbox.models.execution_types import TransportData
@@ -27,9 +28,9 @@ class McpClient:
         else:
             self.client = Client(transport.data)
 
-    async def get_tools(self) -> list[Any]:
+    async def get_tools(self) -> list[Tool]:
         async with self.client:
-            tools: list[Any] = await self.client.list_tools()
+            tools: list[Tool] = await self.client.list_tools()
         return tools
 
     async def call_tool(self, function: str, args: dict[str, Any]) -> Any:

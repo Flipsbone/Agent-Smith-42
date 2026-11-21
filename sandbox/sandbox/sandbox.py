@@ -10,13 +10,13 @@ from contextlib import redirect_stderr, redirect_stdout
 from types import ModuleType
 from typing import Any
 
-# from fastmcp.client.client import CallToolResult
+from mcp.types import Tool
+
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
 from sandbox.memory_and_timeout import _on_timeout, memory_limit
 from sandbox.models.execution_types import (
     ExecutionResult,
-    ExitStatus,
     TransportData,
 )
 from sandbox.models.sandbox_config import EnvironmentConfig
@@ -28,25 +28,23 @@ class Sandbox:
         self.env_config = config
         self.finished: bool = False
         self.tools_docs: dict[str, str] = {}
-        self.raw_tools: list[dict[str, Any]] | None = []
+        self.raw_tools: list[Tool] = []
+        self.transport: TransportData | None = None
+        self.solution: str = ""
 
     async def setup(
         self,
         transport: TransportData | None,
     ) -> None:
+        self.transport = transport
         if transport:
             self.mcp_client = McpClient(transport)
-            cleaner = Transformator(await self.mcp_client.get_tools())
-            self.clean_tools = cleaner.get_clean_tools()
-            self.raw_tools = cleaner.tools
-        else:
-            self.raw_tools = None
+            self.raw_tools = await self.mcp_client.get_tools()
+            self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
+            self.callable_tools = [
+                tool.model_dump() for tool in self.raw_tools
+            ]
         self.restrict_env: dict[str, object] = self._create_restricted_env()
-
-    def get_tools_documentation(self) -> str:
-        return "\n".join(
-            f"- `{name}`: {desc}" for name, desc in self.tools_docs.items()
-        )
 
     def _create_restricted_env(self) -> dict[str, object]:
         policy = self.env_config.ast_policy
@@ -66,14 +64,14 @@ class Sandbox:
         }
         for dunder in policy.allowed_dunders:
             env[dunder] = dunder
-        if self.raw_tools:
-            self._register_tools(env, self.raw_tools)
+        if self.transport:
+            self._register_tools(env)
         return env
 
     def _register_tools(
-        self, env: dict[str, object], tools: list[Any]
+        self, env: dict[str, object]
     ) -> None:
-        for each_tool in tools:
+        for each_tool in self.callable_tools:
             self._add_tool(env, each_tool)
 
     def _add_tool(self, env: dict[str, object], tool: dict[str, Any]) -> None:
@@ -135,8 +133,7 @@ class Sandbox:
                 )
 
     def _final_answer(self, final_code: str) -> None:
-        self.finished = True
-        self.final_code = final_code
+        self.solution = final_code
 
     def interactive(self) -> None:
         while True:
@@ -159,14 +156,13 @@ class Sandbox:
                 break
 
     def execute(self, code: str) -> ExecutionResult:
-        self.finished = False
-        status = ExitStatus.VALID
+        self.solution = ''
 
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
 
         timeout = self.env_config.sandbox_config.max_execution_time_seconds
-        max_memory_mb = self.env_config.sandbox_config.max_memory_mb
+        max_memory = self.env_config.sandbox_config.max_memory_mb
 
         previous_handler = signal.signal(signal.SIGALRM, _on_timeout)
 
@@ -176,31 +172,23 @@ class Sandbox:
                 signal.setitimer(signal.ITIMER_REAL, timeout)
 
                 try:
-                    with memory_limit(max_memory_mb):
+                    with memory_limit(max_memory):
                         exec(code, self.restrict_env)
 
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)
 
             except MemoryError:
-                status = ExitStatus.CRASH
-                stderr_buf.write(
-                    f"MemoryError: memory exceeded ({max_memory_mb} MB)\n"
-                )
+                stderr_buf.write(f"MemoryError: exceeded ({max_memory} MB)\n")
             except SandboxTimeoutError:
-                status = ExitStatus.CRASH
                 stderr_buf.write(f"TimeoutError: time exceeded ({timeout}s)\n")
             except Exception:
-                status = ExitStatus.CRASH
                 stderr_buf.write(traceback.format_exc(limit=-3))
 
             finally:
                 signal.signal(signal.SIGALRM, previous_handler)
 
-        if self.finished:
-            status = ExitStatus.FINISHED
-
         stdout = stdout_buf.getvalue()
         stderr = stderr_buf.getvalue()
 
-        return ExecutionResult(stdout, stderr, status)
+        return ExecutionResult(stdout, stderr, self.solution)
