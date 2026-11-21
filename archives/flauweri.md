@@ -196,3 +196,6 @@ Dans create(...) : model, messages, temperature, max_tokens (ou max_completion_t
 
 C’est le nom dont les caractères spéciaux de regex ont été neutralisés par un antislash, pour qu’ils soient cherchés comme du texte ordinaire. C’est ce que fait re.escape (vu plus haut).
 
+problemes latents:
+total_requests does not count for retry with a single api key.
+openai sdk may retry 1 time (self.max_retry), but total_requests count just one requests
