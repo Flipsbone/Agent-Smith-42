@@ -1,6 +1,10 @@
 import asyncio
 import logging
 import sys
+import shlex
+import signal
+from pathlib import Path
+from typing import Any
 from collections.abc import Callable
 
 from agent_common.agent_abc import Agent
@@ -8,7 +12,7 @@ from agent_common.client_protocol import Client
 from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
 from agent_common.logger.config_logging import setup_logging
-from agent_common.models import TaskInputT
+from agent_common.models import TaskInputT, SWEBenchTaskInput
 from agent_common.parsing import parse_arguments, parse_task
 from sandbox import (
     Sandbox,
@@ -25,7 +29,7 @@ def create_sandbox(mcp_script: str) -> Sandbox:
         "../configs/sandbox_template.json"
     ).get_config()
     sandbox = Sandbox(config)
-    transport = TransportData(TransportType.STDIO, f"python {mcp_script}")
+    transport = TransportData(TransportType.STDIO, mcp_script)
     loop.run_until_complete(sandbox.setup(transport))
     return sandbox
 
@@ -35,26 +39,45 @@ def run_agent(
     client_cls: Callable[..., Client],
     task_model: type[TaskInputT],
     mcp_script: str,
+    docker_cls: type[Any] | None = None,
 ) -> int:
 
     setup_logging()
     logger = logging.getLogger(__name__)
     client = None
-
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
     try:
         args = parse_arguments(sys.argv[1:])
         task = parse_task(args.task_file, task_model)
         client = client_cls(model=args.model_name, url=args.provider_url)
-        sandbox = create_sandbox(mcp_script)
 
-        agent = agent_cls(
-            client=client,
-            extractor=Extractor(),
-            sandbox=sandbox,
-            output_file=args.output,
-        )
-
-        agent.run(task)
+        if docker_cls is not None and isinstance(task, SWEBenchTaskInput):
+            mcp_path = Path(mcp_script).resolve()
+            if not mcp_path.is_file():
+                raise AgentError(f"MCP server not found: {mcp_path}")
+            with docker_cls(
+                docker_image=task.docker_image,
+                eval_script=task.eval_script,
+                mcp_tools_path=mcp_path,
+                repo=task.repo,
+            ) as docker:
+                sandbox = create_sandbox(shlex.join(docker.get_mcp_command()))
+                agent = agent_cls(
+                    client=client,
+                    extractor=Extractor(),
+                    sandbox=sandbox,
+                    output_file=args.output,
+                )
+                agent.run(task)
+        else:
+            sandbox = create_sandbox(f"python {mcp_script}")
+            agent = agent_cls(
+                client=client,
+                extractor=Extractor(),
+                sandbox=sandbox,
+                output_file=args.output,
+            )
+            agent.run(task)
         return 0
 
     except AgentError as error:

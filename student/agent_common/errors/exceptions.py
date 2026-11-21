@@ -16,3 +16,7 @@ class MBPPAgentError(AgentError):
 
 class SWEBenchAgentError(AgentError):
     """Raised when the config as face a problem."""
+
+
+class DockerError(AgentError):
+    """Raised when docker facing a problem."""
