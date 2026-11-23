@@ -1,4 +1,5 @@
 import argparse
+import json
 import subprocess
 import sys
 
@@ -48,9 +49,11 @@ class MCPServer:
                     return str(e.stderr.strip())
             except subprocess.TimeoutExpired as e:
                 return str(f"Timeout: {e.timeout} seconds")
-        return "[ALL ASSERTS PASSED SUCESS]"
-    # modify SUCESS value and let output correct
-    # to see with this line how to do
+        output = {}
+        output["output"] = "[ALL ASSERTS PASSED SUCESS]"
+        output["success"] = "True"
+        output_str = json.dumps(output)
+        return output_str
 
 
 if __name__ == "__main__":

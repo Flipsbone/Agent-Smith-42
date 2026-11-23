@@ -84,7 +84,6 @@ class Sandbox:
             return loop.run_until_complete(
                 self.mcp_client.call_tool(tool["name"], assigned)
             ).data
-        #to not do .data, to send all the dict back and get only the require values such as sucess and output
 
         env[tool["name"]] = sync_function
 
