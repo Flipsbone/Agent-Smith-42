@@ -2,8 +2,10 @@ import logging
 
 from agent_common import (
     Agent,
+    AgentConfig,
     Extractor,
     LLMClient,
+    MBPPConfig,
     MBPPTaskInput,
     Status,
 )
@@ -15,23 +17,23 @@ logger = logging.getLogger(__name__)
 
 
 class MBPPAgent(Agent[MBPPTaskInput]):
-    max_iterations = 10
     benchmark = "mbpp"
+    config_model: type[AgentConfig] = MBPPConfig
 
     def __init__(
-        self,
-        client: LLMClient,
-        extractor: Extractor,
-        sandbox: Sandbox,
-        output_file: str,
-    ) -> None:
-        super().__init__(client, extractor, sandbox, output_file)
+            self,
+            client: LLMClient,
+            extractor: Extractor,
+            sandbox: Sandbox,
+            output_file: str,
+            config: AgentConfig) -> None:
+
+        super().__init__(client, extractor, sandbox, output_file, config)
         self.stderr: str = ""
         self.validated_code: str = ""
         self.last_code: str = ""
         self.raw_text: str = ""
         self.code: str = ""
-        self.index: int = 0
         self.status: Status = Status.NEUTRAL
 
     @property

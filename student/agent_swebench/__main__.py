@@ -9,8 +9,7 @@ if __name__ == "__main__":
             agent_cls=SWEBenchAgent,
             task_model=SWEBenchTaskInput,
             mcp_script="../mcp_tools_swebench.py",
-            max_tokens=5000,
-            output_token_limit=10000,
+            config_path="../swebench_config.json",
             docker_cls=SWEBenchDockerManager,
         )
     )

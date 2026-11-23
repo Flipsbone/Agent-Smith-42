@@ -1,3 +1,8 @@
+from agent_common.models.global_config import (
+    AgentConfig,
+    MBPPConfig,
+    SWEBenchConfig,
+)
 from agent_common.models.llm_client_model import (
     ActionOnError,
     Choice,
@@ -19,15 +24,18 @@ from agent_common.models.task_input import (
 
 __all__ = [
     "ActionOnError",
+    "AgentConfig",
     "AgentMsg",
     "Choice",
     "ErrorDetail",
     "ErrorResponse",
     "LLMParameters",
     "LLMResponse",
+    "MBPPConfig",
     "MBPPTaskInput",
     "Message",
     "ReasoningConfig",
+    "SWEBenchConfig",
     "SWEBenchTaskInput",
     "SolutionOutput",
     "StepMetrics",

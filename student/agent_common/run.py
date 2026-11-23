@@ -12,7 +12,11 @@ from agent_common.extractor import Extractor
 from agent_common.llm_client import LLMClient
 from agent_common.logger.config_logging import setup_logging
 from agent_common.models import SWEBenchTaskInput, TaskInputT
-from agent_common.parsing import parse_arguments, parse_task
+from agent_common.parsing import (
+    load_global_config,
+    parse_arguments,
+    parse_task,
+)
 from sandbox import (
     Sandbox,
     SandboxConfigManager,
@@ -34,12 +38,12 @@ def create_sandbox(mcp_script: str) -> Sandbox:
 
 
 def run_agent(
-        agent_cls: type[Agent[TaskInputT]],
-        task_model: type[TaskInputT],
-        mcp_script: str,
-        max_tokens: int,
-        output_token_limit: int,
-        docker_cls: type[Any] | None = None) -> int:
+    agent_cls: type[Agent[TaskInputT]],
+    task_model: type[TaskInputT],
+    mcp_script: str,
+    config_path: str,
+    docker_cls: type[Any] | None = None,
+) -> int:
 
     setup_logging()
     logger = logging.getLogger(__name__)
@@ -47,12 +51,15 @@ def run_agent(
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
     try:
         args = parse_arguments(sys.argv[1:])
+        agent_config = load_global_config(config_path, agent_cls.config_model)
         task = parse_task(args.task_file, task_model)
         client = LLMClient(
             model=args.model_name,
             url=args.provider_url,
-            max_tokens=max_tokens,
-            output_token_limit=output_token_limit,
+            max_tokens=agent_config.max_tokens,
+            output_token_limit=agent_config.output_token_limit,
+            max_retries=agent_config.max_retries,
+            temperature=agent_config.temperature,
         )
 
         if docker_cls is not None and isinstance(task, SWEBenchTaskInput):
@@ -71,6 +78,7 @@ def run_agent(
                     extractor=Extractor(),
                     sandbox=sandbox,
                     output_file=args.output,
+                    config=agent_config,
                 )
                 agent.run(task)
         else:
@@ -80,6 +88,7 @@ def run_agent(
                 extractor=Extractor(),
                 sandbox=sandbox,
                 output_file=args.output,
+                config=agent_config,
             )
             agent.run(task)
         return 0

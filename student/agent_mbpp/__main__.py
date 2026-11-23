@@ -8,7 +8,6 @@ if __name__ == "__main__":
             agent_cls=MBPPAgent,
             task_model=MBPPTaskInput,
             mcp_script="../mcp_tools_mbpp.py",
-            max_tokens=1000,
-            output_token_limit=1500,
+            config_path="../mbpp_config.json",
         )
     )
