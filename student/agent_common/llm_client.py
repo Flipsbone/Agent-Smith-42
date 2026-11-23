@@ -165,7 +165,7 @@ class LLMClient:
             step=len(self.steps) + 1,
             input_tokens=response.usage.prompt_tokens,
             output_tokens=response.usage.completion_tokens,
-            request_time_ms=round(elapsed_ms, 2),
+            request_time_ms=elapsed_ms,
             api_url=self.base_url,
             model_name=self.model,
             llm_output=raw_output,
