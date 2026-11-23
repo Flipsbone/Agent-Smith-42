@@ -8,8 +8,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from mcp.types import Tool
 
-from sandbox.models import TransportType
-from sandbox.models.execution_types import TransportData
+from sandbox import TransportData, TransportType
 
 logger = logging.getLogger(__name__)
 
