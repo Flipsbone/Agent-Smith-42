@@ -118,6 +118,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             self.set_status(Status.NO_OUTPUT)
             return
 
+        # to add if error in stdout
         if self.exec_result.stderr:
             logger.info("Code execution crashed in sandbox")
             self.set_status(Status.CRASH)
