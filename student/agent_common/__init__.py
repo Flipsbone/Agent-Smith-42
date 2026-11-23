@@ -1,5 +1,4 @@
 from agent_common.agent_abc import Agent
-from agent_common.client_protocol import Client
 from agent_common.enums import Role, Status
 from agent_common.errors import (
     AgentError,
@@ -9,6 +8,7 @@ from agent_common.errors import (
     SWEBenchAgentError,
 )
 from agent_common.extractor import Extractor
+from agent_common.llm_client import LLMClient
 from agent_common.logger import setup_logging
 from agent_common.models import (
     MBPPTaskInput,
@@ -25,8 +25,8 @@ from agent_common.run import run_agent
 __all__ = [
     "Agent",
     "AgentError",
-    "Client",
     "Extractor",
+    "LLMClient",
     "LLMClientError",
     "MBPPAgentError",
     "MBPPTaskInput",

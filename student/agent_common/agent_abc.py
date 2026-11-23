@@ -4,10 +4,10 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Generic
 
-from agent_common.client_protocol import Client
 from agent_common.enums import Role, Status
 from agent_common.errors import AgentError, LLMClientError
 from agent_common.extractor import Extractor
+from agent_common.llm_client import LLMClient
 from agent_common.models import AgentMsg, Message, SolutionOutput, TaskInputT
 from sandbox import Sandbox
 
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 class Agent(ABC, Generic[TaskInputT]):
     # Dependencies
-    client: Client
+    client: LLMClient
     extractor: Extractor
     sandbox: Sandbox
 
@@ -37,7 +37,7 @@ class Agent(ABC, Generic[TaskInputT]):
 
     def __init__(
         self,
-        client: Client,
+        client: LLMClient,
         extractor: Extractor,
         sandbox: Sandbox,
         output_file: str,

@@ -3,14 +3,13 @@ import logging
 import shlex
 import signal
 import sys
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from agent_common.agent_abc import Agent
-from agent_common.client_protocol import Client
 from agent_common.errors import AgentError
 from agent_common.extractor import Extractor
+from agent_common.llm_client import LLMClient
 from agent_common.logger.config_logging import setup_logging
 from agent_common.models import SWEBenchTaskInput, TaskInputT
 from agent_common.parsing import parse_arguments, parse_task
@@ -35,21 +34,26 @@ def create_sandbox(mcp_script: str) -> Sandbox:
 
 
 def run_agent(
-    agent_cls: type[Agent[TaskInputT]],
-    client_cls: Callable[..., Client],
-    task_model: type[TaskInputT],
-    mcp_script: str,
-    docker_cls: type[Any] | None = None,
-) -> int:
+        agent_cls: type[Agent[TaskInputT]],
+        task_model: type[TaskInputT],
+        mcp_script: str,
+        max_tokens: int,
+        output_token_limit: int,
+        docker_cls: type[Any] | None = None) -> int:
 
     setup_logging()
     logger = logging.getLogger(__name__)
-    client = None
+    client: LLMClient | None = None
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
     try:
         args = parse_arguments(sys.argv[1:])
         task = parse_task(args.task_file, task_model)
-        client = client_cls(model=args.model_name, url=args.provider_url)
+        client = LLMClient(
+            model=args.model_name,
+            url=args.provider_url,
+            max_tokens=max_tokens,
+            output_token_limit=output_token_limit,
+        )
 
         if docker_cls is not None and isinstance(task, SWEBenchTaskInput):
             mcp_path = Path(mcp_script).resolve()
@@ -89,6 +93,4 @@ def run_agent(
 
     finally:
         if client is not None:
-            session = getattr(client, "session", None)
-            if session is not None:
-                session.close()
+            client.close()

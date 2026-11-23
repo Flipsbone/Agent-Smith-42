@@ -2,8 +2,8 @@ import logging
 
 from agent_common import (
     Agent,
-    Client,
     Extractor,
+    LLMClient,
     MBPPTaskInput,
     Status,
 )
@@ -20,7 +20,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
     def __init__(
         self,
-        client: Client,
+        client: LLMClient,
         extractor: Extractor,
         sandbox: Sandbox,
         output_file: str,
