@@ -22,11 +22,11 @@ class MCPServer:
         with a 5-second timeout, stopping at the first failure.
 
         Args:
-            code: The Python source code to test.
+            code: The python function you created in str.
             test_list: A list of test statements or assertions to evaluate.
 
         Returns:
-            "True" if all tests pass. Otherwise,
+            "[ALL ASSERTS PASSED SUCESS]" if all tests pass. Otherwise,
             returns the standard error output (with the failing test appended
             for AssertionError) or a timeout message.
         """
@@ -48,7 +48,8 @@ class MCPServer:
                     return str(e.stderr.strip())
             except subprocess.TimeoutExpired as e:
                 return str(f"Timeout: {e.timeout} seconds")
-        return "True"
+        return "[ALL ASSERTS PASSED SUCESS]"
+    # to see with this line how to do
 
 
 if __name__ == "__main__":

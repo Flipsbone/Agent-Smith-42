@@ -83,7 +83,7 @@ class Sandbox:
             loop = asyncio.get_event_loop()
             return loop.run_until_complete(
                 self.mcp_client.call_tool(tool["name"], assigned)
-            )
+            ).data
 
         env[tool["name"]] = sync_function
 

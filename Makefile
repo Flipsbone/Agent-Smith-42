@@ -78,7 +78,7 @@ moulinette-task-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval dump mbpp --output $(MBPP_TASK)
 
 run-mbpp:
-	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	rm -rf logs && cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 moulinette-validate-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval validate mbpp $(MBPP_TASK) $(MBPP_SOLUTION)
