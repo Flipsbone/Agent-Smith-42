@@ -1,6 +1,6 @@
 from enum import Enum
 
-from agent_common import MBPPTaskInput, TextMessage, Role
+from agent_common import MBPPTaskInput, Role, TextMessage
 
 
 class AgentMsg(Enum):
