@@ -1,16 +1,15 @@
-
 import logging
 import time
-
 from agent_common import (
     Agent,
+    AgentConfig,
     Extractor,
+    LLMClient,
     Message,
     Status,
+    SWEBenchConfig,
     SWEBenchTaskInput,
 )
-
-from agent_swebench.llm_client import LLMClient
 from agent_swebench.writer import Writer
 from sandbox import Sandbox
 
@@ -18,20 +17,21 @@ logger = logging.getLogger(__name__)
 
 
 class SWEBenchAgent(Agent[SWEBenchTaskInput]):
-    max_iterations = 30
     benchmark = "swebench"
+    config_model: type[AgentConfig] = SWEBenchConfig
     code: str = ""
     solution: str = ""
     status: Status = Status.NEUTRAL
 
     def __init__(
-        self,
-        client: LLMClient,
-        extractor: Extractor,
-        sandbox: Sandbox,
-        output_file: str,
-    ) -> None:
-        super().__init__(client, extractor, sandbox, output_file)
+            self,
+            client: LLMClient,
+            extractor: Extractor,
+            sandbox: Sandbox,
+            output_file: str,
+            config: AgentConfig) -> None:
+
+        super().__init__(client, extractor, sandbox, output_file, config)
         self.history: list[Message] = []
 
     @property
@@ -48,7 +48,6 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
         ]
         self.task: SWEBenchTaskInput = task
         self.start_time: float = time.time()
-        self.index = 0
 
     def thought(self) -> None:
         self.raw_text = ""
@@ -117,8 +116,6 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             self.set_status(Status.OUTPUT)
 
     def observation(self) -> None:
-        self.index += 1
-
         match self.status:
             case Status.NO_ANSWER:
                 self.history.append(Writer.no_answer())
@@ -136,4 +133,4 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
                 self.history.append(Writer.observation(self.stdout))
 
             case Status.FINISHED:
-                self.index = self.max_iterations
+                return

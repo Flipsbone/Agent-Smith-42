@@ -1,7 +1,7 @@
 from enum import Enum, auto
-
-from agent_common import Message
+from typing import Any
 from pydantic import BaseModel
+from agent_common.models.message import Message
 
 
 class ErrorDetail(BaseModel):
@@ -18,18 +18,12 @@ class ActionOnError(Enum):
     RETRY = auto()
 
 
-class Role(str, Enum):
-    SYSTEM = "system"
-    USER = "user"
-    ASSISTANT = "assistant"
-
-
 class ReasoningConfig(BaseModel):
-    effort: str | None = None  # for Openrouter
+    effort: str | None = None  # for openrouter
     exclude: bool = False
 
 
-class LLMParamaters(BaseModel):
+class LLMParameters(BaseModel):
     model: str
     messages: list[Message]
     temperature: float
@@ -41,19 +35,20 @@ class LLMParamaters(BaseModel):
 
 
 class Usage(BaseModel):
-    prompt_tokens: int
-    completion_tokens: int
-    total_tokens: int
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
 
 
 class Choice(BaseModel):
-    index: int
+    index: int = 0
     message: Message
     finish_reason: str | None = None
 
 
-class MyResponse(BaseModel):
+class LLMResponse(BaseModel):
     id: str
     model: str
     choices: list[Choice]
     usage: Usage
+    error: ErrorDetail | dict[str, Any] | str | None = None
