@@ -1,57 +1,39 @@
+import json
 import logging
+import os
 import time
 import uuid
 from collections.abc import Iterator
-from enum import Enum
 from typing import Any
 
 import dotenv
-from agent_common import Client, StepMetrics
-from agent_common.errors import LLMClientError
-from agent_common.models import Message
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 
-from agent_mbpp.models.llm_client_model import (
+from agent_common.enums import ApiKeyFormat, ApiUrl, DefaultModel
+from agent_common.errors import LLMClientError
+from agent_common.models import Message, StepMetrics
+from agent_common.models.llm_client_model import (
     ActionOnError,
     ErrorResponse,
-    LLMParamaters,
-    MyResponse,
+    LLMParameters,
+    LLMResponse,
     ReasoningConfig,
 )
 
 logger = logging.getLogger(__name__)
 
 
-class ApiUrl(Enum):
-    MISTRAL = "https://api.mistral.ai/v1/chat/completions"
-    OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
-    GOOGLE = (
-        "https://generativelanguage.googleapis.com"
-        "/v1beta/openai/chat/completions"
-    )
-
-
-class DefaultModel(Enum):
-    MISTRAL = "codestral-latest"
-    OPENROUTER = "openrouter/free"
-    GOOGLE = "gemini-3.5-flash"
-
-
-class ApiKeyFormat(Enum):
-    MISTRAL = "MISTRAL_API_KEY"
-    OPENROUTER = "OPENROUTER_API_KEY"
-    GOOGLE = "GOOGLE_API_KEY"
-
-
-class LLMClient(Client):
+class LLMClient:
     def __init__(
         self,
         model: str = DefaultModel.OPENROUTER.value,
         url: str = ApiUrl.OPENROUTER.value,
-        max_tokens: int = 1000,
-        output_token_limit: int = 1500,
+        max_tokens: int = 1500,
+        output_token_limit: int = 1000,
         max_retries: int = 3,
+        temperature: float = 0.0,
+        timeout: tuple[int, int] = (5, 60),
     ) -> None:
         dotenv.load_dotenv()
 
@@ -60,18 +42,52 @@ class LLMClient(Client):
         self.max_retries: int = max_retries
         self.max_tokens: int = max_tokens
         self.output_token_limit: int = output_token_limit
+        self.temperature: float = temperature
+        self.timeout: tuple[int, int] = timeout
+
         self.total_requests: int = 0
         self.steps: list[StepMetrics] = []
         self.session_id: str = str(uuid.uuid4())
-        self.payload: LLMParamaters = self._init_payload()
-
+        self.payload: LLMParameters = self._init_payload()
         self.session: Session = Session()
         self.api_key_iterator: Iterator[str] = iter(
-            super()._list_api_keys(super().find_format(url))
-        )
+            self._list_api_keys(self._find_key_format(url)))
         self.api_key: str = self._get_next_api_key()
 
-    def _init_payload(self) -> LLMParamaters:
+    @staticmethod
+    def _find_key_format(url: str) -> str:
+        match url:
+            case ApiUrl.MISTRAL.value:
+                return ApiKeyFormat.MISTRAL.value
+            case ApiUrl.GOOGLE.value:
+                return ApiKeyFormat.GOOGLE.value
+            case ApiUrl.OPENROUTER.value:
+                return ApiKeyFormat.OPENROUTER.value
+            case _:
+                raise LLMClientError(f"Unknown Provider: {url}")
+
+    @staticmethod
+    def _list_api_keys(key_format: str) -> list[str]:
+        api_keys: list[str] = []
+
+        for k, v in sorted(os.environ.items(), key=lambda x: x[0]):
+            if k.startswith(key_format) and v.strip():
+                api_keys.append(v)
+
+        if not api_keys:
+            raise LLMClientError("API_KEY is missing or empty. Check .env")
+
+        return api_keys
+
+    def _get_next_api_key(self) -> str:
+        try:
+            api_key = next(self.api_key_iterator)
+            self.session.headers["Authorization"] = f"Bearer {api_key}"
+            return api_key
+        except StopIteration:
+            raise LLMClientError("No available API_KEY left.")
+
+    def _init_payload(self) -> LLMParameters:
         session_id: str | None = None
         reasoning_cfg: ReasoningConfig | None = None
         effort: str | None = None
@@ -81,10 +97,10 @@ class LLMClient(Client):
         elif "googleapis.com" in self.url:
             effort = "low"
 
-        return LLMParamaters(
+        return LLMParameters(
             model=self.model,
             messages=[],
-            temperature=0,
+            temperature=self.temperature,
             max_tokens=self.max_tokens,
             session_id=session_id,
             reasoning=reasoning_cfg,
@@ -100,37 +116,26 @@ class LLMClient(Client):
         except ValidationError:
             return response.text or ""
 
-    def _get_next_api_key(self) -> str:
-        try:
-            api_key = next(self.api_key_iterator)
-            self.session.headers["Authorization"] = f"Bearer {api_key}"
-            return api_key
-        except StopIteration:
-            raise LLMClientError("No available API_KEY.")
-
     def _remaining_output_budget(self) -> int:
         used = sum(step.output_tokens for step in self.steps)
         remaining = self.output_token_limit - used
         if remaining < 42:
             raise LLMClientError(
-                "Output token budget exhausted"
-                f"{used}/{self.output_token_limit}."
+                "Output token budget exhausted "
+                f"({used}/{self.output_token_limit})."
             )
         return min(self.max_tokens, remaining)
 
     def _sync_token_limits(self) -> None:
-        budget = self._remaining_output_budget()
-        self.payload.max_tokens = budget
+        self.payload.max_tokens = self._remaining_output_budget()
 
     def _build_request(self, messages: list[Message]) -> dict[str, Any]:
         self.payload.messages = messages
         self._sync_token_limits()
         payload = self.payload.model_dump(mode="json", exclude_none=True)
-        import json
+        logger.debug("LLM payload:\n%s", json.dumps(payload, indent=4))
 
-        logger.info(json.dumps(payload, indent=4))
-
-        return {"url": self.url, "json": payload, "timeout": (5, 60)}
+        return {"url": self.url, "json": payload, "timeout": self.timeout}
 
     def _handle_error(self, response: Response) -> ActionOnError:
         status = response.status_code
@@ -148,12 +153,12 @@ class LLMClient(Client):
             case _:
                 raise LLMClientError(f"(Code {status}): {error_msg}")
 
-    def _save_step(self, response: MyResponse, elapsed_t: float) -> None:
+    def _save_step(self, response: LLMResponse, elapsed_ms: float) -> None:
         step = StepMetrics(
             step=len(self.steps) + 1,
             input_tokens=response.usage.prompt_tokens,
             output_tokens=response.usage.completion_tokens,
-            request_time_ms=elapsed_t,
+            request_time_ms=elapsed_ms,
             api_url=self.url,
         )
         self.steps.append(step)
@@ -194,9 +199,9 @@ class LLMClient(Client):
 
         raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
 
-    def _parse_response(self, http_response: Response) -> MyResponse | None:
+    def _parse_response(self, http_response: Response) -> LLMResponse | None:
         try:
-            return MyResponse.model_validate_json(http_response.content)
+            return LLMResponse.model_validate_json(http_response.content)
         except ValidationError as e:
             for error in e.errors():
                 field = ".".join(map(str, error["loc"]))
@@ -219,3 +224,6 @@ class LLMClient(Client):
             logger.warning("Empty choices list received.")
             return None
         return response.choices[0].message
+
+    def close(self) -> None:
+        self.session.close()

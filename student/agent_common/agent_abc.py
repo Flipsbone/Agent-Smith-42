@@ -4,11 +4,17 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Generic
 
-from agent_common.client_protocol import Client
 from agent_common.enums import Role, Status
 from agent_common.errors import AgentError, LLMClientError
 from agent_common.extractor import Extractor
-from agent_common.models import AgentMsg, Message, SolutionOutput, TaskInputT
+from agent_common.llm_client import LLMClient
+from agent_common.models import (
+    AgentConfig,
+    AgentMsg,
+    Message,
+    SolutionOutput,
+    TaskInputT,
+)
 from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
@@ -16,19 +22,21 @@ logger = logging.getLogger(__name__)
 
 class Agent(ABC, Generic[TaskInputT]):
     # Dependencies
-    client: Client
+    client: LLMClient
     extractor: Extractor
     sandbox: Sandbox
 
     # Configuration
     output_file: str
     benchmark: str
+    config_model: type[AgentConfig]
+    config: AgentConfig
     max_iterations: int
+    timeout: int
 
     # Runtime state
     history: list[Message]
     task: TaskInputT
-    index: int
     stdout: str
     stderr: str
     solution: str
@@ -36,16 +44,20 @@ class Agent(ABC, Generic[TaskInputT]):
     status: Status
 
     def __init__(
-        self,
-        client: Client,
-        extractor: Extractor,
-        sandbox: Sandbox,
-        output_file: str,
-    ) -> None:
+            self,
+            client: LLMClient,
+            extractor: Extractor,
+            sandbox: Sandbox,
+            output_file: str,
+            config: AgentConfig) -> None:
+
         self.client = client
         self.extractor = extractor
         self.sandbox = sandbox
         self.output_file = output_file
+        self.config = config
+        self.max_iterations = config.max_iterations
+        self.timeout = config.timeout
 
     @property
     @abstractmethod
@@ -99,7 +111,7 @@ class Agent(ABC, Generic[TaskInputT]):
         solution = SolutionOutput(
             task_id=self.task_id,
             benchmark=self.benchmark,
-            success=bool(self.solution),
+            success=success,
             solution=self.solution,
             iterations=len(steps),
             total_requests=self.client.total_requests,
@@ -108,13 +120,12 @@ class Agent(ABC, Generic[TaskInputT]):
             total_time_seconds=round(time.time() - self.start_time, 2),
             steps=steps,
             system_prompt=self.get_system_prompt(),
-            error=None if success else (self.stderr or None),
-        )
+            error=(None if success else (
+                self.stderr or AgentMsg.MAX_ITERATIONS.value)))
         logger.info(solution)
         self.save_solution(solution)
 
     def run(self, task: TaskInputT) -> None:
-        self.index = 0
         self.status = Status.NEUTRAL
         self.solution = ""
         self.stderr = ""
@@ -123,7 +134,7 @@ class Agent(ABC, Generic[TaskInputT]):
         self.initialize(task)
 
         try:
-            while self.index < self.max_iterations:
+            for _ in range(self.max_iterations):
                 self.set_status(Status.NEUTRAL)
 
                 self.thought()
@@ -135,12 +146,10 @@ class Agent(ABC, Generic[TaskInputT]):
                 self.observation()
 
                 if self.status == Status.FINISHED:
-                    self.index = self.max_iterations
-                self.index += 1
+                    break
 
         except LLMClientError as error:
             logger.error(f"LLM client error: {error}")
             self.stderr = str(error)
-            self.index = self.max_iterations
 
         self.generate_solution()

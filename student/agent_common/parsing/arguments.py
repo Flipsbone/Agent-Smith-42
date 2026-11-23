@@ -1,7 +1,9 @@
 import argparse
 
-DEFAULT_PROVIDER = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = "openrouter/free"
+from agent_common.enums import ApiUrl, DefaultModel
+
+DEFAULT_PROVIDER = ApiUrl.OPENROUTER.value
+DEFAULT_MODEL = DefaultModel.OPENROUTER.value
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
