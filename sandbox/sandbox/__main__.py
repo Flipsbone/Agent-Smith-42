@@ -3,6 +3,7 @@ import asyncio
 
 from mcp.shared.exceptions import MCPError
 
+from sandbox.errors.exceptions import SandboxConfigError
 from sandbox.models.execution_types import TransportData, TransportType
 from sandbox.sandbox import Sandbox
 from sandbox.sandbox_config_parser import SandboxConfigManager
@@ -14,18 +15,13 @@ def main() -> None:
         parser.add_argument(
             "sandbox_config_file",
             nargs="?",
-            default="configs/sandbox_template.json")
+            default="sandbox_template.json")
 
         parser.add_argument(
             "--mcp-stdio",
-            choices=[
-                "python mcp_tools_mbpp.py",
-                "python mcp_tools_swebench.py"
-            ]
-        )
+            help="Command to launch an MCP server over stdio")
         parser.add_argument("--mcp-server", help="Takes the server URL string")
         args = parser.parse_intermixed_args()
-        args = parser.parse_args()
 
         if args.mcp_stdio:
             loop = asyncio.new_event_loop()
@@ -59,5 +55,5 @@ def main() -> None:
             sandbox.interactive()
     except MCPError as e:
         print(f"[SERVER ERROR] {e}")
-    except Exception as e:
+    except (SandboxConfigError, Exception) as e:
         print(f"[ERROR]: {e}")

@@ -7,8 +7,9 @@ import readline  # noqa
 import signal
 import traceback
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import IO, Any
 
 from mcp.types import Tool
 
@@ -57,6 +58,7 @@ class Sandbox:
             ):
                 del orig_builtins[builtin]
         orig_builtins["__import__"] = self._secure_importer
+        orig_builtins["open"] = self._secure_open
 
         env: dict[str, object] = {
             "__builtins__": orig_builtins,
@@ -102,6 +104,24 @@ class Sandbox:
         if not is_allowed:
             raise ImportError(f"Blocked import of {module_name}")
         return __import__(module_name, globals, locals, fromlist, level)
+
+    def _is_path_allowed(self, target: Path) -> bool:
+        allowed_dirs = self.env_config.sandbox_config.allowed_directories
+
+        for directory in allowed_dirs:
+            allowed_path = Path(directory).resolve()
+            if target.is_relative_to(allowed_path):
+                return True
+        return False
+
+    def _secure_open(
+            self, file: str, mode: str = "r",
+            encoding: str | None = None) -> IO[Any]:
+
+        target = Path(file).resolve()
+        if not self._is_path_allowed(target):
+            raise PermissionError(f"Blocked file access: {target}")
+        return builtins.open(target, mode=mode, encoding=encoding)
 
     def _verify_code_security(self, code_str: str) -> None:
         policy = self.env_config.ast_policy

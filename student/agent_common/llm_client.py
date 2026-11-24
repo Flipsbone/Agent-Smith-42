@@ -38,7 +38,8 @@ class LLMClient:
         dotenv.load_dotenv()
 
         self.model: str = model
-        self.url: str = url.rstrip("/") + "/chat/completions"
+        self.base_url: str = url.rstrip("/")
+        self.url: str = self.base_url + "/chat/completions"
         self.max_retries: int = max_retries
         self.max_tokens: int = max_tokens
         self.output_token_limit: int = output_token_limit
@@ -46,6 +47,7 @@ class LLMClient:
         self.timeout: tuple[int, int] = timeout
 
         self.total_requests: int = 0
+        self.retries: int = 0
         self.steps: list[StepMetrics] = []
         self.session_id: str = str(uuid.uuid4())
         self.payload: LLMParameters = self._init_payload()
@@ -154,12 +156,20 @@ class LLMClient:
                 raise LLMClientError(f"(Code {status}): {error_msg}")
 
     def _save_step(self, response: LLMResponse, elapsed_ms: float) -> None:
+        raw_output = ""
+        if response.choices:
+            msg = response.choices[0].message
+            raw_output = msg.content or msg.reasoning or ""
+
         step = StepMetrics(
             step=len(self.steps) + 1,
             input_tokens=response.usage.prompt_tokens,
             output_tokens=response.usage.completion_tokens,
             request_time_ms=elapsed_ms,
-            api_url=self.url,
+            api_url=self.base_url,
+            model_name=self.model,
+            llm_output=raw_output,
+            retries=self.retries,
         )
         self.steps.append(step)
 
@@ -182,6 +192,7 @@ class LLMClient:
 
     def _post_with_retry(self, messages: list[Message]) -> Response:
         retries = 0
+        self.retries = 0
 
         while retries < self.max_retries:
             match self._attempt(messages):
@@ -190,11 +201,13 @@ class LLMClient:
 
                 case ActionOnError.RETRY:
                     retries += 1
+                    self.retries += 1
                     logger.warning(f"Retry ({retries}/{self.max_retries})")
                     if retries < self.max_retries:
                         time.sleep(2)
 
                 case ActionOnError.SWITCH_KEY:
+                    self.retries += 1
                     self.api_key = self._get_next_api_key()
 
         raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
@@ -217,7 +230,7 @@ class LLMClient:
         if response is None:
             return None
 
-        self._save_step(response, (time.time() - start))
+        self._save_step(response, (time.time() - start) * 1000)
         logger.debug(f"Response:\n {response.model_dump_json(indent=4)}")
 
         if not response.choices:
