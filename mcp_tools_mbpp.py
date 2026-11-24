@@ -18,17 +18,24 @@ class MCPServer:
             self.server.run(transport="http", port=port)
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
-        """Runs Python test assertions against the python source code you produced.
+        """Runs Python test assertions
+        against the python source code you produced.
            Stops at the first error or failure.
 
            Args:
                code: Complete Python source code to test.
-               test_list: List of Python assert strings (e.g., ["assert fn(1) == 2"]).
+               test_list: List of Python assert strings:
+                    (e.g., ["assert fn(1) == 2"]).
 
            Returns:
-               JSON string with keys "output" and "success" ("True" or "False"):
-               - Success: '{"output": "[ALL ASSERTS PASSED SUCESS]", "success": "True"}'
-               - Failure: '{"output": "<stderr/timeout message>", "success": "False"}' (appends failing assert on AssertionError).
+               JSON string with keys "output" and "success" (True or False):
+               - Success: '{
+               "output": "[ALL ASSERTS PASSED SUCESS]",
+               "success": True
+               }'
+               - Failure: '{
+               "output": "<stderr/timeout message>",
+               "success": False}' (appends failing assert on AssertionError).
         """
         output: dict[str, str | bool] = {}
         for test in test_list:
