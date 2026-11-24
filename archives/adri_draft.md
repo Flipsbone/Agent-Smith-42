@@ -453,3 +453,125 @@ pkill -TERM -f "agent_swebench"
 receive_response_headers.started
 response_closed.started      <-- Python a déroulé la pile (finally / __exit__) !
 response_closed.complete
+
+
+---
+
+## Sandbox vs Docker & `allowed_directories`
+
+### 1. Qui tourne où ?
+* **La Sandbox (`sandbox/sandbox/sandbox.py`)** tourne **sur la machine hôte** : c'est elle qui exécute le code Python généré par le LLM (`exec()`).
+* **Docker (`student/agent_swebench/docker.py`) + le serveur MCP (`mcp_tools_swebench.py`)** tournent **dans le conteneur** : c'est là que se trouve le dépôt Git (`/testbed`) et que s'exécutent les outils MCP (`read_file`, `edit_file`, `run_tests`, `run_command`...), reliés à la sandbox via `docker exec -i` (STDIO).
+
+### 2. Pourquoi Docker ne remplace pas `allowed_directories`
+* **Si le LLM appelle un outil MCP** (ex. `read_file(...)`) : la sandbox envoie la requête dans Docker via `docker exec -i` → l'outil s'exécute dans le conteneur, donc la machine hôte est isolée par Docker.
+* **Si le LLM écrit du Python natif** (ex. `open(...)`) : le code s'exécute directement **sur la machine hôte** via `exec()`, sans jamais passer par Docker (et en mode MBPP / REPL / tests de sécurité de la sandbox, il n'y a pas de Docker du tout).
+* C'est donc bien dans **`sandbox.py`** qu'il faut implémenter la restriction `allowed_directories` (via un `open` sécurisé qui fait `Path(path).resolve()` pour bloquer les `../` et symlinks, vérifie que le chemin appartient à `allowed_directories`, et lève `PermissionError` sinon).
+
+### 3. Rôle des deux dossiers de `allowed_directories`
+Définis dans `sandbox_template.json` et `SandboxConfig` :
+* **`/testbed`** : le dossier du dépôt Git à corriger dans le conteneur SWE-bench.
+* **`/tmp/agent`** : un dossier brouillon temporaire dédié à l'agent (créé au démarrage du conteneur via `mkdir -p /tmp/agent`). Il permet d'écrire des fichiers temporaires (scripts de reproduction, notes, logs...) sans polluer le dépôt Git `/testbed` et sans ouvrir l'accès à tout `/tmp` (où se trouvent notamment `/tmp/eval.sh` et `/tmp/mcp_server.py`).
+
+
+---
+
+## Sandbox vs Docker & `allowed_directories`
+
+### 1. Qui tourne où ?
+* **La Sandbox (`sandbox/sandbox/sandbox.py`)** tourne **sur la machine hôte** : c'est elle qui exécute le code Python généré par le LLM (`exec()`).
+* **Docker (`student/agent_swebench/docker.py`) + le serveur MCP (`mcp_tools_swebench.py`)** tournent **dans le conteneur** : c'est là que se trouve le dépôt Git (`/testbed`) et que s'exécutent les outils MCP (`read_file`, `edit_file`, `run_tests`, `run_command`...), reliés à la sandbox via `docker exec -i` (STDIO).
+
+### 2. Pourquoi Docker ne remplace pas `allowed_directories`
+* **Si le LLM appelle un outil MCP** (ex. `read_file(...)`) : la sandbox envoie la requête dans Docker via `docker exec -i` → l'outil s'exécute dans le conteneur, donc la machine hôte est isolée par Docker.
+* **Si le LLM écrit du Python natif** (ex. `open(...)`) : le code s'exécute directement **sur la machine hôte** via `exec()`, sans jamais passer par Docker (et en mode MBPP / REPL / tests de sécurité de la sandbox, il n'y a pas de Docker du tout).
+* C'est donc bien dans **`sandbox.py`** qu'il faut implémenter la restriction `allowed_directories` (via un `open` sécurisé qui fait `Path(path).resolve()` pour bloquer les `../` et symlinks, vérifie que le chemin appartient à `allowed_directories`, et lève `PermissionError` sinon).
+
+### 3. Rôle des deux dossiers de `allowed_directories`
+Définis dans `sandbox_template.json` et `SandboxConfig` :
+* **`/testbed`** : le dossier du dépôt Git à corriger dans le conteneur SWE-bench.
+* **`/tmp/agent`** : un dossier brouillon temporaire dédié à l'agent (créé au démarrage du conteneur via `mkdir -p /tmp/agent`). Il permet d'écrire des fichiers temporaires (scripts de reproduction, notes, logs...) sans polluer le dépôt Git `/testbed` et sans ouvrir l'accès à tout `/tmp` (où se trouvent notamment `/tmp/eval.sh` et `/tmp/mcp_server.py`).
+
+
+
+---
+
+## Comment fonctionne un serveur MCP (et comment tout est relié)
+
+### 1. Qu'est-ce qu'un serveur MCP ?
+Un serveur MCP (*Model Context Protocol*) est un programme Python séparé qui expose des fonctions (appelées **tools**, par exemple `read_file`, `edit_file`, `run_tests`, `run_command`).
+
+Au lieu d'appeler ces fonctions directement en Python (avec un `import`), un autre programme (le **client MCP**) lui envoie des messages au format **JSON-RPC** :
+* `list_tools` : demande la liste des fonctions disponibles, leurs paramètres et leurs descriptions.
+* `call_tool` : demande d'exécuter une fonction précise avec des arguments, et attend le résultat en retour.
+
+Dans ce projet, le serveur MCP est le fichier `mcp_tools_swebench.py` (construit avec `FastMCP`).
+
+### 2. Comment le client et le serveur communiquent (mode STDIO)
+En mode **STDIO**, il n'y a pas de réseau ni de port HTTP. Le client lance le serveur comme un sous-processus et communique avec lui via deux flux standard :
+* Le client écrit sa requête JSON sur l'entrée standard (`stdin`) du serveur.
+* Le serveur lit `stdin`, exécute la fonction demandée, et écrit sa réponse JSON sur sa sortie standard (`stdout`).
+* Le client lit `stdout` pour récupérer le résultat.
+
+### 3. Lien entre toutes les parties du projet (de bout en bout)
+
+Voici l'ordre exact dans lequel les fichiers se passent les informations :
+
+1. **Démarrage (`student/agent_swebench/__main__.py` -> `student/agent_common/run.py`)**
+   * `__main__.py` appelle `run_agent()` en lui donnant `mcp_script="../mcp_tools_swebench.py"` et `docker_cls=SWEBenchDockerManager`.
+
+2. **Préparation de Docker (`student/agent_swebench/docker.py`)**
+   * `SWEBenchDockerManager` tourne sur la machine hôte.
+   * Il démarre le conteneur Docker contenant le dépôt Git dans `/testbed`.
+   * Il copie le script de test dans `/tmp/eval.sh`, le binaire `uv` dans `/usr/local/bin/uv`, et le fichier `mcp_tools_swebench.py` dans `/tmp/mcp_server.py` à l'intérieur du conteneur.
+   * Sa méthode `get_mcp_command()` construit la commande suivante :
+     `docker exec -i -e TESTBED_PATH=/testbed <nom_conteneur> uv run --python 3.10 --with fastmcp python -u /tmp/mcp_server.py`
+
+3. **Passage de la commande à la Sandbox (`student/agent_common/run.py` -> `sandbox/sandbox/sandbox.py`)**
+   * `run.py` passe cette commande texte à `create_sandbox()`, qui crée un `TransportData(TransportType.STDIO, commande)` et appelle `sandbox.setup(transport)`.
+   * La Sandbox ne contient aucun code spécifique à Docker : elle reçoit simplement une commande à exécuter en STDIO.
+   * Sans Docker (ex. MBPP), `run.py` passe `"python ../mcp_tools_mbpp.py"`. Avec Docker (SWE-bench), `run.py` passe `"docker exec -i ... /tmp/mcp_server.py"`.
+
+4. **Connexion client MCP -> serveur MCP dans Docker (`sandbox/sandbox/mcp_client.py`)**
+   * `McpClient` découpe la commande reçue (`cmd = "docker"`, `args = ["exec", "-i", ...]`) et la donne à `StdioTransport`.
+   * Lorsque `McpClient` lance cette commande, `docker exec -i` relie le `stdin` et le `stdout` du processus sur la machine hôte au `stdin` et au `stdout` de `/tmp/mcp_server.py` dans le conteneur.
+   * `McpClient` sur la machine hôte peut donc envoyer des requêtes JSON-RPC au serveur MCP qui tourne dans Docker.
+
+5. **Exposition des outils dans la Sandbox (`sandbox/sandbox/sandbox.py`)**
+   * Dans `sandbox.setup()`, la Sandbox appelle `self.mcp_client.get_tools()`. Le serveur MCP dans Docker renvoie la liste de ses 9 outils et leurs signatures.
+   * `Transformator` convertit cette liste en texte pour l'envoyer au LLM dans le prompt système.
+   * `_register_tools()` / `_add_tool()` ajoute dans le dictionnaire d'exécution `self.restrict_env` une fonction Python pour chaque outil (ex. `env["read_file"]`, `env["run_tests"]`). Chaque fonction appelle `self.mcp_client.call_tool(nom_outil, arguments)`.
+
+### 4. Ce qui se passe quand le LLM appelle un outil (exemple avec `run_tests()`)
+
+1. Le LLM génère du code Python contenant `res = run_tests()`.
+2. Sur la machine hôte, `sandbox.execute()` exécute ce code avec `exec(code, self.restrict_env)`.
+3. L'appel à `run_tests()` exécute la fonction enregistrée dans `self.restrict_env`, qui appelle `mcp_client.call_tool("run_tests", {})`.
+4. `McpClient` lance `docker exec -i ... /tmp/mcp_server.py` et écrit la requête JSON `call_tool("run_tests")` sur `stdin`.
+5. Dans le conteneur Docker, `/tmp/mcp_server.py` reçoit la requête, exécute `MCPServer.run_tests()` (qui lance `bash /tmp/eval.sh` dans `/testbed`), et écrit le résultat JSON sur `stdout`.
+6. `docker exec -i` renvoie ce `stdout` vers `McpClient` sur la machine hôte.
+7. `run_tests()` retourne le résultat dans la variable `res` de la Sandbox, et le texte affiché est renvoyé au LLM.
+
+### 5. Schéma des liens entre les composants
+
+```text
+[ MACHINE HÔTE ]                                      [ CONTENEUR DOCKER ]
+
+__main__.py -> run.py
+   ├── lance SWEBenchDockerManager (docker.py) ──────► démarre le conteneur
+   │                                                   copie /tmp/eval.sh et /tmp/mcp_server.py
+   └── donne docker.get_mcp_command() à Sandbox
+          │
+          ▼
+   Sandbox (sandbox.py)
+   - exécute le code du LLM via exec()
+   - expose les outils (read_file, run_tests...)
+          │
+          ▼
+   McpClient (mcp_client.py)
+   - envoie/reçoit du JSON-RPC en STDIO
+          │
+          └── docker exec -i (stdin / stdout) ───────► /tmp/mcp_server.py (FastMCP)
+                                                       - exécute les outils dans /testbed
+                                                       - renvoie les résultats sur stdout
+```

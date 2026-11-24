@@ -29,7 +29,7 @@ def create_sandbox(mcp_script: str) -> Sandbox:
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     config = SandboxConfigManager(
-        "../configs/sandbox_template.json"
+        "../sandbox_template.json"
     ).get_config()
     sandbox = Sandbox(config)
     transport = TransportData(TransportType.STDIO, mcp_script)
