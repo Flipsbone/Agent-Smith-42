@@ -9,7 +9,6 @@ __pycache__/
 cache/
 
 logs/
-configs/
 *.egg-info/
 
 .DS_Store
