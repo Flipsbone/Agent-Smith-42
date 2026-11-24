@@ -39,7 +39,7 @@ class BuiltinsPolicy(BaseModel):
         "EOFError", "ImportError", "IndexError", "KeyError", "MemoryError",
         "NameError", "NotImplementedError", "OSError", "OverflowError",
         "PermissionError", "RuntimeError", "StopIteration", "SyntaxError",
-        "TypeError", "ValueError", "ZeroDivisionError",
+        "TypeError", "ValueError", "ZeroDivisionError", "dir",
     ])
 
 
