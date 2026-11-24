@@ -95,7 +95,7 @@ class LLMClient:
         effort: str | None = None
         if "openrouter.ai" in self.url:
             session_id = self.session_id
-            reasoning_cfg = ReasoningConfig(effort="minimal", exclude=True)
+            reasoning_cfg = ReasoningConfig(effort="minimal", exclude=False)
         elif "googleapis.com" in self.url:
             effort = "low"
 
