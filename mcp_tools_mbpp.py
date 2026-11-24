@@ -62,7 +62,6 @@ class MCPServer:
                 output["output"] = str(f"Timeout: {e.timeout} seconds")
                 output_str = json.dumps(output)
                 return output_str
-            # to find a solution to cast properly true and false into bools
 
         output["output"] = "[ALL ASSERTS PASSED SUCESS]"
         output["success"] = True
