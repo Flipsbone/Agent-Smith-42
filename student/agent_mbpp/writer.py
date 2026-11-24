@@ -41,6 +41,7 @@ class Writer:
             f"Task: {task.task_definition}\n"
             "Signature:\n"
             f"{task.function_definition}\n"
+            f"test_imports = {task.test_imports}"
             f"test_list = {task.test_list}"
         )
 
@@ -70,28 +71,27 @@ class Writer:
             f"Previous Code:\n{cls.code_block(code)}\n"
             f"Stderr:\n{stderr}\n"
             f"Stdout:\n{stdout}\n"
-            "Fix `code`, run `run_tests`, and call `final_answer(code)` "
-            "if tests pass."
+            "Fix `code`, run `print(run_tests(code=code, test_list=...))`, "
+            "and call `final_answer(code)` if tests pass."
         )
 
     @classmethod
-    def assert_crash(cls, code: str, test: str, stderr: str) -> TextMessage:
+    def assert_crash(cls, code: str, stdout: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[TEST FAILURE] Your code failed an assertion test.\n"
             f"Previous Code:\n{cls.code_block(code)}\n"
-            f"Failed Test:\n{test}\n"
-            f"Traceback / Error:\n{stderr}\n"
-            "Action Required: Fix the logic and write the updated "
-            "```python ... ``` code block immediately first."
+            f"Test Output:\n{stdout}\n"
+            "Fix `code`, run `print(run_tests(code=code, test_list=...))`, "
+            "and call `final_answer(code)` if tests pass."
         )
 
     @classmethod
     def assert_passed(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
-            "[TESTS PASSED] Submit now. Output ONLY:\n"
-            f"{cls.code_block('final_answer(code)')}"
+            "[TESTS PASSED] Output ONLY one ```python ... ``` block calling "
+            "`final_answer` with the function source string."
         )
 
     @classmethod
@@ -100,7 +100,21 @@ class Writer:
             Role.USER,
             "[SUBMISSION ERROR] Tests already passed.\n"
             f"{stderr}\n"
-            "Output ONLY `final_answer(code)` (function code only)."
+            "Output ONLY one ```python ... ``` block calling "
+            "`final_answer` with the function source string."
+        )
+
+    @classmethod
+    def missing_tests(cls, code: str) -> TextMessage:
+        return cls._msg(
+            Role.USER,
+            "[NO TEST OUTPUT] Your code ran without errors, "
+            "but `run_tests` was not printed and `final_answer` "
+            "was not called.\n"
+            f"Previous Code:\n{cls.code_block(code)}\n"
+            "Assign the function string to `code`, run "
+            "`print(run_tests(code=code, test_list=...))`, "
+            "and call `final_answer(code)` if tests pass."
         )
 
     @classmethod

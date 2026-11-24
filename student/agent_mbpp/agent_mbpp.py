@@ -29,6 +29,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             config: AgentConfig) -> None:
 
         super().__init__(client, extractor, sandbox, output_file, config)
+        self.stdout: str = ""
         self.stderr: str = ""
         self.validated_code: str = ""
         self.last_code: str = ""
@@ -100,48 +101,59 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         if self.status != Status.NEUTRAL:
             return
 
-        self.exec_result = self.sandbox.execute(self.code)
-        self._record_sandbox_step(
-            self.code, self.exec_result.stdout, self.exec_result.stderr
-        )
+        exec_result = self.sandbox.execute(self.code)
+        self.stdout = exec_result.stdout
+        self.stderr = exec_result.stderr
+        self._record_sandbox_step(self.code, self.stdout, self.stderr)
         logger.info(
-            f"Sandbox stdout: {self.exec_result.stdout!r} | "
-            f"stderr: {self.exec_result.stderr!r}"
+            f"Sandbox stdout: {self.stdout!r} | stderr: {self.stderr!r}"
         )
 
-# this line to change
-        if self.sandbox.solution:
+        if exec_result.solution:
             logger.info("final_answer called, stopping loop")
-            self.solution = self.sandbox.solution
+            self.solution = exec_result.solution
             self.set_status(Status.FINISHED)
             return
 
         if self.validated_code:
-            logger.info("final_answer was not called")
-            self.set_status(Status.NO_OUTPUT)
+            logger.info("Tests already passed, but final_answer failed")
+            self.set_status(Status.FINAL_ANSWER_CRASH)
             return
 
-        # to add if error in stdout
-        if self.exec_result.stderr:
+        if self.stderr:
             logger.info("Code execution crashed in sandbox")
             self.set_status(Status.CRASH)
             self.last_code = self.code
             return
 
-        logger.info("All asserts passed; requesting final_answer call")
-        self.validated_code = self.code
+        if '"success": true' in self.stdout:
+            logger.info("All asserts passed; requesting final_answer call")
+            self.validated_code = self.code
+            self.last_code = self.code
+            self.set_status(Status.TESTS_PASSED)
+            return
+
+        if self.stdout:
+            logger.info("Tests failed in sandbox")
+            self.set_status(Status.ASSERT_CRASH)
+            self.last_code = self.code
+            return
+
+        logger.info("final_answer was not called and no output")
         self.last_code = self.code
+        self.set_status(Status.NO_FINAL_ANSWER)
 
     def observation(self) -> None:
         if self.status == Status.FINISHED:
             return
 
+        prev_code = self.validated_code or self.code
         assistant_reply = (
             self.raw_text
             if self.status != Status.NO_ANSWER
             else "[Empty response]"
         )
-        clean_code_msg = Writer.code_block(self.code) if self.code else ""
+        clean_code_msg = Writer.code_block(prev_code) if prev_code else ""
 
         match self.status:
             case Status.NO_ANSWER:
@@ -151,22 +163,27 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 msg = Writer.no_code(self._previous_attempt_context())
                 self._update_history(assistant_reply, msg)
 
-            case Status.NO_OUTPUT:
-                stderr = self.exec_result.stderr if self.exec_result else ""
-                msg = Writer.final_answer_crash(stderr)
+            case Status.FINAL_ANSWER_CRASH:
+                msg = Writer.final_answer_crash(self.stderr)
+                self.stderr = self.stderr or msg.content
+                self._update_history(clean_code_msg, msg)
+
+            case Status.NO_FINAL_ANSWER:
+                msg = Writer.missing_tests(prev_code)
                 self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
             case Status.CRASH:
-                stdout = self.exec_result.stdout if self.exec_result else ""
-                stderr = self.exec_result.stderr if self.exec_result else ""
-
                 msg = Writer.code_crash(
-                    code=self.code, stderr=stderr, stdout=stdout
+                    code=prev_code, stderr=self.stderr, stdout=self.stdout
                 )
-                self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
-            case Status.NEUTRAL:
+            case Status.ASSERT_CRASH:
+                msg = Writer.assert_crash(code=prev_code, stdout=self.stdout)
+                self.stderr = self.stdout
+                self._update_history(clean_code_msg, msg)
+
+            case Status.TESTS_PASSED:
                 msg = Writer.assert_passed()
                 self._update_history(clean_code_msg, msg)

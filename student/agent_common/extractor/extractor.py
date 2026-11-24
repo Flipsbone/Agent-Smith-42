@@ -20,10 +20,5 @@ class Extractor:
     def extract_code(self, answer: str) -> str:
         if not answer:
             return ""
-        groups = self.pattern.search(answer)
-
-        if not groups:
-            return ""
-
-        code = groups.group(1)
-        return dedent(code).strip()
+        matches = self.pattern.findall(answer)
+        return dedent(matches[-1]).strip() if matches else ""
