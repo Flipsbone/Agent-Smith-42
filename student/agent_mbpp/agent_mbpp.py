@@ -152,7 +152,8 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 self._update_history(assistant_reply, msg)
 
             case Status.NO_OUTPUT:
-                msg = Writer.final_answer_crash(self.validated_code)
+                stderr = self.exec_result.stderr if self.exec_result else ""
+                msg = Writer.final_answer_crash(stderr)
                 self.stderr = msg.content
                 self._update_history(clean_code_msg, msg)
 
@@ -167,5 +168,5 @@ class MBPPAgent(Agent[MBPPTaskInput]):
                 self._update_history(clean_code_msg, msg)
 
             case Status.NEUTRAL:
-                msg = Writer.assert_passed(self.code)
+                msg = Writer.assert_passed()
                 self._update_history(clean_code_msg, msg)

@@ -23,13 +23,15 @@ class Writer:
             "Variables persist across turns.\n\n"
             "RULES:\n"
             "1. Output ONLY one ```python ... ``` block.\n"
-            "2. Assign your function to `code = '''...'''` and run "
-            "`print(run_tests(code=code, test_list=...))`.\n"
-            "3. Do NOT call `final_answer` before tests pass.\n"
-            "4. Once tests pass, output ONLY:\n"
+            "2. Test and submit in the same block:\n"
             "```python\n"
-            "final_answer(code)\n"
-            "```"
+            "code = '''def ...'''\n"
+            "res = run_tests(code=code, test_list=...)\n"
+            "print(res)\n"
+            "if '\"success\": true' in res:\n"
+            "    final_answer(code)\n"
+            "```\n"
+            "3. Never call `final_answer` if tests fail."
         )
 
     @classmethod
@@ -68,8 +70,8 @@ class Writer:
             f"Previous Code:\n{cls.code_block(code)}\n"
             f"Stderr:\n{stderr}\n"
             f"Stdout:\n{stdout}\n"
-            "Fix `code` and run "
-            "`print(run_tests(code=code, test_list=...))`."
+            "Fix `code`, run `run_tests`, and call `final_answer(code)` "
+            "if tests pass."
         )
 
     @classmethod
@@ -85,19 +87,20 @@ class Writer:
         )
 
     @classmethod
-    def assert_passed(cls, code: str) -> TextMessage:
+    def assert_passed(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[TESTS PASSED] Submit now. Output ONLY:\n"
-            f"{cls._final_answer_block(code)}"
+            f"{cls.code_block('final_answer(code)')}"
         )
 
     @classmethod
-    def final_answer_crash(cls, code: str) -> TextMessage:
+    def final_answer_crash(cls, stderr: str = "") -> TextMessage:
         return cls._msg(
             Role.USER,
-            "[SUBMISSION ERROR] Tests already passed. Output ONLY:\n"
-            f"{cls._final_answer_block(code)}"
+            "[SUBMISSION ERROR] Tests already passed.\n"
+            f"{stderr}\n"
+            "Output ONLY `final_answer(code)` (function code only)."
         )
 
     @classmethod
@@ -107,10 +110,6 @@ class Writer:
     @classmethod
     def code_block(cls, code: str) -> str:
         return f"```python\n{code}\n```"
-
-    @classmethod
-    def _final_answer_block(cls, code: str) -> str:
-        return cls.code_block(f"final_answer({code!r})")
 
     # @classmethod
     # def _tail(cls, text: str) -> str:
