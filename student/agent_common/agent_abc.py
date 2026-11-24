@@ -92,6 +92,19 @@ class Agent(ABC, Generic[TaskInputT]):
         if self.status == Status.NEUTRAL or status == Status.NEUTRAL:
             self.status = status
 
+    def _record_sandbox_step(
+        self, code: str, stdout: str, stderr: str
+    ) -> None:
+        if self.client.steps:
+            step = self.client.steps[-1]
+            step.sandbox_input = code
+            if stdout and stderr:
+                step.sandbox_output = f"{stdout}\n{stderr}"
+            elif stdout:
+                step.sandbox_output = stdout
+            else:
+                step.sandbox_output = stderr
+
     def save_solution(self, solution: SolutionOutput) -> None:
         try:
             target_file = Path(self.output_file)

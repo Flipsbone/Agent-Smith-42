@@ -99,6 +99,9 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             return
 
         self.exec_result = self.sandbox.execute(self.code)
+        self._record_sandbox_step(
+            self.code, self.exec_result.stdout, self.exec_result.stderr
+        )
         logger.info(
             f"Sandbox stdout: {self.exec_result.stdout!r} | "
             f"stderr: {self.exec_result.stderr!r}"
