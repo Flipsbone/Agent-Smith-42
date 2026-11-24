@@ -99,6 +99,9 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             return
 
         exec_result = self.sandbox.execute(self.code)
+        self._record_sandbox_step(
+            self.code, exec_result.stdout, exec_result.stderr
+        )
 
         self.stdout, self.stderr = exec_result.stdout, exec_result.stderr
         self.solution = exec_result.solution
