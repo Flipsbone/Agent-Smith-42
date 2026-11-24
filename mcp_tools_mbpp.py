@@ -30,9 +30,9 @@ class MCPServer:
                - Success: '{"output": "[ALL ASSERTS PASSED SUCESS]", "success": "True"}'
                - Failure: '{"output": "<stderr/timeout message>", "success": "False"}' (appends failing assert on AssertionError).
         """
+        output: dict[str, str | bool] = {}
         for test in test_list:
             new_code = f"{code}\n\n{test}"
-
             try:
                 subprocess.run(
                     [sys.executable, "-c", new_code],
@@ -42,8 +42,7 @@ class MCPServer:
                     capture_output=True
                 )
             except subprocess.CalledProcessError as e:
-                output = {}
-                output["success"] = "False"
+                output["success"] = False
                 if "AssertionError" in e.stderr:
                     output["output"] = str(e.stderr.strip() + "\n" + test)
                 else:
@@ -52,15 +51,14 @@ class MCPServer:
                 return output_str
             except subprocess.TimeoutExpired as e:
                 output = {}
-                output["success"] = "False"
+                output["success"] = False
                 output["output"] = str(f"Timeout: {e.timeout} seconds")
                 output_str = json.dumps(output)
                 return output_str
             # to find a solution to cast properly true and false into bools
 
-        output = {}
         output["output"] = "[ALL ASSERTS PASSED SUCESS]"
-        output["success"] = "True"
+        output["success"] = True
         output_str = json.dumps(output)
         return output_str
 
