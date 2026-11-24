@@ -1,4 +1,5 @@
 import argparse
+import json
 import subprocess
 import sys
 
@@ -17,22 +18,28 @@ class MCPServer:
             self.server.run(transport="http", port=port)
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
-        """Executes a list of test cases against the provided Python code.
-        Appends each test to the code and runs it in an isolated subprocess
-        with a 5-second timeout, stopping at the first failure.
+        """Runs Python test assertions
+        against the python source code you produced.
+           Stops at the first error or failure.
 
-        Args:
-            code: The Python source code to test.
-            test_list: A list of test statements or assertions to evaluate.
+           Args:
+               code: Complete Python source code to test.
+               test_list: List of Python assert strings:
+                    (e.g., ["assert fn(1) == 2"]).
 
-        Returns:
-            "True" if all tests pass. Otherwise,
-            returns the standard error output (with the failing test appended
-            for AssertionError) or a timeout message.
+           Returns:
+               JSON string with keys "output" and "success" (True or False):
+               - Success: '{
+               "output": "[ALL ASSERTS PASSED SUCESS]",
+               "success": True
+               }'
+               - Failure: '{
+               "output": "<stderr/timeout message>",
+               "success": False}' (appends failing assert on AssertionError).
         """
+        output: dict[str, str | bool] = {}
         for test in test_list:
             new_code = f"{code}\n\n{test}"
-
             try:
                 subprocess.run(
                     [sys.executable, "-c", new_code],
@@ -42,13 +49,24 @@ class MCPServer:
                     capture_output=True
                 )
             except subprocess.CalledProcessError as e:
+                output["success"] = False
                 if "AssertionError" in e.stderr:
-                    return str(e.stderr.strip() + "\n" + test)
+                    output["output"] = str(e.stderr.strip() + "\n" + test)
                 else:
-                    return str(e.stderr.strip())
+                    output["output"] = str(e.stderr.strip())
+                output_str = json.dumps(output)
+                return output_str
             except subprocess.TimeoutExpired as e:
-                return str(f"Timeout: {e.timeout} seconds")
-        return "True"
+                output = {}
+                output["success"] = False
+                output["output"] = str(f"Timeout: {e.timeout} seconds")
+                output_str = json.dumps(output)
+                return output_str
+
+        output["output"] = "[ALL ASSERTS PASSED SUCESS]"
+        output["success"] = True
+        output_str = json.dumps(output)
+        return output_str
 
 
 if __name__ == "__main__":

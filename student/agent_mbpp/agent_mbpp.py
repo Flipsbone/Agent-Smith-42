@@ -86,7 +86,9 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             return
 
         raw_extracted_code = self.extractor.extract_code(self.raw_text)
-        logger.info(f"Extracted code: {raw_extracted_code}")
+        logger.info("\n\n=================================\n\n\n")
+        logger.info(f"Extracted code:\n {raw_extracted_code}")
+        logger.info("\n\n=================================\n\n\n")
 
         if not raw_extracted_code:
             logger.info("No valid code extracted.")
@@ -107,6 +109,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             f"stderr: {self.exec_result.stderr!r}"
         )
 
+# this line to change
         if self.sandbox.solution:
             logger.info("final_answer called, stopping loop")
             self.solution = self.sandbox.solution
@@ -118,6 +121,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
             self.set_status(Status.NO_OUTPUT)
             return
 
+        # to add if error in stdout
         if self.exec_result.stderr:
             logger.info("Code execution crashed in sandbox")
             self.set_status(Status.CRASH)
