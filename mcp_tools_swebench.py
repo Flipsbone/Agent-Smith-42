@@ -22,10 +22,12 @@ GIT_DIFF_CMD = ["git", "-c", "core.fileMode=false", "--no-pager", "diff"]
 
 class MCPServer:
     def __init__(self) -> None:
-        # testbed = os.environ.get(".")
-        # if not testbed:
-        # raise RuntimeError("TESTBED_PATH environment variable is not set")
-        self.root = str(Path(".").resolve())
+        self.root = 'testbed/'
+
+        testbed = os.environ.get("TESTBED_PATH")
+        if testbed:
+            self.root = str(Path(testbed).resolve())
+            raise RuntimeError("TESTBED_PATH environment variable is not set")
 
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.read_file)
