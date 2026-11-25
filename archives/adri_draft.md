@@ -575,3 +575,16 @@ __main__.py -> run.py
                                                        - exécute les outils dans /testbed
                                                        - renvoie les résultats sur stdout
 ```
+
+
+---
+
+## Cas gérés par `acting()` (`MBPPAgent`)
+
+1. **`self.status != Status.NEUTRAL`** : Un problème a déjà eu lieu avant (`NO_ANSWER` ou `NO_CODE`), on n'exécute rien et on sort.
+2. **`exec_result.solution` (`Status.FINISHED`)** : `final_answer` a été appelé, on sauvegarde la solution et on arrête la boucle.
+3. **`self.validated_code` (`Status.FINAL_ANSWER_CRASH`)** : Les tests étaient déjà validés, mais l'appel à `final_answer` a échoué.
+4. **`self.stderr` (`Status.CRASH`)** : Le code a planté dans la sandbox, on sauvegarde le code et on signale le crash.
+5. **`'"success": true' in self.stdout` (`Status.TESTS_PASSED`)** : Tous les tests sont passés, on garde le code validé et on demande `final_answer`.
+6. **`self.stdout` (`Status.ASSERT_CRASH`)** : Il y a une sortie mais les tests ont échoué, on sauvegarde le code et on signale l'échec.
+7. **Sinon (`Status.NO_FINAL_ANSWER`)** : Aucune sortie, aucune erreur et pas de `final_answer`, on sauvegarde le code et on relance.

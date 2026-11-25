@@ -1,6 +1,6 @@
 from enum import Enum
 
-from agent_common import MBPPTaskInput, Role, TextMessage
+from agent_common import MBPPTaskInput, MBPPToolOutput, Role, TextMessage
 
 
 class AgentMsg(Enum):
@@ -28,7 +28,7 @@ class Writer:
             "code = '''def ...'''\n"
             "res = run_tests(code=code, test_list=...)\n"
             "print(res)\n"
-            "if '\"success\": true' in res:\n"
+            f"if '{MBPPToolOutput.SUCCESS.value}' in res:\n"
             "    final_answer(code)\n"
             "```\n"
             "3. Never call `final_answer` if tests fail."

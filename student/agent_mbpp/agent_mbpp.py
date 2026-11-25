@@ -7,6 +7,7 @@ from agent_common import (
     LLMClient,
     MBPPConfig,
     MBPPTaskInput,
+    MBPPToolOutput,
     Status,
 )
 
@@ -97,6 +98,22 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         else:
             self.code = self.extractor.clean_code(raw_extracted_code)
 
+    def _update_status(self) -> None:
+        rules = {
+            Status.FINISHED: self.solution,
+            Status.FINAL_ANSWER_CRASH: self.validated_code,
+            Status.CRASH: self.stderr,
+            Status.TESTS_PASSED: MBPPToolOutput.SUCCESS in self.stdout,
+            Status.ASSERT_CRASH: self.stdout,
+            Status.NO_FINAL_ANSWER: not self.stdout,
+        }
+        for status, condition in rules.items():
+            if condition:
+                if status == Status.TESTS_PASSED:
+                    self.validated_code = self.code
+                self.set_status(status)
+                return
+
     def acting(self) -> None:
         if self.status != Status.NEUTRAL:
             return
@@ -104,44 +121,14 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         exec_result = self.sandbox.execute(self.code)
         self.stdout = exec_result.stdout
         self.stderr = exec_result.stderr
+        self.solution = exec_result.solution
         self._record_sandbox_step(self.code, self.stdout, self.stderr)
-        logger.info(
-            f"Sandbox stdout: {self.stdout!r} | stderr: {self.stderr!r}"
-        )
 
-        if exec_result.solution:
-            logger.info("final_answer called, stopping loop")
-            self.solution = exec_result.solution
-            self.set_status(Status.FINISHED)
-            return
-
-        if self.validated_code:
-            logger.info("Tests already passed, but final_answer failed")
-            self.set_status(Status.FINAL_ANSWER_CRASH)
-            return
-
-        if self.stderr:
-            logger.info("Code execution crashed in sandbox")
-            self.set_status(Status.CRASH)
-            self.last_code = self.code
-            return
-
-        if '"success": true' in self.stdout:
-            logger.info("All asserts passed; requesting final_answer call")
-            self.validated_code = self.code
-            self.last_code = self.code
-            self.set_status(Status.TESTS_PASSED)
-            return
-
-        if self.stdout:
-            logger.info("Tests failed in sandbox")
-            self.set_status(Status.ASSERT_CRASH)
-            self.last_code = self.code
-            return
-
-        logger.info("final_answer was not called and no output")
+        self._update_status()
         self.last_code = self.code
-        self.set_status(Status.NO_FINAL_ANSWER)
+        logger.info(
+            f"Sandbox stdout: {self.stdout!r} | stderr: {self.stderr!r} "
+            f"| status: {self.status.name}")
 
     def observation(self) -> None:
         if self.status == Status.FINISHED:
