@@ -22,10 +22,10 @@ GIT_DIFF_CMD = ["git", "-c", "core.fileMode=false", "--no-pager", "diff"]
 
 class MCPServer:
     def __init__(self) -> None:
-        testbed = os.environ.get("TESTBED_PATH")
-        if not testbed:
-            raise RuntimeError("TESTBED_PATH environment variable is not set")
-        self.root = str(Path(testbed).resolve())
+        # testbed = os.environ.get(".")
+        # if not testbed:
+        #     raise RuntimeError("TESTBED_PATH environment variable is not set")
+        self.root = str(Path(".").resolve())
 
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.read_file)
@@ -37,11 +37,12 @@ class MCPServer:
         self.server.add_tool(self.run_tests)
         self.server.add_tool(self.get_patch)
         self.server.add_tool(self.run_command)
+        self.server.add_tool(self.list_files2)
 
     def _get_absolute_path(self, path: str) -> Path:
         """Resolve a tool argument to an absolute path."""
         p = Path(path)
-        return p if p.is_absolute() else Path(self.root) / p
+        return Path(self.root)
 
     def _run(
         self,
@@ -128,8 +129,164 @@ class MCPServer:
         else:
             self.server.run(transport="http", port=port)
 
+# ================================================================================
+
+    # def read_file(
+    #     self,
+    #     filepath: str,
+    #     start_line: int = 1,
+    #     end_line: int | None = None,
+    # ) -> str:
+    #     """Read a file and return it with line numbers.
+
+    #     Args:
+    #         filepath: Absolute path, or path relative to the repo root.
+    #         start_line: First line to read (1-indexed, inclusive).
+    #         end_line: Last line to read (inclusive). Defaults to the end
+    #             of the file.
+
+    #     Returns:
+    #         Lines formatted as "<line_number>: <line_content>".
+    #         At most 500 lines are returned per call; a message tells how
+    #         to continue.
+    #     """
+    #     try:
+    #         text = self._get_absolute_path(filepath).read_text(
+    #             encoding="utf-8", errors="replace"
+    #         )
+    #     except OSError as e:
+    #         return f"ReadFileError: {e}"
+    #     lines = text.splitlines()
+
+    #     start = max(start_line, 1)
+    #     if start > len(lines):
+    #         return (
+    #             f"ReadFileError: start_line {start} is beyond "
+    #             f"end of file ({len(lines)} lines)"
+    #         )
+    #     end = min(end_line or len(lines), len(lines))
+    #     if end < start:
+    #         return (
+    #             f"ReadFileError: end_line {end} is before start_line {start}"
+    #         )
+
+    #     last = min(end, start + MAX_READ_LINES - 1)
+    #     numbered = (f"{i}: {lines[i - 1]}" for i in range(start, last + 1))
+    #     out = "\n".join(numbered)
+    #     if last < end:
+    #         out += (
+    #             f"\n... truncated: showing lines {start}-{last} "
+    #             f"of {len(lines)}, call again with start_line={last + 1}"
+    #         )
+    #     return out
+
+    # def edit_file(self, filepath: str, old_str: str, new_str: str) -> str:
+    #     """Replace the first exact occurrence of old_str with new_str.
+
+    #     Args:
+    #         filepath: Absolute path, or path relative to the repo root.
+    #         old_str: Exact text to replace (whitespace included).
+    #         new_str: Replacement text.
+
+    #     Returns:
+    #         A confirmation, with a warning if several occurrences were
+    #         found or if the edit introduced a Python syntax error.
+    #     """
+    #     path = self._get_absolute_path(filepath)
+    #     try:
+    #         with open(path, "r", encoding="utf-8", newline="") as f:
+    #             content = f.read()
+    #     except (OSError, UnicodeDecodeError) as e:
+    #         return f"EditFileError: {e}"
+
+    #     count = content.count(old_str) if old_str else 0
+    #     if count == 0:
+    #         return f"EditFileError: old_str has not been found in {filepath}"
+
+    #     new_content = content.replace(old_str, new_str, 1)
+    #     try:
+    #         with open(path, "w", encoding="utf-8", newline="") as f:
+    #             f.write(new_content)
+    #     except OSError as e:
+    #         return f"EditFileError: {e}"
+
+    #     msg = f"edit_file: old_str has been replaced by new_str in {filepath}"
+    #     if count > 1:
+    #         msg += (
+    #             f"\nWARNING: {count} occurrences found, "
+    #             "only the first was replaced"
+    #         )
+    #     if path.suffix == ".py":
+    #         try:
+    #             ast.parse(new_content)
+    #         except SyntaxError as e:
+    #             msg += (
+    #                 "\nWARNING: this edit introduced a syntax error: "
+    #                 f"{e.msg} (line {e.lineno})"
+    #             )
+    #     return msg
+
+    def list_files2(self, directory: str = ".", pattern: str = "*") -> str:
+        """List files and directories matching a glob pattern.
+
+        Args:
+            directory: Absolute path, or path relative to the repo root.
+            pattern: Glob pattern, e.g. "*.py" or "**/*.py" (recursive).
+
+        Returns:
+            One absolute path per line (directories end with "/"),
+            at most 200 entries.
+        """
+        base = self._get_absolute_path(directory)
+        if not base.is_dir():
+            return f"ListFilesError: not a directory: {directory}"
+        try:
+            paths = sorted(base.glob(pattern))
+        except (OSError, ValueError, NotImplementedError) as e:
+            return f"ListFilesError: {e}"
+
+        entries = [str(p) + ("/" if p.is_dir() else "") for p in paths]
+        if not entries:
+            return "No matches found"
+        if len(entries) > N_MAX_LINE:
+            entries = entries[:N_MAX_LINE]
+            entries.append(
+                f"... truncated at {N_MAX_LINE} entries, "
+                "refine your pattern"
+            )
+        return "\n".join(entries)
+
+    def list_files(self, directory: str = ".", pattern: str = "*") -> str:
+        """List files and directories matching a glob pattern.
+
+        Args:
+            directory: Absolute path, or path relative to the repo root.
+            pattern: Glob pattern, e.g. "*.py" or "**/*.py" (recursive).
+
+        Returns:
+            One absolute path per line (directories end with "/"),
+            at most 200 entries.
+        """
+        try:
+            proc = subprocess.run(
+                f"ls {directory} {pattern}",
+                capture_output=True,
+                check=True,
+                shell=True,
+                text=True,
+            )
+            output = proc.stdout.strip()
+            if len(output) > MAX_OUTPUT_CHARS:
+                return output[:MAX_OUTPUT_CHARS]
+            return output
+        except subprocess.CalledProcessError as e:
+            return e.stderr.strip()
+        except Exception as e:
+            return str(e)
+
+# =============================================
+
     def read_file(self, filepath: str, start_line: int, end_line: int) -> str:
-        """read_file"""
         try:
             proc = subprocess.run(
                 f"cat -n {filepath}",
@@ -147,7 +304,6 @@ class MCPServer:
             return str(e)
 
     def edit_file(self, filepath: str, old_str: str, new_str: str) -> str:
-        """edit_file"""
         try:
             with open(filepath, "r", encoding="utf-8") as f:
                 content = f.read()
@@ -157,20 +313,6 @@ class MCPServer:
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(content)
             return "SUCCESS"
-        except Exception as e:
-            return str(e)
-
-    def list_files(self, directory: str, pattern: str) -> str:
-        """list_files"""
-        try:
-            proc = subprocess.run(
-                f"ls {directory} {pattern}",
-                capture_output=True,
-                check=True,
-                shell=True,
-                text=True,
-            )
-            return proc.stdout.strip()
         except Exception as e:
             return str(e)
 
@@ -323,130 +465,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-    # def read_file(
-    #     self,
-    #     filepath: str,
-    #     start_line: int = 1,
-    #     end_line: int | None = None,
-    # ) -> str:
-    #     """Read a file and return it with line numbers.
-
-    #     Args:
-    #         filepath: Absolute path, or path relative to the repo root.
-    #         start_line: First line to read (1-indexed, inclusive).
-    #         end_line: Last line to read (inclusive). Defaults to the end
-    #             of the file.
-
-    #     Returns:
-    #         Lines formatted as "<line_number>: <line_content>".
-    #         At most 500 lines are returned per call; a message tells how
-    #         to continue.
-    #     """
-    #     try:
-    #         text = self._get_absolute_path(filepath).read_text(
-    #             encoding="utf-8", errors="replace"
-    #         )
-    #     except OSError as e:
-    #         return f"ReadFileError: {e}"
-    #     lines = text.splitlines()
-
-    #     start = max(start_line, 1)
-    #     if start > len(lines):
-    #         return (
-    #             f"ReadFileError: start_line {start} is beyond "
-    #             f"end of file ({len(lines)} lines)"
-    #         )
-    #     end = min(end_line or len(lines), len(lines))
-    #     if end < start:
-    #         return (
-    #             f"ReadFileError: end_line {end} is before start_line {start}"
-    #         )
-
-    #     last = min(end, start + MAX_READ_LINES - 1)
-    #     numbered = (f"{i}: {lines[i - 1]}" for i in range(start, last + 1))
-    #     out = "\n".join(numbered)
-    #     if last < end:
-    #         out += (
-    #             f"\n... truncated: showing lines {start}-{last} "
-    #             f"of {len(lines)}, call again with start_line={last + 1}"
-    #         )
-    #     return out
-
-    # def edit_file(self, filepath: str, old_str: str, new_str: str) -> str:
-    #     """Replace the first exact occurrence of old_str with new_str.
-
-    #     Args:
-    #         filepath: Absolute path, or path relative to the repo root.
-    #         old_str: Exact text to replace (whitespace included).
-    #         new_str: Replacement text.
-
-    #     Returns:
-    #         A confirmation, with a warning if several occurrences were
-    #         found or if the edit introduced a Python syntax error.
-    #     """
-    #     path = self._get_absolute_path(filepath)
-    #     try:
-    #         with open(path, "r", encoding="utf-8", newline="") as f:
-    #             content = f.read()
-    #     except (OSError, UnicodeDecodeError) as e:
-    #         return f"EditFileError: {e}"
-
-    #     count = content.count(old_str) if old_str else 0
-    #     if count == 0:
-    #         return f"EditFileError: old_str has not been found in {filepath}"
-
-    #     new_content = content.replace(old_str, new_str, 1)
-    #     try:
-    #         with open(path, "w", encoding="utf-8", newline="") as f:
-    #             f.write(new_content)
-    #     except OSError as e:
-    #         return f"EditFileError: {e}"
-
-    #     msg = f"
-    # edit_file: old_str has been replaced by new_str in {filepath}"
-    #    msg = f"edit_file: old_str has been replaced by new_str in {filepath}"
-    #     if count > 1:
-    #         msg += (
-    #             f"\nWARNING: {count} occurrences found, "
-    #             "only the first was replaced"
-    #         )
-    #     if path.suffix == ".py":
-    #         try:
-    #             ast.parse(new_content)
-    #         except SyntaxError as e:
-    #             msg += (
-    #                 "\nWARNING: this edit introduced a syntax error: "
-    #                 f"{e.msg} (line {e.lineno})"
-    #             )
-    #     return msg
-
-    # def list_files(self, directory: str = ".", pattern: str = "*") -> str:
-    #     """List files and directories matching a glob pattern.
-
-    #     Args:
-    #         directory: Absolute path, or path relative to the repo root.
-    #         pattern: Glob pattern, e.g. "*.py" or "**/*.py" (recursive).
-
-    #     Returns:
-    #         One absolute path per line (directories end with "/"),
-    #         at most 200 entries.
-    #     """
-    #     base = self._get_absolute_path(directory)
-    #     if not base.is_dir():
-    #         return f"ListFilesError: not a directory: {directory}"
-    #     try:
-    #         paths = sorted(base.glob(pattern))
-    #     except (OSError, ValueError, NotImplementedError) as e:
-    #         return f"ListFilesError: {e}"
-
-    #     entries = [str(p) + ("/" if p.is_dir() else "") for p in paths]
-    #     if not entries:
-    #         return "No matches found"
-    #     if len(entries) > N_MAX_LINE:
-    #         entries = entries[:N_MAX_LINE]
-    #         entries.append(
-    #             f"... truncated at {N_MAX_LINE} entries, "
-    #             "refine your pattern"
-    #         )
-    #     return "\n".join(entries)

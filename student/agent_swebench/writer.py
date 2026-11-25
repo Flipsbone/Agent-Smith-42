@@ -26,7 +26,7 @@ class Writer:
             "- Never guess file contents or invent execution results.\n"
             "- Keep changes minimal.\n"
             "- Do not call final_answer before you have verified the fix.\n\n"
-            f"Available tools:\n{tools_doc}",
+            f"Available tools:\nTo have the tool result, you must call it in a print\n{tools_doc}",
         )
 
     @classmethod
@@ -78,6 +78,7 @@ class Writer:
         return cls._msg(
             Role.USER,
             "Observation: the code ran without errors but printed nothing. "
+            "add a print to get the output of the tool call."
             "Continue, or call final_answer(...) if the fix is verified.",
         )
 
