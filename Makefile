@@ -76,7 +76,7 @@ swebench-tools:
 moulinette-task-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval dump mbpp --output $(MBPP_TASK)
 
-run-mbpp:
+run-mbpp: install
 	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 moulinette-validate-mbpp: moulinette
@@ -87,7 +87,7 @@ moulinette-validate-mbpp: moulinette
 moulinette-task-swebench: moulinette
 	cd moulinette && uv run moulinette_eval dump swebench --output $(SWEBENCH_TASK)
 
-run-swebench:
+run-swebench: install
 	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
 moulinette-validate-swebench: moulinette
