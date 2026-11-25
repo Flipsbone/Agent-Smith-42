@@ -124,6 +124,29 @@ class SWEBenchDockerManager:
             raise DockerError(
                 f"Failed to write eval_script in container: {error.stderr}")
 
+    def _ensure_ripgrep(self) -> None:
+        try:
+            subprocess.run(
+                [
+                    "docker",
+                    "exec",
+                    self.container_name,
+                    "sh",
+                    "-c",
+                    "command -v rg >/dev/null 2>&1 || "
+                    "(apt-get update && "
+                    "apt-get install -y --no-install-recommends ripgrep)",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except (OSError, subprocess.CalledProcessError) as error:
+            details = getattr(error, "stderr", None) or str(error)
+            raise DockerError(
+                f"Failed to ensure ripgrep in container: {details}"
+            ) from error
+
     def _copy_file(
             self,
             src: Path,
@@ -201,6 +224,7 @@ class SWEBenchDockerManager:
         self.start_container()
         try:
             self.copy_eval_script()
+            self._ensure_ripgrep()
             self.copy_mcp_server()
         except BaseException:
             self.stop_container()
