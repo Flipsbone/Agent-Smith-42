@@ -1,5 +1,5 @@
 from agent_common.agent_abc import Agent
-from agent_common.enums import Role, Status
+from agent_common.enums import MBPPToolOutput, Role, Status
 from agent_common.errors import (
     AgentError,
     LLMClientError,
@@ -39,6 +39,7 @@ __all__ = [
     "MBPPAgentError",
     "MBPPConfig",
     "MBPPTaskInput",
+    "MBPPToolOutput",
     "Message",
     "ParsingError",
     "Role",

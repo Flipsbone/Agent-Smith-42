@@ -9,7 +9,7 @@ class ApiUrl(Enum):
 
 class DefaultModel(Enum):
     MISTRAL = "codestral-latest"
-    OPENROUTER = "openrouter/free"
+    OPENROUTER = "baidu/ernie-5.5-flash-preview:free"
     GOOGLE = "gemini-3.5-flash"
 
 

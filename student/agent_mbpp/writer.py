@@ -1,6 +1,6 @@
 from enum import Enum
 
-from agent_common import MBPPTaskInput, Role, TextMessage
+from agent_common import MBPPTaskInput, MBPPToolOutput, Role, TextMessage
 
 
 class AgentMsg(Enum):
@@ -23,13 +23,15 @@ class Writer:
             "Variables persist across turns.\n\n"
             "RULES:\n"
             "1. Output ONLY one ```python ... ``` block.\n"
-            "2. Assign your function to `code = '''...'''` and run "
-            "`print(run_tests(code=code, test_list=...))`.\n"
-            "3. Do NOT call `final_answer` before tests pass.\n"
-            "4. Once tests pass, output ONLY:\n"
+            "2. Test and submit in the same block:\n"
             "```python\n"
-            "final_answer(code)\n"
-            "```"
+            "code = '''def ...'''\n"
+            "res = run_tests(code=code, test_list=...)\n"
+            "print(res)\n"
+            f"if '{MBPPToolOutput.SUCCESS.value}' in res:\n"
+            "    final_answer(code)\n"
+            "```\n"
+            "3. Never call `final_answer` if tests fail."
         )
 
     @classmethod
@@ -39,6 +41,7 @@ class Writer:
             f"Task: {task.task_definition}\n"
             "Signature:\n"
             f"{task.function_definition}\n"
+            f"test_imports = {task.test_imports}"
             f"test_list = {task.test_list}"
         )
 
@@ -68,36 +71,50 @@ class Writer:
             f"Previous Code:\n{cls.code_block(code)}\n"
             f"Stderr:\n{stderr}\n"
             f"Stdout:\n{stdout}\n"
-            "Fix `code` and run "
-            "`print(run_tests(code=code, test_list=...))`."
+            "Fix `code`, run `print(run_tests(code=code, test_list=...))`, "
+            "and call `final_answer(code)` if tests pass."
         )
 
     @classmethod
-    def assert_crash(cls, code: str, test: str, stderr: str) -> TextMessage:
+    def assert_crash(cls, code: str, stdout: str) -> TextMessage:
         return cls._msg(
             Role.USER,
             "[TEST FAILURE] Your code failed an assertion test.\n"
             f"Previous Code:\n{cls.code_block(code)}\n"
-            f"Failed Test:\n{test}\n"
-            f"Traceback / Error:\n{stderr}\n"
-            "Action Required: Fix the logic and write the updated "
-            "```python ... ``` code block immediately first."
+            f"Test Output:\n{stdout}\n"
+            "Fix `code`, run `print(run_tests(code=code, test_list=...))`, "
+            "and call `final_answer(code)` if tests pass."
         )
 
     @classmethod
-    def assert_passed(cls, code: str) -> TextMessage:
+    def assert_passed(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
-            "[TESTS PASSED] Submit now. Output ONLY:\n"
-            f"{cls._final_answer_block(code)}"
+            "[TESTS PASSED] Output ONLY one ```python ... ``` block calling "
+            "`final_answer` with the function source string."
         )
 
     @classmethod
-    def final_answer_crash(cls, code: str) -> TextMessage:
+    def final_answer_crash(cls, stderr: str = "") -> TextMessage:
         return cls._msg(
             Role.USER,
-            "[SUBMISSION ERROR] Tests already passed. Output ONLY:\n"
-            f"{cls._final_answer_block(code)}"
+            "[SUBMISSION ERROR] Tests already passed.\n"
+            f"{stderr}\n"
+            "Output ONLY one ```python ... ``` block calling "
+            "`final_answer` with the function source string."
+        )
+
+    @classmethod
+    def missing_tests(cls, code: str) -> TextMessage:
+        return cls._msg(
+            Role.USER,
+            "[NO TEST OUTPUT] Your code ran without errors, "
+            "but `run_tests` was not printed and `final_answer` "
+            "was not called.\n"
+            f"Previous Code:\n{cls.code_block(code)}\n"
+            "Assign the function string to `code`, run "
+            "`print(run_tests(code=code, test_list=...))`, "
+            "and call `final_answer(code)` if tests pass."
         )
 
     @classmethod
@@ -107,10 +124,6 @@ class Writer:
     @classmethod
     def code_block(cls, code: str) -> str:
         return f"```python\n{code}\n```"
-
-    @classmethod
-    def _final_answer_block(cls, code: str) -> str:
-        return cls.code_block(f"final_answer({code!r})")
 
     # @classmethod
     # def _tail(cls, text: str) -> str:

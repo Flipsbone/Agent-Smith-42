@@ -6,7 +6,7 @@ MBPP_SOLUTION := ../cache/mbpp_solution.json
 SWEBENCH_TASK := ../cache/swebench_task.json
 SWEBENCH_SOLUTION := ../cache/swebench_solution.json
 
-MODEL := "openrouter/free"
+MODEL := "baidu/ernie-5.5-flash-preview:free"
 PROVIDER := https://openrouter.ai/api/v1
 SANDBOX_CONFIG := sandbox_template.json
 URL := <URL>
