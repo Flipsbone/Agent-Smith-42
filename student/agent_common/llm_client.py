@@ -144,11 +144,15 @@ class LLMClient:
         error_msg = self._extract_error(response)
 
         match status:
-            case 401 | 402 | 429:
+            case 401 | 402:
                 logger.warning(f"Code {status} ({error_msg}) -> switch key")
                 return ActionOnError.SWITCH_KEY
 
-            case _ if 500 <= status < 600 or status == 408:
+            case 408 | 429:
+                logger.warning(f"Code {status} ({error_msg}) -> retry")
+                return ActionOnError.RETRY
+
+            case _ if 500 <= status < 600:
                 logger.warning(f"Code {status} ({error_msg}) -> server error")
                 return ActionOnError.RETRY
 
@@ -204,7 +208,7 @@ class LLMClient:
                     self.retries += 1
                     logger.warning(f"Retry ({retries}/{self.max_retries})")
                     if retries < self.max_retries:
-                        time.sleep(2)
+                        time.sleep(5 * retries)
 
                 case ActionOnError.SWITCH_KEY:
                     self.retries += 1
