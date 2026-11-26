@@ -579,12 +579,124 @@ __main__.py -> run.py
 
 ---
 
-## Cas gérés par `acting()` (`MBPPAgent`)
+## Cycle complet de `MBPPAgent` (du LLM à `final_answer`)
 
-1. **`self.status != Status.NEUTRAL`** : Un problème a déjà eu lieu avant (`NO_ANSWER` ou `NO_CODE`), on n'exécute rien et on sort.
-2. **`exec_result.solution` (`Status.FINISHED`)** : `final_answer` a été appelé, on sauvegarde la solution et on arrête la boucle.
-3. **`self.validated_code` (`Status.FINAL_ANSWER_CRASH`)** : Les tests étaient déjà validés, mais l'appel à `final_answer` a échoué.
-4. **`self.stderr` (`Status.CRASH`)** : Le code a planté dans la sandbox, on sauvegarde le code et on signale le crash.
-5. **`'"success": true' in self.stdout` (`Status.TESTS_PASSED`)** : Tous les tests sont passés, on garde le code validé et on demande `final_answer`.
-6. **`self.stdout` (`Status.ASSERT_CRASH`)** : Il y a une sortie mais les tests ont échoué, on sauvegarde le code et on signale l'échec.
-7. **Sinon (`Status.NO_FINAL_ANSWER`)** : Aucune sortie, aucune erreur et pas de `final_answer`, on sauvegarde le code et on relance.
+À chaque itération (`max_iterations`), le statut repart à `NEUTRAL` et traverse 4 étapes :
+
+### 1. `thought()` — Appel au LLM
+* Appelle l'API LLM avec `self.history`.
+* **Fallback :** Si `content` est vide, récupère `reasoning`.
+* **Cas `NO_ANSWER` :** Si la réponse est `None` ou vide.
+
+### 2. `extracting()` — Extraction du code
+* Ignoré si le statut n'est plus `NEUTRAL` (`NO_ANSWER`).
+* Extrait le dernier bloc ```` ```python ... ``` ```` et le nettoie via `ast`.
+* **Cas `NO_CODE` :** Aucun bloc Python trouvé dans la réponse.
+
+### 3. `acting()` & `_update_status()` — Exécution Sandbox et tri des cas
+* Ignoré si le statut n'est plus `NEUTRAL`.
+* Exécute le code dans la sandbox (`stdout`, `stderr`, `solution`).
+* Évalue `rules` **dans un ordre strict** (s'arrête au 1er `True`) :
+  1. **`ASSERT_CRASH`** (`"success": false` dans `stdout`) : Au moins un assert a échoué.
+  2. **`FINISHED`** (`solution` et tests validés avant ou maintenant) : Succès, arrêt de la boucle.
+  3. **`FINAL_ANSWER_CRASH`** (`validated_code` présent) : Tests déjà OK, mais soumission ratée/oubliée.
+  4. **`CRASH`** (`stderr` non vide) : Exception Python ou timeout dans la sandbox.
+  5. **`TESTS_PASSED`** (`"success": true` dans `stdout`) : Tests OK mais `final_answer` oublié ; sauvegarde `validated_code`.
+  6. **`NO_FINAL_ANSWER`** (`True`, fallback) : Aucun résultat de test affiché ni `final_answer` valide.
+* Si le statut retenu n'est pas `FINISHED`, `self.solution` est vidé (`""`).
+
+### 4. `observation()` — Retour d'erreur au LLM
+* Ignoré si `FINISHED` (sortie directe vers `generate_solution()`).
+* Remplace la fin de `self.history` par un message ciblé selon le statut :
+  * `NO_ANSWER` / `NO_CODE` *(avec `validated_code`)* ──► redemande uniquement `final_answer`.
+  * `NO_ANSWER` ──► erreur réponse vide.
+  * `NO_CODE` ──► erreur bloc manquant + rappel du code/erreur précédent.
+  * `FINAL_ANSWER_CRASH` ──► rappelle que les tests sont déjà passés + `stderr`.
+  * `CRASH` ──► renvoie le code + `stderr` + `stdout`.
+  * `ASSERT_CRASH` ──► renvoie le code + l'assert échoué (`stdout`).
+  * `TESTS_PASSED` ──► confirme les tests et demande d'appeler `final_answer`.
+  * `NO_FINAL_ANSWER` ──► signale que `run_tests` n'a pas été affiché.
+
+---
+
+### Schéma de tous les cas gérés
+
+```text
+                        ┌──────────────────────┐
+                        │  Début d'itération   │
+                        │  status = NEUTRAL    │
+                        └──────────┬───────────┘
+                                   ▼
+                         [ 1. thought() : LLM ]
+                                   │
+              ┌────────────────────┴────────────────────┐
+        Réponse vide                              Texte reçu
+              │                                         │
+              ▼                                         ▼
+       Status.NO_ANSWER                     [ 2. extracting() : Regex ]
+              │                                         │
+              │                        ┌────────────────┴────────────────┐
+              │                  Pas de bloc                       Bloc Python
+              │                        │                                 │
+              │                        ▼                                 ▼
+              │                 Status.NO_CODE              [ 3. acting() : Sandbox ]
+              │                        │                    stdout / stderr / solution
+              │                        │                                 │
+              │                        │                                 ▼
+              │                        │                  [ _update_status() : rules ]
+              │                        │                                 │
+              │                        │        1. "success": false ? ───┼──► Status.ASSERT_CRASH
+              │                        │                                 │
+              │                        │        2. solution + tests OK ? ┼──► Status.FINISHED ──► Break !
+              │                        │                                 │                           │
+              │                        │        3. validated_code ? ─────┼──► Status.FINAL_ANSWER_CRASH
+              │                        │                                 │                           │
+              │                        │        4. stderr non vide ? ────┼──► Status.CRASH           │
+              │                        │                                 │                           │
+              │                        │        5. "success": true ? ────┼──► Status.TESTS_PASSED    │
+              │                        │           (sauve validated_code)│                           │
+              │                        │                                 │                           │
+              │                        │        6. Sinon (fallback) ─────┼──► Status.NO_FINAL_ANSWER │
+              │                        │                                 │                           │
+              └────────────────────────┴─────────────────────────────────┤                           │
+                                                                         ▼                           │
+                                                          [ 4. observation() : Writer ]              │
+                                                          Met à jour history et boucle               │
+                                                                         │                           │
+                                                        (Si max_iterations atteint : fin)            │
+                                                                         │                           │
+                                                                         ▼                           ▼
+                                                                 ┌───────────────────────────────────────┐
+                                                                 │         generate_solution()           │
+                                                                 │  Écrit mbpp_solution.json             │
+                                                                 │  success = True si solution non vide  │
+                                                                 └───────────────────────────────────────┘
+```
+
+
+---
+
+### Pourquoi cet ordre précis dans `rules` ?
+
+La boucle `for` fait un `return` au **premier `True`**. L'ordre suit un **entonnoir (du plus spécifique au plus général)** : si deux conditions sont vraies en même temps, la plus précise doit être au-dessus.
+
+1. **`ASSERT_CRASH` avant `FINISHED` (1 avant 2)**
+   * *Conflit :* Un assert échoue (`"success": false`), mais le LLM appelle quand même `final_answer`.
+   * *Si inversé :* `FINISHED` gagne et valide un code faux.
+
+2. **`FINISHED` avant `FINAL_ANSWER_CRASH` et `TESTS_PASSED` (2 avant 3 et 5)**
+   * *Conflit Tour 1 (`run_tests` OK + `final_answer`) :* `FINISHED` et `TESTS_PASSED` sont vrais en même temps. Si 5 est avant 2, l'agent redemande `final_answer` alors qu'il a déjà été appelé.
+   * *Conflit Tour 2 (`validated_code` + `final_answer`) :* `FINISHED` et `FINAL_ANSWER_CRASH` sont vrais en même temps. Si 3 est avant 2, `FINAL_ANSWER_CRASH` boucle à l'infini et empêche de terminer.
+
+3. **`FINAL_ANSWER_CRASH` avant `CRASH` (3 avant 4)**
+   * *Conflit :* Tests déjà validés (`validated_code`), mais erreur Python (`stderr`) lors de l'appel à `final_answer`.
+   * *Si inversé :* `CRASH` demande au LLM de réécrire sa fonction au lieu de juste corriger l'appel à `final_answer`.
+
+4. **`CRASH` avant `TESTS_PASSED` (4 avant 5)**
+   * *Conflit :* `run_tests` affiche `"success": true`, puis la ligne suivante plante (`stderr`).
+   * *Si inversé :* `TESTS_PASSED` masque l'exception Python au LLM.
+
+5. **`NO_FINAL_ANSWER: True` en tout dernier (6)**
+   * C'est le `else` par défaut : placé plus haut, tout ce qui suit devient du code mort.
+
+> **En résumé :** on bloque le **faux succès** (`ASSERT_CRASH`), on capte le **vrai succès** (`FINISHED`), puis on descend du cas d'erreur/succès partiel le plus précis (`FINAL_ANSWER_CRASH` → `CRASH` → `TESTS_PASSED`) jusqu'au **cas par défaut** (`NO_FINAL_ANSWER`).

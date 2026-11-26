@@ -41,7 +41,7 @@ class Writer:
             f"Task: {task.task_definition}\n"
             "Signature:\n"
             f"{task.function_definition}\n"
-            f"test_imports = {task.test_imports}"
+            f"test_imports = {task.test_imports}\n"
             f"test_list = {task.test_list}"
         )
 

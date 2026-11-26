@@ -100,17 +100,20 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
     def _update_status(self) -> None:
         rules = {
-            Status.FINISHED: self.solution,
+            Status.ASSERT_CRASH: MBPPToolOutput.FALSE in self.stdout,
+            Status.FINISHED: self.solution and (
+                self.validated_code or MBPPToolOutput.SUCCESS in self.stdout),
             Status.FINAL_ANSWER_CRASH: self.validated_code,
             Status.CRASH: self.stderr,
             Status.TESTS_PASSED: MBPPToolOutput.SUCCESS in self.stdout,
-            Status.ASSERT_CRASH: self.stdout,
-            Status.NO_FINAL_ANSWER: not self.stdout,
+            Status.NO_FINAL_ANSWER: True,
         }
         for status, condition in rules.items():
             if condition:
                 if status == Status.TESTS_PASSED:
                     self.validated_code = self.code
+                elif status != Status.FINISHED:
+                    self.solution = ""
                 self.set_status(status)
                 return
 
@@ -143,6 +146,9 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         clean_code_msg = Writer.code_block(prev_code) if prev_code else ""
 
         match self.status:
+            case Status.NO_ANSWER | Status.NO_CODE if self.validated_code:
+                self._update_history(clean_code_msg, Writer.assert_passed())
+
             case Status.NO_ANSWER:
                 self._update_history(assistant_reply, Writer.no_answer())
 
