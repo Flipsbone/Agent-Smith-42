@@ -54,7 +54,7 @@ class LLMClient:
         self.session: Session = Session()
         self.api_key_iterator: Iterator[str] = iter(
             self._list_api_keys(self._find_key_format(url)))
-        self.api_key: str = self._get_next_api_key()
+        self._get_next_api_key()
 
     @staticmethod
     def _find_key_format(url: str) -> str:
@@ -69,6 +69,15 @@ class LLMClient:
                 raise LLMClientError(f"Unknown Provider: {url}")
 
     @staticmethod
+    def _extract_error(response: Response) -> str:
+        try:
+            return ErrorResponse.model_validate_json(
+                response.content
+            ).error.message
+        except ValidationError:
+            return response.text or ""
+
+    @staticmethod
     def _list_api_keys(key_format: str) -> list[str]:
         api_keys: list[str] = []
 
@@ -81,11 +90,11 @@ class LLMClient:
 
         return api_keys
 
-    def _get_next_api_key(self) -> str:
+    def _get_next_api_key(self) -> None:
         try:
             api_key = next(self.api_key_iterator)
             self.session.headers["Authorization"] = f"Bearer {api_key}"
-            return api_key
+
         except StopIteration:
             raise LLMClientError("No available API_KEY left.")
 
@@ -105,18 +114,9 @@ class LLMClient:
             temperature=self.temperature,
             max_tokens=self.max_tokens,
             session_id=session_id,
-            reasoning=reasoning_cfg,
-            reasoning_effort=effort,
+        #     reasoning=reasoning_cfg,
+        #     reasoning_effort=effort,
         )
-
-    @staticmethod
-    def _extract_error(response: Response) -> str:
-        try:
-            return ErrorResponse.model_validate_json(
-                response.content
-            ).error.message
-        except ValidationError:
-            return response.text or ""
 
     def _remaining_output_budget(self) -> int:
         used = sum(step.output_tokens for step in self.steps)
@@ -139,6 +139,24 @@ class LLMClient:
 
         return {"url": self.url, "json": payload, "timeout": self.timeout}
 
+    def _save_step(self, response: LLMResponse, elapsed_ms: float) -> None:
+        raw_output = ""
+        if response.choices:
+            msg = response.choices[0].message
+            raw_output = msg.content or msg.reasoning or ""
+
+        step = StepMetrics(
+            step=len(self.steps) + 1,
+            input_tokens=response.usage.prompt_tokens,
+            output_tokens=response.usage.completion_tokens,
+            request_time_ms=elapsed_ms,
+            api_url=self.base_url,
+            model_name=self.model,
+            llm_output=raw_output,
+            retries=self.retries,
+        )
+        self.steps.append(step)
+
     def _handle_error(self, response: Response) -> ActionOnError:
         status = response.status_code
         error_msg = self._extract_error(response)
@@ -159,24 +177,6 @@ class LLMClient:
             case _:
                 raise LLMClientError(f"(Code {status}): {error_msg}")
 
-    def _save_step(self, response: LLMResponse, elapsed_ms: float) -> None:
-        raw_output = ""
-        if response.choices:
-            msg = response.choices[0].message
-            raw_output = msg.content or msg.reasoning or ""
-
-        step = StepMetrics(
-            step=len(self.steps) + 1,
-            input_tokens=response.usage.prompt_tokens,
-            output_tokens=response.usage.completion_tokens,
-            request_time_ms=elapsed_ms,
-            api_url=self.base_url,
-            model_name=self.model,
-            llm_output=raw_output,
-            retries=self.retries,
-        )
-        self.steps.append(step)
-
     def _attempt(self, messages: list[Message]) -> ActionOnError | Response:
         self.total_requests += 1
 
@@ -195,26 +195,29 @@ class LLMClient:
             return ActionOnError.RETRY
 
     def _post_with_retry(self, messages: list[Message]) -> Response:
-        retries = 0
         self.retries = 0
+        key_failures = 0
 
-        while retries < self.max_retries:
+        while True:
             match self._attempt(messages):
                 case Response() as response:
                     return response
 
                 case ActionOnError.RETRY:
-                    retries += 1
                     self.retries += 1
-                    logger.warning(f"Retry ({retries}/{self.max_retries})")
-                    if retries < self.max_retries:
-                        time.sleep(5 * retries)
+                    key_failures += 1
+                    if key_failures >= self.max_retries:
+                        logger.warning("Max retries on this key -> switch key")
+                        self._get_next_api_key()
+                        key_failures = 0
+                    else:
+                        logger.info(f"retry in {5 * key_failures + 1}s")
+                        time.sleep(5 * key_failures + 1)
 
                 case ActionOnError.SWITCH_KEY:
                     self.retries += 1
-                    self.api_key = self._get_next_api_key()
-
-        raise LLMClientError(f"Max retries ({self.max_retries}) exceeded.")
+                    self._get_next_api_key()
+                    key_failures = 0
 
     def _parse_response(self, http_response: Response) -> LLMResponse | None:
         try:

@@ -38,6 +38,12 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     def task_id(self) -> str:
         return self.task.instance_id
 
+    def _update_history(self, assistant_reply: str, user_msg: Message) -> None:
+        self.history.extend([
+            Message(role='assistant', content=assistant_reply), user_msg,
+        ])
+        self.history[:] = self.history[:2] + self.history[2:][-16:]
+
     def get_system_prompt(self) -> str:
         return Writer.system(self.sandbox.clean_tools).content
 
@@ -69,10 +75,6 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             return
 
         self.raw_text = raw_text
-        # self.answer = self.client.call_llm(self.history)
-
-        # if not self.answer or not self.answer.content:
-        #     self.set_status(Status.NO_ANSWER)
 
     def extracting(self) -> None:
         if self.status != Status.NEUTRAL:
@@ -86,16 +88,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             self.set_status(Status.NO_CODE)
         else:
             self.code = self.extractor.clean_code(raw_extracted_code)
-        logger.info(
-            f"\n=========\n\nExtracted code:{self.code}\n\n============"
-        )
-        # if self.status is Status.NO_ANSWER or not self.answer.content:
-        #     return
-
-        # self.code = self.extractor.extract_code(self.answer.content)
-
-        # if not self.code:
-        #     self.set_status(Status.NO_CODE)
+        logger.info(f"\n\nExtracted code:{self.code}")
 
     def acting(self) -> None:
         if self.status in {Status.NO_ANSWER, Status.NO_CODE}:
