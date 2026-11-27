@@ -90,6 +90,9 @@ moulinette-task-swebench: moulinette
 run-swebench: install
 	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
+run-swebench-google: install
+	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url "https://generativelanguage.googleapis.com/v1beta/openai"
+	
 moulinette-validate-swebench: moulinette
 	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)
 

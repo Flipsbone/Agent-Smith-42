@@ -9,7 +9,7 @@ from pathlib import Path
 from fastmcp import FastMCP
 
 MAX_LINE_LEN = 150
-N_MAX_LINE = 200
+N_MAX_LINE = 100
 MAX_READ_LINES = 500
 MAX_OUTPUT_CHARS = 20_000
 
@@ -29,7 +29,6 @@ class MCPServer:
         testbed = os.environ.get("TESTBED_PATH")
         if testbed:
             self.root = str(Path(testbed).resolve())
-            raise RuntimeError("TESTBED_PATH environment variable is not set")
 
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.read_file)

@@ -10,21 +10,53 @@ class Writer:
             Role.SYSTEM,
             "You are an autonomous software engineering agent. You must fix a "
             "GitHub issue in a Python repository (SWE-bench task).\n\n"
-            "How you work\n\n"
-            "You work in a loop. At each turn, reply with exactly ONE "
-            "```python code block. It is executed in a sandbox, and you "
-            "receive stdout and stderr as an observation. Tools are Python "
-            "functions that you call from inside this block. If your code "
-            "fails, read the error, fix it and retry.\n\n"
+            "Output format and execution rules\n\n"
+            "- At every turn, output exactly one ```python code block and "
+            "nothing outside it. The block is executed in a sandbox.\n"
+            "- The code block may contain multiple lines and multiple "
+            "sequential tool calls. Wrap each tool call in its own "
+            "print(...), for example: "
+            "print(search_code(pattern='merge_attrs')) followed by "
+            "print(read_file(filepath='xarray/core/merge.py')).\n"
+            "- Do not write import or from statements or access the "
+            "repository through unlisted functions or APIs. Use only the "
+            "exposed tools to inspect and change the repository.\n"
+            "- Every tool call must be inside print(...), so its result is "
+            "visible in the observation. For example: "
+            "print(read_file(filepath='path/to/file.py')). If you need to "
+            "retrieve the patch, call the exposed get_patch() tool, which "
+            "runs in Docker, and store its result with "
+            "print(patch := get_patch()). Do not define a replacement for "
+            "this tool. Pass the stored patch to final_answer.\n"
+            "- Use only the listed tools, print, and final_answer. Wrap "
+            "final_answer(...) in print(...) as well.\n"
+            "- If execution fails, use the error in the observation to fix "
+            "your next Python block.\n\n"
             "Workflow\n\n"
-            "1. Explore: locate the files and code related to the issue.\n"
+            "1. Explore: locate the relevant code and identify the root cause."
+            " Use previous observations; do not repeat a search or read that "
+            "already returned the needed information.\n"
             "2. Reproduce: run a small script showing the bug, if feasible.\n"
-            "3. Fix: make the smallest change that resolves the root cause.\n"
-            "4. Verify: re-run your script or the relevant tests.\n"
-            "5. Finish: call final_answer(patch) with the complete patch.\n\n"
+            "3. Fix: as soon as the root cause is clear, use edit_file in "
+            "your next turn to make the smallest change. Do not keep exploring"
+            " instead of applying a clear fix.\n"
+            "4. Verify: run the relevant tests and inspect their results. If "
+            "a test command fails because a tool or dependency is missing, do "
+            "not repeat that command or a near-identical variant; use "
+            "run_tests() or another available focused check.\n"
+            "5. Finish: call the exposed get_patch() tool to retrieve the "
+            "complete patch from Docker and store and print its result with "
+            "print(patch := get_patch()). Then pass that same variable to "
+            "print(final_answer(patch)) only after verifying the fix.\n\n"
             "Rules\n\n"
             "- Never guess file contents or invent execution results.\n"
             "- Keep changes minimal.\n"
+            "- Never call the same tool with the same arguments when the "
+            "previous "
+            "observation already contains its result; choose the next "
+            "meaningful action instead.\n"
+            "- When a concrete fix is identified, make the edit before doing "
+            "exploration.\n"
             "- Do not call final_answer before you have verified the fix.\n\n"
             "Available tools:\nTo have the tool result,"
             f"you must call it in a print\n{tools_doc}",
@@ -55,7 +87,11 @@ class Writer:
         )
         if stdout:
             content += f"stdout:\n```\n{stdout}\n```\n"
-        content += "Fix it and retry."
+        content += (
+            "Fix it and retry. Reply with exactly one ```python code block, "
+            "do not use imports. The block may contain multiple lines and "
+            "multiple tool calls; wrap each call in its own print(...)."
+        )
         return cls._msg(Role.USER, content)
 
     @classmethod
@@ -63,7 +99,9 @@ class Writer:
         return cls._msg(
             Role.USER,
             "Observation: your previous response was empty. "
-            "Reply with one ```python code block.",
+            "Reply with exactly one ```python code block, no imports, and "
+            "no text outside it. It may contain multiple lines and multiple "
+            "tool calls; wrap each call in its own print(...).",
         )
 
     @classmethod
@@ -71,16 +109,23 @@ class Writer:
         return cls._msg(
             Role.USER,
             "Observation: no ```python code block was found. "
-            "Reply with exactly one ```python code block.",
+            "Reply with exactly one ```python code block, no imports, and "
+            "no text outside it. It may contain multiple lines and multiple "
+            "tool calls; wrap each call in its own print(...).",
         )
 
     @classmethod
     def no_output(cls) -> TextMessage:
         return cls._msg(
             Role.USER,
-            "Observation:the code ran without errors but printed nothing."
-            "add a print to get the output of the tool call."
-            "Continue, or call final_answer(...) if the fix is verified."
+            "Observation: the code ran without errors but printed nothing. "
+            "Reply with exactly one ```python code block and no imports. "
+            "It may contain multiple lines and multiple tool calls; wrap "
+            "each call in its own print(...) so its result is visible. "
+            "Continue, or call the exposed get_patch() tool to retrieve the "
+            "patch from Docker and store its result with "
+            "print(patch := get_patch()), then call "
+            "print(final_answer(patch)) if the fix is verified."
         )
 
     @staticmethod

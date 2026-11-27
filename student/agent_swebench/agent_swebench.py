@@ -6,6 +6,7 @@ from agent_common import (
     Extractor,
     LLMClient,
     Message,
+    Role,
     Status,
     SWEBenchConfig,
     SWEBenchTaskInput,
@@ -38,6 +39,12 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     def task_id(self) -> str:
         return self.task.instance_id
 
+    def _update_history(self, assistant_reply: str, user_msg: Message) -> None:
+        self.history.extend([
+            Message(role=Role.ASSISTANT, content=assistant_reply), user_msg,
+        ])
+        self.history[:] = self.history[:2] + self.history[2:][-16:]
+
     def get_system_prompt(self) -> str:
         return Writer.system(self.sandbox.clean_tools).content
 
@@ -58,7 +65,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             self.set_status(Status.NO_ANSWER)
             return
 
-        raw_text = llm_answer.content or ""
+        raw_text = llm_answer.content or ''
         if not raw_text and llm_answer.reasoning:
             logger.warning("Empty content, falling back on reasoning.")
             raw_text = llm_answer.reasoning
@@ -69,10 +76,6 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             return
 
         self.raw_text = raw_text
-        # self.answer = self.client.call_llm(self.history)
-
-        # if not self.answer or not self.answer.content:
-        #     self.set_status(Status.NO_ANSWER)
 
     def extracting(self) -> None:
         if self.status != Status.NEUTRAL:
@@ -86,16 +89,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             self.set_status(Status.NO_CODE)
         else:
             self.code = self.extractor.clean_code(raw_extracted_code)
-        logger.info(
-            f"\n=========\n\nExtracted code:{self.code}\n\n============"
-        )
-        # if self.status is Status.NO_ANSWER or not self.answer.content:
-        #     return
-
-        # self.code = self.extractor.extract_code(self.answer.content)
-
-        # if not self.code:
-        #     self.set_status(Status.NO_CODE)
+        logger.info(f"\n\nExtracted code:{self.code}")
 
     def acting(self) -> None:
         if self.status in {Status.NO_ANSWER, Status.NO_CODE}:
@@ -124,19 +118,23 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     def observation(self) -> None:
         match self.status:
             case Status.NO_ANSWER:
-                self.history.append(Writer.no_answer())
+                self._update_history('', Writer.no_answer())
 
             case Status.NO_CODE:
-                self.history.append(Writer.no_code())
+                self._update_history(self.raw_text, Writer.no_code())
 
             case Status.NO_OUTPUT:
-                self.history.append(Writer.no_output())
+                self._update_history(self.code, Writer.no_output())
 
             case Status.CRASH:
-                self.history.append(Writer.crash(self.stderr, self.stdout))
+                self._update_history(
+                    self.code, Writer.crash(self.stderr, self.stdout)
+                )
 
             case Status.OUTPUT:
-                self.history.append(Writer.observation(self.stdout))
+                self._update_history(
+                    self.raw_text, Writer.observation(self.stdout)
+                )
 
             case Status.FINISHED:
                 return
