@@ -6,6 +6,7 @@ from agent_common import (
     Extractor,
     LLMClient,
     Message,
+    Role,
     Status,
     SWEBenchConfig,
     SWEBenchTaskInput,
@@ -40,7 +41,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
 
     def _update_history(self, assistant_reply: str, user_msg: Message) -> None:
         self.history.extend([
-            Message(role='assistant', content=assistant_reply), user_msg,
+            Message(role=Role.ASSISTANT, content=assistant_reply), user_msg,
         ])
         self.history[:] = self.history[:2] + self.history[2:][-16:]
 

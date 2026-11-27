@@ -114,8 +114,8 @@ class LLMClient:
             temperature=self.temperature,
             max_tokens=self.max_tokens,
             session_id=session_id,
-        #     reasoning=reasoning_cfg,
-        #     reasoning_effort=effort,
+            reasoning=reasoning_cfg,
+            reasoning_effort=effort,
         )
 
     def _remaining_output_budget(self) -> int:
