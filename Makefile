@@ -90,11 +90,8 @@ moulinette-task-swebench: moulinette
 run-swebench: install
 	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
 
-run-swebench-mistral: install
-	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name "codestral-latest" --provider-url "https://api.mistral.ai/v1"
-
-run-swebench-gemini: install
-	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name "gemini-3.5-flash" --provider-url "https://generativelanguage.googleapis.com/v1beta/openai"
+run-swebench-google: install
+	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url "https://generativelanguage.googleapis.com/v1beta/openai"
 	
 moulinette-validate-swebench: moulinette
 	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)

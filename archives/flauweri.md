@@ -199,3 +199,6 @@ C’est le nom dont les caractères spéciaux de regex ont été neutralisés pa
 problemes latents:
 total_requests does not count for retry with a single api key.
 openai sdk may retry 1 time (self.max_retry), but total_requests count just one requests
+
+
+https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite
