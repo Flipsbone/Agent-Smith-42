@@ -83,10 +83,12 @@ class Sandbox:
             assigned = dict(zipped)
             assigned.update(kwargs)
             loop = asyncio.get_event_loop()
-            return loop.run_until_complete(
+            remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
+            output = loop.run_until_complete(
                 self.mcp_client.call_tool(tool["name"], assigned)
             ).data
-
+            signal.setitimer(signal.ITIMER_REAL, remaining, interval)
+            return output
         env[tool["name"]] = sync_function
 
     def _secure_importer(
