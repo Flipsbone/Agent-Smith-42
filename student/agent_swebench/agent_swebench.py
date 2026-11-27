@@ -58,7 +58,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             self.set_status(Status.NO_ANSWER)
             return
 
-        raw_text = llm_answer.content or ""
+        raw_text = llm_answer.content or ''
         if not raw_text and llm_answer.reasoning:
             logger.warning("Empty content, falling back on reasoning.")
             raw_text = llm_answer.reasoning
@@ -124,19 +124,23 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     def observation(self) -> None:
         match self.status:
             case Status.NO_ANSWER:
-                self.history.append(Writer.no_answer())
+                self._update_history('', Writer.no_answer())
 
             case Status.NO_CODE:
-                self.history.append(Writer.no_code())
+                self._update_history(self.raw_text, Writer.no_code())
 
             case Status.NO_OUTPUT:
-                self.history.append(Writer.no_output())
+                self._update_history(self.code, Writer.no_output())
 
             case Status.CRASH:
-                self.history.append(Writer.crash(self.stderr, self.stdout))
+                self._update_history(
+                    self.code, Writer.crash(self.stderr, self.stdout)
+                )
 
             case Status.OUTPUT:
-                self.history.append(Writer.observation(self.stdout))
+                self._update_history(
+                    self.raw_text, Writer.observation(self.stdout)
+                )
 
             case Status.FINISHED:
                 return
