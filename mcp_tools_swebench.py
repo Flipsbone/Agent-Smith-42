@@ -1,6 +1,7 @@
 import argparse
 import ast
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,7 +23,8 @@ GIT_DIFF_CMD = ["git", "-c", "core.fileMode=false", "--no-pager", "diff"]
 
 class MCPServer:
     def __init__(self) -> None:
-        self.root = 'testbed/'
+
+        self.root = str(Path.cwd())
 
         testbed = os.environ.get("TESTBED_PATH")
         if testbed:
