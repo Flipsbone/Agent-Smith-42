@@ -32,6 +32,8 @@ class Sandbox:
         self.raw_tools: list[Tool] = []
         self.transport: TransportData | None = None
         self.solution: str = ""
+        self.resources: str = ""
+        self.clean_tools: str = ""
 
     async def setup(
         self,
@@ -41,6 +43,7 @@ class Sandbox:
         if transport:
             self.mcp_client = McpClient(transport)
             self.raw_tools = await self.mcp_client.get_tools()
+            self.resources = await self.mcp_client.get_resources()
             self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
             self.callable_tools = [
                 tool.model_dump() for tool in self.raw_tools

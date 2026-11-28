@@ -36,3 +36,13 @@ class McpClient:
         async with self.client:
             result = await self.client.call_tool(f"{function}", args)
             return result
+
+    async def get_resources(self) -> str:
+        async with self.client:
+            resources = await self.client.list_resources()
+            texts: list[str] = []
+            for ressource in resources:
+                contents = await self.client.read_resource(ressource.uri)
+                first_block_text = contents[0].text
+                texts.append(first_block_text)
+        return "\n\n".join(texts)

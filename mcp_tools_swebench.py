@@ -40,6 +40,9 @@ class MCPServer:
         self.server.add_tool(self.run_tests)
         self.server.add_tool(self.get_patch)
         self.server.add_tool(self.run_command)
+        self.server.resource("repo://tree")(self.repo_tree)
+        self.server.resource("repo://environment")(self.repo_environment)
+        self.server.resource("repo://test-command")(self.test_command)
 
     def _get_absolute_path(self, path: str) -> Path:
         """Resolve a tool argument to an absolute path."""
@@ -373,6 +376,32 @@ class MCPServer:
             msg = f"RunCommandError: {e}"
             result = {"stdout": "", "stderr": msg, "returncode": 1}
         return json.dumps(result)
+
+    def repo_tree(self) -> str:
+        """Return a sorted map of repository files up to 3 levels deep."""
+        proc = self._run([
+            "rg",
+            "--files",
+            "--sort", "path",
+            "--max-depth", "3",
+        ])
+        tree = "\n".join(proc.stdout.splitlines()[:150])
+        return f"## Repository Layout\n{tree}"
+
+    def repo_environment(self) -> str:
+        """Return the active Python path, version, and repository root."""
+        cmd = (
+            f'eval "$(grep -m 2 activate {EVAL_SCRIPT} 2>/dev/null)"; '
+            'py=$(which python || which python3); echo "$py"; "$py" --version'
+        )
+        proc = self._run(["bash", "-c", cmd])
+        return f"## Environment\nRoot: {self.root}\n{proc.stdout.strip()}"
+
+    def test_command(self) -> str:
+        """Return the exact test runner command from /tmp/eval.sh."""
+        prog = "/Start Test Output/{f=1;next} /End Test Output/{exit} f && NF"
+        proc = self._run(["awk", prog, EVAL_SCRIPT])
+        return f"## Target Test Command\n{proc.stdout.strip()}"
 
 
 def parse() -> argparse.Namespace:

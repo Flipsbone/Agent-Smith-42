@@ -51,7 +51,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
     def initialize(self, task: SWEBenchTaskInput) -> None:
         self.history = [
             Writer.system(self.sandbox.clean_tools),
-            Writer.task(task),
+            Writer.task(task, resources=self.sandbox.resources),
         ]
         self.task: SWEBenchTaskInput = task
         self.start_time: float = time.time()

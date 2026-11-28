@@ -33,17 +33,18 @@ class Writer:
             "- If execution fails, use the error in the observation to fix "
             "your next Python block.\n\n"
             "Workflow\n\n"
-            "1. Explore: locate the relevant code and identify the root cause."
-            " Use previous observations; do not repeat a search or read that "
+            "1. Explore: use ## Repository Layout and the test path in "
+            "## Target Test Command to immediately locate the relevant code "
+            "and identify the root cause. Do not repeat a search or read that "
             "already returned the needed information.\n"
-            "2. Reproduce: run a small script showing the bug, if feasible.\n"
-            "3. Fix: as soon as the root cause is clear, use edit_file in "
-            "your next turn to make the smallest change. Do not keep exploring"
-            " instead of applying a clear fix.\n"
-            "4. Verify: run the relevant tests and inspect their results. If "
-            "a test command fails because a tool or dependency is missing, do "
-            "not repeat that command or a near-identical variant; use "
-            "run_tests() or another available focused check.\n"
+            "2. Reproduce: if running a quick check via run_command, use the "
+            "Python executable path shown in ## Environment.\n"
+            "3. Fix: as soon as the root cause is clear, use edit_file (keep "
+            "syntax compatible with the Python version in ## Environment) to "
+            "make the smallest change.\n"
+            "4. Verify: run the targeted check from ## Target Test Command "
+            "(using the Python environment from ## Environment) or call "
+            "run_tests() to execute the full evaluation script.\n"
             "5. Finish: call the exposed get_patch() tool to retrieve the "
             "complete patch from Docker and store and print its result with "
             "print(patch := get_patch()). Then pass that same variable to "
@@ -63,13 +64,18 @@ class Writer:
         )
 
     @classmethod
-    def task(cls, task: SWEBenchTaskInput) -> TextMessage:
+    def task(
+        cls, task: SWEBenchTaskInput, resources: str = ""
+    ) -> TextMessage:
+        context_repo = f"{resources}\n\n" if resources else ""
         return cls._msg(
             Role.USER,
             f"# Task: {task.instance_id}\n"
             f"Repository: {task.repo}\n\n"
             f"## Issue\n{task.problem_statement}\n\n"
-            f"## Hints\n{task.hints_text}",
+            f"## Hints\n{task.hints_text}\n\n"
+            f"{context_repo}"
+            "Locate the relevant files and fix the issue.",
         )
 
     @classmethod

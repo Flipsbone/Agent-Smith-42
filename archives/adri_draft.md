@@ -700,3 +700,12 @@ La boucle `for` fait un `return` au **premier `True`**. L'ordre suit un **entonn
    * C'est le `else` par défaut : placé plus haut, tout ce qui suit devient du code mort.
 
 > **En résumé :** on bloque le **faux succès** (`ASSERT_CRASH`), on capte le **vrai succès** (`FINISHED`), puis on descend du cas d'erreur/succès partiel le plus précis (`FINAL_ANSWER_CRASH` → `CRASH` → `TESTS_PASSED`) jusqu'au **cas par défaut** (`NO_FINAL_ANSWER`).
+
+
+
+
+outils (@mcp.tools)  = comment il peut agir 
+Ressource (@mcp.resource) = les données du projet (la carte des fichiers repo_tree).
+Prompt (@mcp.prompt) = les consignes de travail (comment l'agent doit réfléchir ou agir).
+
+message llm : system = comment travailler ; user = sur quoi travailler.
