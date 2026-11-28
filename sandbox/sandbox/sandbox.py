@@ -42,8 +42,6 @@ class Sandbox:
             self.mcp_client = McpClient(transport)
             self.raw_tools = await self.mcp_client.get_tools()
             self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
-            from pprint import pprint
-            pprint(self.clean_tools, indent=4)
             self.callable_tools = [
                 tool.model_dump() for tool in self.raw_tools
             ]
