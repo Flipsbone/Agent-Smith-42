@@ -154,6 +154,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NO_CODE:
                 msg = Writer.no_code(self._previous_attempt_context())
+                self._record_sandbox_step("", "", msg.content)
                 self._update_history(assistant_reply, msg)
 
             case Status.FINAL_ANSWER_CRASH:

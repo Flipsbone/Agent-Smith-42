@@ -121,7 +121,9 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
                 self._update_history('', Writer.no_answer())
 
             case Status.NO_CODE:
-                self._update_history(self.raw_text, Writer.no_code())
+                msg = Writer.no_code()
+                self._record_sandbox_step("", "", msg.content)
+                self._update_history(self.raw_text, msg)
 
             case Status.NO_OUTPUT:
                 self._update_history(self.code, Writer.no_output())

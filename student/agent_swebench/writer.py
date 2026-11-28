@@ -56,8 +56,8 @@ class Writer:
             "previous "
             "observation already contains its result; choose the next "
             "meaningful action instead.\n"
-            "- When a concrete fix is identified, make the edit before doing "
-            "exploration.\n"
+            "- Always read the relevant code to verify the context before "
+            "editing.\n"
             "- Do not call final_answer before you have verified the fix.\n\n"
             "Available tools:\nTo have the tool result,"
             f"you must call it in a print\n{tools_doc}",
@@ -68,12 +68,17 @@ class Writer:
         cls, task: SWEBenchTaskInput, resources: str = ""
     ) -> TextMessage:
         context_repo = f"{resources}\n\n" if resources else ""
+        hints = (
+            f"## Hints\n{task.hints_text.strip()}\n\n"
+            if task.hints_text.strip()
+            else ""
+        )
         return cls._msg(
             Role.USER,
             f"# Task: {task.instance_id}\n"
             f"Repository: {task.repo}\n\n"
             f"## Issue\n{task.problem_statement}\n\n"
-            f"## Hints\n{task.hints_text}\n\n"
+            f"{hints}"
             f"{context_repo}"
             "Locate the relevant files and fix the issue.",
         )
