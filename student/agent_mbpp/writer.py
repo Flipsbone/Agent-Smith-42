@@ -35,7 +35,10 @@ class Writer:
         )
 
     @classmethod
-    def task(cls, task: MBPPTaskInput) -> TextMessage:
+    def task(
+        cls, task: MBPPTaskInput, resources: str = ""
+    ) -> TextMessage:
+        context = f"\n\n{resources}" if resources else ""
         return cls._msg(
             Role.USER,
             f"Task: {task.task_definition}\n"
@@ -43,6 +46,7 @@ class Writer:
             f"{task.function_definition}\n"
             f"test_imports = {task.test_imports}\n"
             f"test_list = {task.test_list}"
+            f"{context}"
         )
 
     @classmethod
