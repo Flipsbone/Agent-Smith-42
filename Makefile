@@ -1,13 +1,15 @@
 LINT_FLAG := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
+MBPP_PROVIDER := https://openrouter.ai/api/v1
+MBPP_MODEL := baidu/ernie-5.5-flash-preview:free
 MBPP_TASK := ../cache/mbpp_task.json
 MBPP_SOLUTION := ../cache/mbpp_solution.json
 
+SWEBENCH_PROVIDER := https://generativelanguage.googleapis.com/v1beta/openai
+SWEBENCH_MODEL := gemini-3.5-flash-lite
 SWEBENCH_TASK := ../cache/swebench_task.json
 SWEBENCH_SOLUTION := ../cache/swebench_solution.json
 
-MODEL := "baidu/ernie-5.5-flash-preview:free"
-PROVIDER := https://openrouter.ai/api/v1
 SANDBOX_CONFIG := sandbox_template.json
 URL := <URL>
 
@@ -77,7 +79,7 @@ moulinette-task-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval dump mbpp --output $(MBPP_TASK)
 
 run-mbpp: install
-	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
+	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
 
 moulinette-validate-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval validate mbpp $(MBPP_TASK) $(MBPP_SOLUTION)
@@ -88,21 +90,25 @@ moulinette-task-swebench: moulinette
 	cd moulinette && uv run moulinette_eval dump swebench --output $(SWEBENCH_TASK)
 
 run-swebench: install
-	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url $(PROVIDER)
-
-run-swebench-google: install
-	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(MODEL) --provider-url "https://generativelanguage.googleapis.com/v1beta/openai"
+	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)
 	
 moulinette-validate-swebench: moulinette
 	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)
 
+# ---------------------------------- Utils ------------------------------------
+
+quickstart-mbpp: install
+	cd moulinette && ./quickstart.sh mbpp --student-path ../student --model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
+
+quickstart-swebench: install
+	cd moulinette && ./quickstart.sh swebench --student-path ../student --model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)
+
 moulinette: moulinette/.installed
 
-moulinette/.installed: archives/moulinette.zip
+moulinette/.installed: archives/moulinette.zip archives/patch_moulinette.py
 	@unzip -qo archives/moulinette.zip
+	@uv run --no-project python archives/patch_moulinette.py
 	@touch $@
-
-# -----------------------------------------------------------------------------
 
 tasks: moulinette-task-mbpp moulinette-task-swebench
 
