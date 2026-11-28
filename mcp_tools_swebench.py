@@ -310,7 +310,11 @@ class MCPServer:
         )
 
     def run_tests(self) -> str:
-        """Execute the evaluation script.
+        """Execute the repository tests through the evaluation script.
+
+        This is the required entry point for running tests; do not use
+        ``run_command`` to launch the test suite or substitute another test
+        command. Use this tool whenever you need to verify the current patch.
 
         Returns:
             Exit code, stdout and stderr (only end of long outputs is kept).
