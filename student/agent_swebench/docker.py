@@ -1,12 +1,10 @@
 import logging
 import subprocess
-import sys
 import os
 import uuid
 from pathlib import Path
 from types import TracebackType
 from agent_common.errors import DockerError
-from agent_common.logger import setup_logging
 
 
 logger = logging.getLogger(__name__)
@@ -172,7 +170,6 @@ class SWEBenchDockerManager:
         env["TESTBED_PATH"] = "/testbed"
         env["REPO_NAME"] = self.repo
         env["PYTHON_ENV"] = self._detect_python()
-        # env["TEST_COMMAND"] = self._extract_test_command()
         return env
 
     def _detect_python(self) -> str:
@@ -194,19 +191,6 @@ class SWEBenchDockerManager:
                 version = proc.stdout.strip() or proc.stderr.strip()
                 return f"{py} ({version})"
         return "unknown"
-
-    # def _extract_test_command(self) -> str:
-    #     in_block = False
-    #     commands: list[str] = []
-    #     for line in self.eval_script.splitlines():
-    #         if "Start Test Output" in line:
-    #             in_block = True
-    #             continue
-    #         if "End Test Output" in line:
-    #             break
-    #         if in_block and line.strip():
-    #             commands.append(line.strip())
-    #     return "\n".join(commands) or "unknown"
 
     def stop_container(self) -> None:
         logger.info("stop container")
@@ -243,47 +227,3 @@ class SWEBenchDockerManager:
         exc_tb: TracebackType | None,
     ) -> None:
         self.stop_container()
-
-
-def main() -> None:
-    setup_logging()
-    image = (
-        "swebench/"
-        "sweb.eval.x86_64.django_1776_django-11066:latest")
-    mcp_tools_path = (
-        Path(__file__).resolve().parents[2] / "mcp_tools_swebench.py")
-    if not mcp_tools_path.is_file():
-        raise FileNotFoundError(f"MCP server not found: {mcp_tools_path}")
-
-    docker = SWEBenchDockerManager(
-        docker_image=image,
-        eval_script="a",
-        mcp_tools_path=mcp_tools_path,
-        repo="s",
-    )
-    try:
-        with docker:
-            logging.info("ready docker")
-            logging.info("DOCKER SCRIPT")
-            check = subprocess.run(
-                [
-                    "docker",
-                    "exec",
-                    docker.container_name,
-                    "cat",
-                    "/tmp/eval.sh",
-                ],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            logging.info(f"Docker content: {check.stdout}")
-            print(f"MCP Command: {docker.get_mcp_command()}")
-
-    except DockerError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()

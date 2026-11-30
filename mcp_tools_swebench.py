@@ -44,7 +44,6 @@ class MCPServer:
         self.server.add_tool(self.run_command)
         self.server.resource("repo://tree")(self.repo_tree)
         self.server.resource("repo://environment")(self.repo_environment)
-        # self.server.resource("repo://test-command")(self.test_command)
 
     def _get_absolute_path(self, path: str) -> Path:
         """Resolve a tool argument to an absolute path."""
@@ -429,11 +428,6 @@ class MCPServer:
             f"Root: {self.root}\n"
             f"Python: {py_env}"
         )
-
-    # def test_command(self) -> str:
-    #     """Return the target test command for the repository."""
-    #     cmd = os.environ.get("TEST_COMMAND", "unknown")
-    #     return f"## Target Test Command\n{cmd}"
 
 
 def parse() -> argparse.Namespace:
