@@ -22,7 +22,10 @@ class McpClient:
             parts = shlex.split(transport.data)
             cmd = parts[0]
             args = parts[1:]
-            host_mcp = StdioTransport(command=cmd, args=args)
+            host_mcp = StdioTransport(
+                command=cmd,
+                args=args,
+                env=transport.env)
             self.client = Client(host_mcp)
         else:
             self.client = Client(transport.data)
