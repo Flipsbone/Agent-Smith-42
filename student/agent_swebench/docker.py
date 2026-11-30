@@ -172,34 +172,41 @@ class SWEBenchDockerManager:
         env["TESTBED_PATH"] = "/testbed"
         env["REPO_NAME"] = self.repo
         env["PYTHON_ENV"] = self._detect_python()
-        env["TEST_COMMAND"] = self._extract_test_command()
+        # env["TEST_COMMAND"] = self._extract_test_command()
         return env
 
     def _detect_python(self) -> str:
-        cmd = (
-            "py=$(command -v python || command -v python3); "
-            'echo "$py ($("$py" --version 2>&1))"'
-        )
-        proc = subprocess.run(
-            ["docker", "exec", self.container_name, "bash", "-lc", cmd],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return proc.stdout.strip() or "unknown"
+        env_project: list[str] = [
+            "/opt/miniconda3/envs/testbed/bin/python",
+            "/testbed/.venv/bin/python",
+            "/testbed/venv/bin/python",
+            "python",
+            "python3",
+        ]
+        for py in env_project:
+            proc = subprocess.run(
+                ["docker", "exec", self.container_name, py, "--version"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode == 0:
+                version = proc.stdout.strip() or proc.stderr.strip()
+                return f"{py} ({version})"
+        return "unknown"
 
-    def _extract_test_command(self) -> str:
-        in_block = False
-        commands: list[str] = []
-        for line in self.eval_script.splitlines():
-            if "Start Test Output" in line:
-                in_block = True
-                continue
-            if "End Test Output" in line:
-                break
-            if in_block and line.strip():
-                commands.append(line.strip())
-        return "\n".join(commands) or "unknown"
+    # def _extract_test_command(self) -> str:
+    #     in_block = False
+    #     commands: list[str] = []
+    #     for line in self.eval_script.splitlines():
+    #         if "Start Test Output" in line:
+    #             in_block = True
+    #             continue
+    #         if "End Test Output" in line:
+    #             break
+    #         if in_block and line.strip():
+    #             commands.append(line.strip())
+    #     return "\n".join(commands) or "unknown"
 
     def stop_container(self) -> None:
         logger.info("stop container")
