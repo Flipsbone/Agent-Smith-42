@@ -1,12 +1,8 @@
 LINT_FLAG := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-MBPP_PROVIDER := https://openrouter.ai/api/v1
-MBPP_MODEL := baidu/ernie-5.5-flash-preview:free
 MBPP_TASK := ../cache/mbpp_task.json
 MBPP_SOLUTION := ../cache/mbpp_solution.json
 
-SWEBENCH_PROVIDER := https://generativelanguage.googleapis.com/v1beta/openai
-SWEBENCH_MODEL := gemini-3.5-flash-lite
 SWEBENCH_TASK := ../cache/swebench_task.json
 SWEBENCH_SOLUTION := ../cache/swebench_solution.json
 
@@ -81,7 +77,6 @@ task-mbpp: moulinette
 
 run-mbpp: install
 	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION)
-# 	--model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
 
 validate-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval validate mbpp $(MBPP_TASK) $(MBPP_SOLUTION)
@@ -93,7 +88,6 @@ task-swebench: moulinette
 
 run-swebench: install
 	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION)
-# 	--model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)
 
 validate-swebench: moulinette
 	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)
@@ -101,10 +95,10 @@ validate-swebench: moulinette
 # ---------------------------------- Utils ------------------------------------
 
 quickstart-mbpp: install moulinette
-	cd moulinette && PATH="$$HOME/bin:$$PATH" DOCKER_HOST="unix:///run/user/$$(id -u)/docker.sock" ./quickstart.sh mbpp --student-path ../student --model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
+	cd moulinette && PATH="$$HOME/bin:$$PATH" DOCKER_HOST="unix:///run/user/$$(id -u)/docker.sock" ./quickstart.sh mbpp --student-path ../student
 
 quickstart-swebench: install moulinette
-	cd moulinette && ./quickstart.sh swebench --student-path ../student --model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)
+	cd moulinette && ./quickstart.sh swebench --student-path ../student
 
 moulinette: moulinette/.installed
 

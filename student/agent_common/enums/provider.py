@@ -9,7 +9,6 @@ TOGETHER = "https://api.together.xyz/v1"
 CEREBRAS = "https://api.cerebras.ai/v1"
 FIREWORKS = "https://api.fireworks.ai/inference/v1"
 
-
 KEY_FORMAT = {
     OPENAI: "OPENAI_API_KEY",
     ANTHROPIC: "ANTHROPIC_API_KEY",
