@@ -11,6 +11,7 @@ class TransportType(Enum):
 class TransportData:
     type: TransportType
     data: str
+    env: dict[str, str] | None = None
 
 
 @dataclass

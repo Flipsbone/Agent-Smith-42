@@ -1,7 +1,7 @@
 import logging
 import subprocess
 import sys
-import shutil
+import os
 import uuid
 from pathlib import Path
 from types import TracebackType
@@ -147,60 +147,66 @@ class SWEBenchDockerManager:
                 f"Failed to ensure ripgrep in container: {details}"
             ) from error
 
-    def _copy_file(
-            self,
-            src: Path,
-            dest: str,
-            executable: bool = False) -> None:
-
-        cmd = f"cat > {dest}"
-        if executable:
-            cmd += f" && chmod +x {dest}"
-        try:
-            subprocess.run(
-                [
-                    "docker",
-                    "exec",
-                    "-i",
-                    self.container_name,
-                    "sh",
-                    "-c",
-                    cmd
-                ],
-                input=src.read_bytes(),
-                check=True,
-                capture_output=True,
-            )
-        except subprocess.CalledProcessError as error:
-            raise DockerError(
-                f"Failed to copy '{src}' to '{dest}': {error.stderr.decode()}")
-
-    def copy_mcp_server(self) -> None:
-        uv_path = shutil.which("uv")
-        if uv_path is None:
-            raise DockerError("uv binary not found on host")
-
-        self._copy_file(Path(uv_path), "/usr/local/bin/uv", executable=True)
-        self._copy_file(self.mcp_tools_path, "/tmp/mcp_server.py")
-
     def get_mcp_command(self) -> list[str]:
         return [
-            "docker",
-            "exec",
-            "-i",
-            "-e",
-            "TESTBED_PATH=/testbed",
-            self.container_name,
             "uv",
             "run",
-            "--python",
-            "3.10",
-            "--with",
-            "fastmcp",
             "python",
             "-u",
-            "/tmp/mcp_server.py"
+            str(self.mcp_tools_path),
         ]
+
+    def get_mcp_env(self) -> dict[str, str]:
+        allowed_keys: list[str] = [
+            "PATH",
+            "HOME",
+            "DOCKER_HOST",
+            "XDG_RUNTIME_DIR"
+        ]
+        env: dict[str, str] = {}
+        for key in allowed_keys:
+            value = os.environ.get(key)
+            if value is not None:
+                env[key] = value
+        env["CONTAINER_NAME"] = self.container_name
+        env["TESTBED_PATH"] = "/testbed"
+        env["REPO_NAME"] = self.repo
+        env["PYTHON_ENV"] = self._detect_python()
+        # env["TEST_COMMAND"] = self._extract_test_command()
+        return env
+
+    def _detect_python(self) -> str:
+        env_project: list[str] = [
+            "/opt/miniconda3/envs/testbed/bin/python",
+            "/testbed/.venv/bin/python",
+            "/testbed/venv/bin/python",
+            "python",
+            "python3",
+        ]
+        for py in env_project:
+            proc = subprocess.run(
+                ["docker", "exec", self.container_name, py, "--version"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode == 0:
+                version = proc.stdout.strip() or proc.stderr.strip()
+                return f"{py} ({version})"
+        return "unknown"
+
+    # def _extract_test_command(self) -> str:
+    #     in_block = False
+    #     commands: list[str] = []
+    #     for line in self.eval_script.splitlines():
+    #         if "Start Test Output" in line:
+    #             in_block = True
+    #             continue
+    #         if "End Test Output" in line:
+    #             break
+    #         if in_block and line.strip():
+    #             commands.append(line.strip())
+    #     return "\n".join(commands) or "unknown"
 
     def stop_container(self) -> None:
         logger.info("stop container")
@@ -225,7 +231,6 @@ class SWEBenchDockerManager:
         try:
             self.copy_eval_script()
             self._ensure_ripgrep()
-            self.copy_mcp_server()
         except BaseException:
             self.stop_container()
             raise
@@ -260,28 +265,20 @@ def main() -> None:
         with docker:
             logging.info("ready docker")
             logging.info("DOCKER SCRIPT")
-            # check = subprocess.run(
-            #     [
-            #       "docker",
-            #       "exec",
-            #       docker.container_name,
-            #       "cat",
-            #       "/tmp/eval.sh"],
-            #     capture_output=True,
-            #     text=True,
-            #     check=True,
-            # )
             check = subprocess.run(
                 [
-                    "docker", "exec", docker.container_name,
-                    "uv", "run", "--python", "3.10", "--with", "mcp",
-                    "python", "-c", "import mcp; print('MCP OK')",
+                    "docker",
+                    "exec",
+                    docker.container_name,
+                    "cat",
+                    "/tmp/eval.sh",
                 ],
                 capture_output=True,
                 text=True,
-                check=True)
+                check=True,
+            )
             logging.info(f"Docker content: {check.stdout}")
-            print(f"MCP Command {docker.get_mcp_command()}")
+            print(f"MCP Command: {docker.get_mcp_command()}")
 
     except DockerError as e:
         print(f"Error: {e}", file=sys.stderr)

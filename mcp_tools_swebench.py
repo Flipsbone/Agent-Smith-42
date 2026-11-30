@@ -23,12 +23,14 @@ GIT_DIFF_CMD = ["git", "-c", "core.fileMode=false", "--no-pager", "diff"]
 
 class MCPServer:
     def __init__(self) -> None:
-
-        self.root = str(Path.cwd())
-
+        self.container_name: str | None = os.environ.get("CONTAINER_NAME")
         testbed = os.environ.get("TESTBED_PATH")
-        if testbed:
+        if self.container_name:
+            self.root = testbed or "/testbed"
+        elif testbed:
             self.root = str(Path(testbed).resolve())
+        else:
+            self.root = str(Path.cwd())
 
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.read_file)
@@ -42,7 +44,7 @@ class MCPServer:
         self.server.add_tool(self.run_command)
         self.server.resource("repo://tree")(self.repo_tree)
         self.server.resource("repo://environment")(self.repo_environment)
-        self.server.resource("repo://test-command")(self.test_command)
+        # self.server.resource("repo://test-command")(self.test_command)
 
     def _get_absolute_path(self, path: str) -> Path:
         """Resolve a tool argument to an absolute path."""
@@ -55,11 +57,28 @@ class MCPServer:
         *,
         cwd: str | None = None,
         timeout: int = SEARCH_TIMEOUT,
+        input_text: str | None = None,
     ) -> subprocess.CompletedProcess[str]:
-        """Run a subprocess."""
+        workdir: str | None = cwd or self.root
+        if self.container_name:
+            flags: list[str] = []
+            if input_text is not None:
+                flags.append("-i")
+            if workdir is not None:
+                flags.extend(["-w", workdir])
+            cmd = [
+                "docker",
+                "exec",
+                *flags,
+                self.container_name,
+                *cmd,
+            ]
+            workdir = None
+
         return subprocess.run(
             cmd,
-            cwd=cwd or self.root,
+            cwd=workdir,
+            input=input_text,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -153,12 +172,14 @@ class MCPServer:
             At most 500 lines are returned per call; a message tells how
             to continue.
         """
+        path = self._get_absolute_path(filepath)
         try:
-            text = self._get_absolute_path(filepath).read_text(
-                encoding="utf-8", errors="replace"
-            )
-        except OSError as e:
+            proc = self._run(["cat", str(path)])
+        except (OSError, subprocess.TimeoutExpired) as e:
             return f"ReadFileError: {e}"
+        if proc.returncode != 0:
+            return f"ReadFileError: {proc.stderr.strip() or filepath}"
+        text = proc.stdout
         lines = text.splitlines()
 
         start = max(start_line, 1)
@@ -197,10 +218,12 @@ class MCPServer:
         """
         path = self._get_absolute_path(filepath)
         try:
-            with open(path, "r", encoding="utf-8", newline="") as f:
-                content = f.read()
-        except (OSError, UnicodeDecodeError) as e:
+            proc = self._run(["cat", str(path)])
+        except (OSError, subprocess.TimeoutExpired) as e:
             return f"EditFileError: {e}"
+        if proc.returncode != 0:
+            return f"EditFileError: {proc.stderr.strip() or filepath}"
+        content = proc.stdout
 
         count = content.count(old_str) if old_str else 0
         if count == 0:
@@ -208,10 +231,14 @@ class MCPServer:
 
         new_content = content.replace(old_str, new_str, 1)
         try:
-            with open(path, "w", encoding="utf-8", newline="") as f:
-                f.write(new_content)
-        except OSError as e:
+            proc = self._run(
+                ["sh", "-c", 'cat > "$1"', "_", str(path)],
+                input_text=new_content,
+            )
+        except (OSError, subprocess.TimeoutExpired) as e:
             return f"EditFileError: {e}"
+        if proc.returncode != 0:
+            return f"EditFileError: {proc.stderr.strip() or filepath}"
 
         msg = f"edit_file: old_str has been replaced by new_str in {filepath}"
         if count > 1:
@@ -238,17 +265,21 @@ class MCPServer:
 
         Returns:
             One absolute path per line (directories end with "/"),
-            at most 200 entries.
+            at most 100 entries.
         """
         base = self._get_absolute_path(directory)
-        if not base.is_dir():
-            return f"ListFilesError: not a directory: {directory}"
         try:
-            paths = sorted(base.glob(pattern))
-        except (OSError, ValueError, NotImplementedError) as e:
+            proc = self._run(
+                ["rg", "--files", "--glob", pattern, str(base)]
+            )
+        except (OSError, subprocess.TimeoutExpired) as e:
             return f"ListFilesError: {e}"
-
-        entries = [str(p) + ("/" if p.is_dir() else "") for p in paths]
+        if proc.returncode == 1:
+            return "No matches found"
+        if proc.returncode != 0:
+            err = proc.stderr.strip() or f"not a directory: {directory}"
+            return f"ListFilesError: {err}"
+        entries = sorted(proc.stdout.splitlines())
         if not entries:
             return "No matches found"
         if len(entries) > N_MAX_LINE:
@@ -389,19 +420,20 @@ class MCPServer:
         return f"## Repository Layout\n{tree}"
 
     def repo_environment(self) -> str:
-        """Return the active Python path, version, and repository root."""
-        cmd = (
-            f'eval "$(grep -m 2 activate {EVAL_SCRIPT} 2>/dev/null)"; '
-            'py=$(which python || which python3); echo "$py"; "$py" --version'
+        """Return repository name, root, and active Python."""
+        repo = os.environ.get("REPO_NAME", "unknown")
+        py_env = os.environ.get("PYTHON_ENV", "unknown")
+        return (
+            f"## Environment\n"
+            f"Repo: {repo}\n"
+            f"Root: {self.root}\n"
+            f"Python: {py_env}"
         )
-        proc = self._run(["bash", "-c", cmd])
-        return f"## Environment\nRoot: {self.root}\n{proc.stdout.strip()}"
 
-    def test_command(self) -> str:
-        """Return the exact test runner command from /tmp/eval.sh."""
-        prog = "/Start Test Output/{f=1;next} /End Test Output/{exit} f && NF"
-        proc = self._run(["awk", prog, EVAL_SCRIPT])
-        return f"## Target Test Command\n{proc.stdout.strip()}"
+    # def test_command(self) -> str:
+    #     """Return the target test command for the repository."""
+    #     cmd = os.environ.get("TEST_COMMAND", "unknown")
+    #     return f"## Target Test Command\n{cmd}"
 
 
 def parse() -> argparse.Namespace:

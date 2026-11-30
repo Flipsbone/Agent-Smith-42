@@ -1,5 +1,6 @@
 import logging
 import shlex
+import os
 from typing import Any
 
 from fastmcp import Client
@@ -20,9 +21,15 @@ class McpClient:
         logger.info(transport)
         if transport.type is TransportType.STDIO:
             parts = shlex.split(transport.data)
+            env = dict(transport.env) if transport.env else {}
+            if "TESTBED_PATH" not in env and "TESTBED_PATH" in os.environ:
+                env["TESTBED_PATH"] = os.environ["TESTBED_PATH"]
             cmd = parts[0]
             args = parts[1:]
-            host_mcp = StdioTransport(command=cmd, args=args)
+            host_mcp = StdioTransport(
+                command=cmd,
+                args=args,
+                env=env or None)
             self.client = Client(host_mcp)
         else:
             self.client = Client(transport.data)
