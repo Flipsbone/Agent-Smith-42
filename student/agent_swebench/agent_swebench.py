@@ -43,7 +43,7 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
         self.history.extend([
             Message(role=Role.ASSISTANT, content=assistant_reply), user_msg,
         ])
-        self.history[:] = self.history[:2] + self.history[2:][-16:]
+        self.history[:] = self.history[:2] + self.history[2:][-30:]
 
     def get_system_prompt(self) -> str:
         return Writer.system(self.sandbox.clean_tools).content
