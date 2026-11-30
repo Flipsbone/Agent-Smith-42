@@ -26,8 +26,11 @@ class Writer:
             "print(read_file(filepath='path/to/file.py')). If you need to "
             "retrieve the patch, call the exposed get_patch() tool, which "
             "runs in Docker, and store its result with "
-            "print(patch := get_patch()). Do not define a replacement for "
-            "this tool. Pass the stored patch to final_answer.\n"
+            "print(patch_text := get_patch()). Never assign to a tool name: "
+            "in particular, do not write get_patch := get_patch() or "
+            "get_patch = get_patch(); this overwrites the tool in your "
+            "persistent namespace. Do not define a replacement for any "
+            "tool. Pass the stored patch_text to final_answer.\n"
             "- Use only the listed tools, print, and final_answer. Wrap "
             "final_answer(...) in print(...) as well.\n"
             "- If execution fails, use the error in the observation to fix "
@@ -46,8 +49,9 @@ class Writer:
             "run_tests() or another available focused check.\n"
             "5. Finish: call the exposed get_patch() tool to retrieve the "
             "complete patch from Docker and store and print its result with "
-            "print(patch := get_patch()). Then pass that same variable to "
-            "print(final_answer(patch)) only after verifying the fix.\n\n"
+            "print(patch_text := get_patch()). Then pass that same variable "
+            "to print(final_answer(patch_text)) only after verifying the fix. "
+            "Never use get_patch as a variable name.\n\n"
             "Rules\n\n"
             "- Never guess file contents or invent execution results.\n"
             "- Keep changes minimal.\n"
@@ -58,6 +62,8 @@ class Writer:
             "- When a concrete fix is identified, make the edit before doing "
             "exploration.\n"
             "- Do not call final_answer before you have verified the fix.\n\n"
+            "- Never assign to or define any exposed tool name; use distinct "
+            "variable names such as patch_text for tool results.\n"
             "Available tools:\nTo have the tool result,"
             f"you must call it in a print\n{tools_doc}",
         )
@@ -76,17 +82,17 @@ class Writer:
     def observation(cls, stdout: str) -> TextMessage:
         return cls._msg(
             Role.USER,
-            f"Observation:\n```\n{stdout}\n```",
+            f"Observation:\n```python\n{stdout}\n```",
         )
 
     @classmethod
     def crash(cls, stderr: str, stdout: str = "") -> TextMessage:
         content = (
             "Observation: your code raised an error.\n"
-            f"stderr:\n```\n{stderr}\n```\n"
+            f"stderr:\n```python\n{stderr}\n```\n"
         )
         if stdout:
-            content += f"stdout:\n```\n{stdout}\n```\n"
+            content += f"stdout:\n```python\n{stdout}\n```\n"
         content += (
             "Fix it and retry. Reply with exactly one ```python code block, "
             "do not use imports. The block may contain multiple lines and "
@@ -124,8 +130,9 @@ class Writer:
             "each call in its own print(...) so its result is visible. "
             "Continue, or call the exposed get_patch() tool to retrieve the "
             "patch from Docker and store its result with "
-            "print(patch := get_patch()), then call "
-            "print(final_answer(patch)) if the fix is verified."
+            "print(patch_text := get_patch()), then call "
+            "print(final_answer(patch_text)) if the fix is verified. Never "
+            "assign to or define a tool name."
         )
 
     @staticmethod

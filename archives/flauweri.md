@@ -202,3 +202,6 @@ openai sdk may retry 1 time (self.max_retry), but total_requests count just one 
 
 
 https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite
+
+failed tasks mbpp: 77
+faied tasks swebench: 

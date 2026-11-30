@@ -89,7 +89,6 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
             self.set_status(Status.NO_CODE)
         else:
             self.code = self.extractor.clean_code(raw_extracted_code)
-        logger.info(f"\n\nExtracted code:{self.code}")
 
     def acting(self) -> None:
         if self.status in {Status.NO_ANSWER, Status.NO_CODE}:
