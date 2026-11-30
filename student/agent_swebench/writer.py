@@ -82,17 +82,17 @@ class Writer:
     def observation(cls, stdout: str) -> TextMessage:
         return cls._msg(
             Role.USER,
-            f"Observation:\n```\n{stdout}\n```",
+            f"Observation:\n```python\n{stdout}\n```",
         )
 
     @classmethod
     def crash(cls, stderr: str, stdout: str = "") -> TextMessage:
         content = (
             "Observation: your code raised an error.\n"
-            f"stderr:\n```\n{stderr}\n```\n"
+            f"stderr:\n```python\n{stderr}\n```\n"
         )
         if stdout:
-            content += f"stdout:\n```\n{stdout}\n```\n"
+            content += f"stdout:\n```python\n{stdout}\n```\n"
         content += (
             "Fix it and retry. Reply with exactly one ```python code block, "
             "do not use imports. The block may contain multiple lines and "

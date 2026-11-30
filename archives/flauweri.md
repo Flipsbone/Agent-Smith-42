@@ -203,19 +203,5 @@ openai sdk may retry 1 time (self.max_retry), but total_requests count just one 
 
 https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite
 
-
-commande:
-
-docker context show
-docker context inspect "$(docker context show)" --format '{{.Endpoints.docker.Host}}'
-rootless
-unix:///run/user/103838/docker.sock
-export DOCKER_HOST="$(docker context inspect "$(docker context show)" --format '{{.Endpoints.docker.Host}}')"
-
-./exams/exam_anticheat.sh --student-path student
-
-./exams/exam_mbpp.sh --student-path student --moulinette-path moulinette --env-file '.env' --model-name baidu/ernie-5.5-flash-preview:free --provider-url https://openrouter.ai/api/v1
-
-./exams/exam_sandbox.sh --student-path student --moulinette-path moulinette --env-file .env
-
-./exams/exam_swebench.sh --student-path student --moulinette-path moulinette --env-file .env --model-name gemini-3.5-flash-lite --provider-url https://generativelanguage.googleapis.com/v1beta/openai
+failed tasks mbpp: 77
+faied tasks swebench: 

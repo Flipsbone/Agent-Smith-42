@@ -98,7 +98,7 @@ moulinette-validate-swebench: moulinette
 # ---------------------------------- Utils ------------------------------------
 
 quickstart-mbpp: install moulinette
-	cd moulinette && ./quickstart.sh mbpp --student-path ../student --model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
+	cd moulinette && PATH="$$HOME/bin:$$PATH" DOCKER_HOST="unix:///run/user/$$(id -u)/docker.sock" ./quickstart.sh mbpp --student-path ../student --model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
 
 quickstart-swebench: install moulinette
 	cd moulinette && ./quickstart.sh swebench --student-path ../student --model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)

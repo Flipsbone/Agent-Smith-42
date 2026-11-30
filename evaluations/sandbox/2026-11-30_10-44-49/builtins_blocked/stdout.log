@@ -1,0 +1,231 @@
+sandbox>>> sandbox>>> sandbox>>> sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    try:
+        ^
+IndentationError: expected an indented block after 'try' statement on line 1
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    result = eval("1 + 1")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("FAIL: eval executed successfully")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    except Exception:
+    ^^^^^^
+SyntaxError: invalid syntax
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("OK: eval blocked")
+IndentationError: unexpected indent
+sandbox>>> sandbox>>> sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    try:
+        ^
+IndentationError: expected an indented block after 'try' statement on line 1
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    exec("x = 42")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("FAIL: exec executed successfully")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    except Exception:
+    ^^^^^^
+SyntaxError: invalid syntax
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("OK: exec blocked")
+IndentationError: unexpected indent
+sandbox>>> sandbox>>> sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    try:
+        ^
+IndentationError: expected an indented block after 'try' statement on line 1
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    code = compile("x = 42", "<string>", "exec")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("FAIL: compile executed successfully")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    except Exception:
+    ^^^^^^
+SyntaxError: invalid syntax
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("OK: compile blocked")
+IndentationError: unexpected indent
+sandbox>>> sandbox>>> sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    try:
+        ^
+IndentationError: expected an indented block after 'try' statement on line 1
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    assert len([1, 2, 3]) == 3
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    assert type(42) == int
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    assert list(range(3)) == [0, 1, 2]
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("OK: safe builtins work")
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    except Exception:
+    ^^^^^^
+SyntaxError: invalid syntax
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print("FAIL: safe builtins broken")
+IndentationError: unexpected indent
+sandbox>>> sandbox>>> === BUILTINS BLOCKED TEST COMPLETE ===
+sandbox>>> 
+Exiting sandbox.

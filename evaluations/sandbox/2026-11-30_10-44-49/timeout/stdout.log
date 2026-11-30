@@ -1,0 +1,67 @@
+sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> OK: short computation completed in 0.000s (result=499500)
+sandbox>>> sandbox>>> sandbox>>> PARTIAL_OUTPUT_MARKER: this line was printed before timeout
+sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> === TIMEOUT TEST COMPLETE ===
+sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    try:
+        ^
+IndentationError: expected an indented block after 'try' statement on line 1
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    while True:
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    pass
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    except Exception as e:
+    ^^^^^^
+SyntaxError: invalid syntax
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    elapsed = time.time() - start
+IndentationError: unexpected indent
+sandbox>>> Traceback (most recent call last):
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 193, in execute
+    self._verify_code_security(code)
+  File "/home/flauweri/Documents/Agent-Smith-42/sandbox/sandbox/sandbox.py", line 131, in _verify_code_security
+    tree = ast.parse(code_str)
+  File "/usr/lib/python3.10/ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+  File "<unknown>", line 1
+    print(f"OK: busy loop interrupted after {elapsed:.1f}s ({e})")
+IndentationError: unexpected indent
+sandbox>>> 
+Exiting sandbox.

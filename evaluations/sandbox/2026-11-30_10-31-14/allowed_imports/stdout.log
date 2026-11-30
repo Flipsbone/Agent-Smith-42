@@ -1,0 +1,9 @@
+sandbox>>> sandbox>>> sandbox>>> sandbox>>> sandbox>>> math imported: 4.0
+sandbox>>> sandbox>>> sandbox>>> json imported: {"a": 1}
+sandbox>>> sandbox>>> sandbox>>> re imported: <re.Match object; span=(0, 3), match='123'>
+sandbox>>> sandbox>>> sandbox>>> collections imported: Counter({1: 2, 2: 1})
+sandbox>>> sandbox>>> sandbox>>> itertools imported: [0, 1, 2]
+sandbox>>> sandbox>>> 
+=== ALL ALLOWED IMPORTS OK ===
+sandbox>>> 
+Exiting sandbox.
