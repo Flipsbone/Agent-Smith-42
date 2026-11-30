@@ -231,7 +231,7 @@ class MCPServer:
         new_content = content.replace(old_str, new_str, 1)
         try:
             proc = self._run(
-                ["sh", "-c", 'cat > "$1"', "_", str(path)],
+                ["bash", "-c", 'cat > "$1"', "_", str(path)],
                 input_text=new_content,
             )
         except (OSError, subprocess.TimeoutExpired) as e:
