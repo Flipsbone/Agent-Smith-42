@@ -76,24 +76,26 @@ swebench-tools:
 
 # --------------------------------- MBPP Agent --------------------------------
 
-moulinette-task-mbpp: moulinette
+task-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval dump mbpp --output $(MBPP_TASK)
 
 run-mbpp: install
-	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION) --model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
+	cd student && uv run python -m agent_mbpp --task-file $(MBPP_TASK) --output $(MBPP_SOLUTION)
+# 	--model-name $(MBPP_MODEL) --provider-url $(MBPP_PROVIDER)
 
-moulinette-validate-mbpp: moulinette
+validate-mbpp: moulinette
 	cd moulinette && uv run moulinette_eval validate mbpp $(MBPP_TASK) $(MBPP_SOLUTION)
 
 # ------------------------------- SWEBENCH Agent ------------------------------
 
-moulinette-task-swebench: moulinette
+task-swebench: moulinette
 	cd moulinette && uv run moulinette_eval dump swebench --output $(SWEBENCH_TASK)
 
 run-swebench: install
-	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION) --model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)
-	
-moulinette-validate-swebench: moulinette
+	cd student && uv run python -m agent_swebench --task-file $(SWEBENCH_TASK) --output $(SWEBENCH_SOLUTION)
+# 	--model-name $(SWEBENCH_MODEL) --provider-url $(SWEBENCH_PROVIDER)
+
+validate-swebench: moulinette
 	cd moulinette && uv run moulinette_eval validate swebench $(SWEBENCH_TASK) $(SWEBENCH_SOLUTION)
 
 # ---------------------------------- Utils ------------------------------------

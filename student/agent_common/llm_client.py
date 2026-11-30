@@ -59,8 +59,6 @@ class LLMClient:
     @staticmethod
     def _find_key_format(url: str) -> str:
         match url:
-            case ApiUrl.MISTRAL.value:
-                return ApiKeyFormat.MISTRAL.value
             case ApiUrl.GOOGLE.value:
                 return ApiKeyFormat.GOOGLE.value
             case ApiUrl.OPENROUTER.value:
