@@ -6,6 +6,7 @@ import io
 import readline  # noqa
 import signal
 import traceback
+from codeop import compile_command as compile_cmd
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import ModuleType
@@ -158,21 +159,30 @@ class Sandbox:
         self.solution = final_code
 
     def interactive(self) -> None:
+
+        lines: list[str] = []
         while True:
             try:
-                user_input = input("sandbox>>> ")
-                if user_input == "exit":
+                line = input("... " if lines else "sandbox>>> ")
+                if not lines and line == "exit":
                     raise SystemExit
-
-                result = self.execute(user_input)
-                if result.stdout:
-                    print(result.stdout, end="")
-                if result.stderr:
-                    print(result.stderr, end="")
-
+                lines.append(line)
+                code_block = "\n".join(lines)
+                try:
+                    if compile_cmd(code_block) is None:
+                        continue
+                except (SyntaxError, OverflowError, ValueError):
+                    pass
+                lines.clear()
+                if code_block.strip():
+                    result = self.execute(code_block)
+                    if result.stdout:
+                        print(result.stdout, end="")
+                    if result.stderr:
+                        print(result.stderr, end="")
             except KeyboardInterrupt:
+                lines.clear()
                 print("\nCTRl + D to exit")
-                continue
             except (EOFError, SystemExit):
                 print("\nExiting sandbox.")
                 break
