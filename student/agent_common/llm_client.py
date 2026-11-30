@@ -10,7 +10,7 @@ import dotenv
 from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 
-from agent_common.enums import ApiKeyFormat, ApiUrl, DefaultModel
+from agent_common.enums import KEY_FORMAT
 from agent_common.errors import LLMClientError
 from agent_common.models import Message, StepMetrics
 from agent_common.models.llm_client_model import (
@@ -27,8 +27,8 @@ logger = logging.getLogger(__name__)
 class LLMClient:
     def __init__(
         self,
-        model: str = DefaultModel.OPENROUTER.value,
-        url: str = ApiUrl.OPENROUTER.value,
+        model: str,
+        url: str,
         max_tokens: int = 1500,
         output_token_limit: int = 1000,
         max_retries: int = 3,
@@ -57,16 +57,6 @@ class LLMClient:
         self._get_next_api_key()
 
     @staticmethod
-    def _find_key_format(url: str) -> str:
-        match url:
-            case ApiUrl.GOOGLE.value:
-                return ApiKeyFormat.GOOGLE.value
-            case ApiUrl.OPENROUTER.value:
-                return ApiKeyFormat.OPENROUTER.value
-            case _:
-                raise LLMClientError(f"Unknown Provider: {url}")
-
-    @staticmethod
     def _extract_error(response: Response) -> str:
         try:
             return ErrorResponse.model_validate_json(
@@ -74,6 +64,13 @@ class LLMClient:
             ).error.message
         except ValidationError:
             return response.text or ""
+
+    @staticmethod
+    def _find_key_format(url: str) -> str:
+        key_format = KEY_FORMAT.get(url)
+        if not key_format:
+            raise LLMClientError(f"Unknown Provider: {url}")
+        return key_format
 
     @staticmethod
     def _list_api_keys(key_format: str) -> list[str]:
@@ -100,10 +97,10 @@ class LLMClient:
         session_id: str | None = None
         reasoning_cfg: ReasoningConfig | None = None
         effort: str | None = None
-        if "openrouter.ai" in self.url:
+        if "openrouter.ai" in self.url and "gemma" not in self.model:
             session_id = self.session_id
             reasoning_cfg = ReasoningConfig(effort="minimal", exclude=False)
-        elif "googleapis.com" in self.url:
+        elif "googleapis.com" in self.url and "gemma" not in self.model:
             effort = "low"
 
         return LLMParameters(
