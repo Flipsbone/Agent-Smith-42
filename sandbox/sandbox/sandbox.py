@@ -11,7 +11,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO, Any
 
-from mcp.types import Tool
+from mcp.types import Tool, Prompt
 
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
@@ -30,10 +30,12 @@ class Sandbox:
         self.finished: bool = False
         self.tools_docs: dict[str, str] = {}
         self.raw_tools: list[Tool] = []
+        self.raw_prompts: list[Prompt] = []
         self.transport: TransportData | None = None
         self.solution: str = ""
         self.resources: str = ""
         self.clean_tools: str = ""
+        self.clean_prompts: str = ""
 
     async def setup(
         self,
@@ -44,7 +46,10 @@ class Sandbox:
             self.mcp_client = McpClient(transport)
             self.raw_tools = await self.mcp_client.get_tools()
             self.resources = await self.mcp_client.get_resources()
-            self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
+            self.raw_prompts = await self.mcp_client.get_prompts()
+            transformator = Transformator(self.raw_tools, self.raw_prompts)
+            self.clean_tools = transformator.get_clean_tools()
+            self.clean_prompts = transformator.get_clean_prompts()
             self.callable_tools = [
                 tool.model_dump() for tool in self.raw_tools
             ]
@@ -71,6 +76,7 @@ class Sandbox:
             env[dunder] = dunder
         if self.transport:
             self._register_tools(env)
+            self._register_prompts(env)
         return env
 
     def _register_tools(
@@ -85,14 +91,29 @@ class Sandbox:
             zipped = list(zip(param, args))
             assigned = dict(zipped)
             assigned.update(kwargs)
-            loop = asyncio.get_event_loop()
-            remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
-            output = loop.run_until_complete(
+            result = self._run_async(
                 self.mcp_client.call_tool(tool["name"], assigned)
-            ).data
-            signal.setitimer(signal.ITIMER_REAL, remaining, interval)
-            return output
+            )
+            return result.data
         env[tool["name"]] = sync_function
+
+    def _run_async(self, coro: Any) -> Any:
+        loop = asyncio.get_event_loop()
+        remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
+        output = loop.run_until_complete(coro)
+        signal.setitimer(signal.ITIMER_REAL, remaining, interval)
+        return output
+
+    def _register_prompts(self, env: dict[str, object]) -> None:
+        for prompt in self.raw_prompts:
+            self._add_prompt(env, prompt)
+
+    def _add_prompt(self, env: dict[str, object], prompt: Prompt) -> None:
+        def sync_prompt(**kwargs: Any) -> Any:
+            return self._run_async(
+                self.mcp_client.call_prompt(prompt.name, kwargs)
+            )
+        env[prompt.name] = sync_prompt
 
     def _secure_importer(
         self,
