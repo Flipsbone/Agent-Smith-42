@@ -29,6 +29,7 @@ clean:
 	@rm -rf logs
 	@rm -rf cache
 	@rm -rf .venv
+	@rm -rf evaluations
 	@rm -rf moulinette
 	@uv clean
 
