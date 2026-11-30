@@ -11,11 +11,15 @@ class MCPServer:
     def __init__(self, port: int):
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.run_tests)
+        self.server.prompt()(self.prompting)
 
         if port == -1:
             self.server.run()
         else:
             self.server.run(transport="http", port=port)
+
+    def prompting(self, data: str) -> str:
+        return f"Here is a prompt with {data}"
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
         """Runs Python test assertions

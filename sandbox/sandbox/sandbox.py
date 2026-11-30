@@ -41,6 +41,7 @@ class Sandbox:
         self.transport = transport
         if transport:
             self.mcp_client = McpClient(transport)
+            await self.mcp_client.get_prompts()
             self.raw_tools = await self.mcp_client.get_tools()
             self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
             self.callable_tools = [

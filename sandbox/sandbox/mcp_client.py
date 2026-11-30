@@ -3,10 +3,8 @@ import shlex
 from typing import Any
 
 from fastmcp import Client
-
-# from fastmcp.client.client import CallToolResult
 from fastmcp.client.transports import StdioTransport
-from mcp.types import Tool
+from mcp.types import Prompt, Tool
 
 from sandbox.models import TransportData, TransportType
 
@@ -36,3 +34,9 @@ class McpClient:
         async with self.client:
             result = await self.client.call_tool(f"{function}", args)
             return result
+
+    async def get_prompts(self) -> list[Prompt]:
+        async with self.client as cli:
+            prompts = await cli.list_prompts()
+            print(prompts)
+            return prompts
