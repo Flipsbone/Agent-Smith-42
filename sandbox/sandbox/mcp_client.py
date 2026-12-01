@@ -5,7 +5,7 @@ from typing import Any
 
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
-from mcp.types import Tool
+from mcp.types import Prompt, Resource, Tool
 
 from sandbox.models import TransportData, TransportType
 
@@ -36,14 +36,14 @@ class McpClient:
             tools: list[Tool] = await self.client.list_tools()
         return tools
 
-    async def list_resources(self) -> Any:
+    async def list_resources(self) -> list[Resource]:
         async with self.client:
-            resources = await self.client.list_resources()
+            resources: list[Resource] = await self.client.list_resources()
             return resources
 
-    async def list_prompts(self) -> Any:
+    async def list_prompts(self) -> list[Prompt]:
         async with self.client as cli:
-            prompts = await cli.list_prompts()
+            prompts: list[Prompt] = await cli.list_prompts()
             return prompts
 
     async def call_ressource(self, uri: str) -> Any:
