@@ -18,6 +18,7 @@ dependencies = [
     { name = "flake8" },
     { name = "mypy" },
     { name = "questionary" },
+    { name = "ripgrep-bin" },
     { name = "sandbox" },
 ]
 
@@ -27,6 +28,7 @@ requires-dist = [
     { name = "flake8", specifier = ">=7.4.1" },
     { name = "mypy", specifier = ">=2.4.0" },
     { name = "questionary", specifier = ">=2.1.1" },
+    { name = "ripgrep-bin", specifier = ">=16.0.0" },
     { name = "sandbox", editable = "sandbox" },
 ]
 
@@ -47,8 +49,8 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "requests" },
+    { name = "ripgrep-bin" },
     { name = "sandbox" },
-    { name = "tqdm" },
 ]
 
 [package.dev-dependencies]
@@ -70,8 +72,8 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.14.1" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "requests", specifier = ">=2.34.2" },
+    { name = "ripgrep-bin", specifier = ">=16.0.0" },
     { name = "sandbox", editable = "sandbox" },
-    { name = "tqdm", specifier = ">=4.70.1" },
 ]
 
 [package.metadata.requires-dev]
@@ -1180,6 +1182,23 @@ wheels = [
 ]
 
 [[package]]
+name = "ripgrep-bin"
+version = "16.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/45/5c556d8b37ee74ca194bada87cab49be9dd8a26387b89eacf794518759c3/ripgrep_bin-16.0.0.tar.gz", hash = "sha256:2a47ec13da98b7a37970ff160867f0cb8e76945bdb0eecfc96a402a84b698f82", size = 535950, upload-time = "2026-11-23T05:40:19.248Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/63/3f8b2f30bbcc80b163c432cd57668a7f99a8e412915d612ffaecb958d381/ripgrep_bin-16.0.0-py3-none-android_24_arm64_v8a.whl", hash = "sha256:7bd747b9e17b686c7c810205abe56c8e557bf35c53d6132939ad5da120c286fb", size = 2089435, upload-time = "2026-11-23T05:40:07.131Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/bb/74c3dd3fe30804584e692061ee45ac550632489564848616651a6a5ce43b/ripgrep_bin-16.0.0-py3-none-android_24_x86_64.whl", hash = "sha256:34474b8382eef309316dda639d3d849bfdcf81f1020f84e4a9de64e7340ea647", size = 2323030, upload-time = "2026-11-23T05:40:08.547Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/31/02a2a9c2b7a3981517dddccb2a07ed96c91a841a6364edb003357403ee05/ripgrep_bin-16.0.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:59c2b398173c4a6fe15d3ac223d43761a827d79b4f15d1c79e5d3cd22cf0dcc3", size = 2177766, upload-time = "2026-11-23T05:40:10.027Z" },
+    { url = "https://files.pythonhosted.org/packages/47/5a/508c50cca128b007a3e2c22d1a87dd315c5238bcdc835eaa3e8c00541416/ripgrep_bin-16.0.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:78496266494f43257973bcece7648def991e44b701b8e2115a5ec90a8c3bc249", size = 2135004, upload-time = "2026-11-23T05:40:11.359Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/26/6943968cd5c8f9587d6d21dea6154df6834e1c099906075f91a0fbf1a8d2/ripgrep_bin-16.0.0-py3-none-manylinux_2_28_aarch64.musllinux_1_2_aarch64.whl", hash = "sha256:0563eb0eeb9bec9022e51b17cad442420495adfbf22f283bc7c8f0b90ffc7963", size = 2118013, upload-time = "2026-11-23T05:40:12.564Z" },
+    { url = "https://files.pythonhosted.org/packages/58/7a/40df066421a015b78d10ba8516ed4c696b3e54daac38377612829336e3ac/ripgrep_bin-16.0.0-py3-none-manylinux_2_28_x86_64.musllinux_1_2_x86_64.whl", hash = "sha256:bc0b4d9bf008af7454a19b006b32a56fcd6e754e1e255d85afdc6340a63f8329", size = 2348549, upload-time = "2026-11-23T05:40:13.852Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/e3/995af3aa72db1c981e24cd541aee12148cf6c553b17f25620639c341ae37/ripgrep_bin-16.0.0-py3-none-manylinux_2_31_riscv64.musllinux_1_2_riscv64.whl", hash = "sha256:bd175e92b2d3cb456e887b7d35664faedbc09954e464d032dec5ddbda31bbca1", size = 2353714, upload-time = "2026-11-23T05:40:15.248Z" },
+    { url = "https://files.pythonhosted.org/packages/35/c9/fcab443124923218c37f947c3c06eb2871f706137947531891b7b22ba20d/ripgrep_bin-16.0.0-py3-none-win_amd64.whl", hash = "sha256:26b75d9cc21e627312ec4eeeabe9f3007f35887b09c4aa3ec2bdf3fd338714e4", size = 2149645, upload-time = "2026-11-23T05:40:16.743Z" },
+    { url = "https://files.pythonhosted.org/packages/59/13/231a2449ea113e3c1d12b4fb3fbe2e4aa2595bb7caa48f48133ca4b05f4a/ripgrep_bin-16.0.0-py3-none-win_arm64.whl", hash = "sha256:2ca231b3c9549b57634f9442944fb442e3676e5b31d126b5631695b035bc92aa", size = 2036730, upload-time = "2026-11-23T05:40:18.003Z" },
+]
+
+[[package]]
 name = "rpds-py"
 version = "0.30.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1260,18 +1279,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/b0/78/9ad63712633ed3ab5cc1a648d863d7e7da371e9425e209555a0fe711b695/tomli-2.5.0.tar.gz", hash = "sha256:264507556cd8b8c8e7c6ee037cdf443a463f03f4c958e57195e3d369711b8ff6", size = 17662, upload-time = "2026-10-07T12:23:37.892Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/3f/3e3f8fd0919249b0200c80fbc4f9a1e70be19f9883da71dfb7f8b9ab8aca/tomli-2.5.0-py3-none-any.whl", hash = "sha256:32a7b79ac57a2e83670ce329ccf675798bc5a2094783a63676866b70503f2e2b", size = 14765, upload-time = "2026-10-07T12:23:36.875Z" },
-]
-
-[[package]]
-name = "tqdm"
-version = "4.70.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz", hash = "sha256:cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4", size = 171846, upload-time = "2026-09-11T07:25:16.601Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl", hash = "sha256:c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73", size = 80199, upload-time = "2026-09-11T07:25:14.599Z" },
 ]
 
 [[package]]

@@ -52,6 +52,7 @@ def main() -> None:
             sandbox_config = config_manager.get_config()
             sandbox = Sandbox(sandbox_config)
             sandbox.restrict_env = sandbox._create_restricted_env()
+            sandbox.secure_env = sandbox.restrict_env.copy()
             sandbox.interactive()
     except MCPError as e:
         print(f"[SERVER ERROR] {e}")

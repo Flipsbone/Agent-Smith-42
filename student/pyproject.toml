@@ -11,6 +11,7 @@ dependencies = [
     "dotenv>=0.9.9",
     "mypy>=2.4.0",
     "questionary>=2.1.1",
+    "ripgrep-bin>=16.0.0",
 ]
 
 [project.scripts]
