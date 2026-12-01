@@ -12,6 +12,7 @@ class ToolInfo:
     func: str
     description: str
 
+
 @dataclass
 class DataMCP:
     client: Any
@@ -19,21 +20,27 @@ class DataMCP:
     ressources: Any
     tools: list[Tool]
 
+
 class Transformator:
     def __init__(self, raw_data: DataMCP):
         self.raw_data = raw_data
 
-    async def get_clean_ressources(self):
+    def get_callable_tools(self) -> list[Any]:
+        return [tool.model_dump() for tool in self.raw_data.tools]
+
+    def get_callable_prompts(self) -> list[dict]:
+        return [prompt.model_dump() for prompt in self.raw_data.prompts]
+
+    async def get_clean_ressources(self) -> str:
         texts = []
         async with self.raw_data.client:
             for ressource in self.raw_data.ressources:
-                contents = await self.raw_data.client.read_resource(ressource.uri)
+                contents = await self.raw_data.client.read_resource(
+                    ressource.uri
+                )
                 first_block_text = contents[0].text
                 texts.append(first_block_text)
-                return "\n\n".join(texts)
-
-    def get_callable_tools(self) -> list[Any]:
-        return [tool.model_dump() for tool in self.raw_data.tools]
+        return "\n\n".join(texts)
 
     def get_clean_tools(self) -> str:
         clean_tools = ""

@@ -12,7 +12,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO, Any
 
-from mcp.types import Prompt, Tool
+from mcp.types import Tool
 
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
@@ -53,8 +53,9 @@ class Sandbox:
 
             self.tools = transformator.get_clean_tools()
             self.prompts = transformator.get_clean_prompts()
+            self.callable_prompts = transformator.get_callable_prompts()
+            self.callable_tools = transformator.get_callable_tools()
             self.ressources = await transformator.get_clean_ressources()
-            self.callable_tools = transformator.get_callable_tools()``
 
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
@@ -79,7 +80,8 @@ class Sandbox:
             env[dunder] = dunder
         if self.transport:
             self._register_tools(env)
-            # self._register_prompts(env)
+            self._register_prompts(env)
+            # self._register_ressources(env)
         return env
 
 # to do all for prompts and ressources
@@ -109,18 +111,22 @@ class Sandbox:
         signal.setitimer(signal.ITIMER_REAL, remaining, interval)
         return output
 
-# balt: will do properly
-    # def _register_prompts(self, env: dict[str, object]) -> None:
-        # for prompt in self.raw_prompts:
-            # self._add_prompt(env, prompt)
+    def _register_prompts(self, env: dict[str, object]) -> None:
+        for prompt in self.callable_prompts:
+            self._add_prompt(env, prompt)
 
-# balt: will do properly
-    # def _add_prompt(self, env: dict[str, object], prompt: Prompt) -> None:
-        # def sync_prompt(**kwargs: Any) -> Any:
-        #     return self._run_async(
-        #         self.mcp_client.call_prompt(prompt.name, kwargs)
-        #     )
-        # env[prompt.name] = sync_prompt
+    def _add_prompt(self, env: dict[str, object], prompt: dict) -> None:
+        def sync_prompt(*args: Any, **kwargs: Any) -> Any:
+            param = [x["name"] for x in prompt["arguments"]]
+            zipped = list(zip(param, args))
+            assigned = dict(zipped)
+            assigned.update(kwargs)
+            result = self._run_async(
+                self.mcp_client.call_prompt(prompt["name"], assigned)
+            )
+            messages = [mess.content.text for mess in result.messages]
+            return "\n".join(messages)
+        env[prompt["name"]] = sync_prompt
 
     def _secure_importer(
         self,

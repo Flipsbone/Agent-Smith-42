@@ -51,8 +51,7 @@ class McpClient:
             prompts = await cli.list_prompts()
             return prompts
 
-# to see
     async def call_prompt(self, function: str, args: dict[str, Any]) -> Any:
         async with self.client:
-            result = await self.client.call_tool(f"{function}", args)
+            result = await self.client.get_prompt(f"{function}", args)
             return result
