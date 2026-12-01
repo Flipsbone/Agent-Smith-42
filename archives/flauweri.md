@@ -183,3 +183,83 @@ class ExitStatus(Enum):
             results[a] = status.value
 
         return results
+
+Dans OpenAI(...) : api_key, base_url, timeout, max_retries, default_headers, http_client.
+
+Dans create(...) : model, messages, temperature, max_tokens (ou max_completion_tokens pour certains modèles), top_p, stop, seed, tools, response_format, stream, etc.
+
+        from pprint import pprint
+        pprint([m.model_dump() for m in self.history], width=100, sort_dicts=False)
+
+
+1. Le nom échappé
+
+C’est le nom dont les caractères spéciaux de regex ont été neutralisés par un antislash, pour qu’ils soient cherchés comme du texte ordinaire. C’est ce que fait re.escape (vu plus haut).
+
+problemes latents:
+total_requests does not count for retry with a single api key.
+openai sdk may retry 1 time (self.max_retry), but total_requests count just one requests
+
+
+https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite
+
+failed tasks mbpp: 77
+faied tasks swebench:
+
+
+
+1. sors trois taches avec la commande make task-swebench, entre les appels renomme la tache pour pouvoir itérer sur ces trois taches
+2. lance 10 modeles sur ces trois taches avec la commande make run-swebench
+3. voici la liste des modèles à tester :
+- gemini-3.5-flash-lite
+- gemma-4-31b-it
+- gemma-4-26b-a4b-it
+- baidu/ernie-5.5-flash-preview:free
+- nvidia/nemotron-3.5-super-vl:free
+- openai/gpt-oss-120b
+- qwen/qwen3.8-27
+- particle-ai/particle-1:free
+- recursive/flint-v1.0:free
+- liquid/lfm-3-1.7b:free
+4. a chaque test, si il y a eu un echec analyse les logs dans logs/agent.log, fais un resumé de ce qui n'a pas marché.
+5. supprime les logs puis lance le test suivant.
+6. output les solutions dans une structure de dossiers /solution avec un sous dossier par modele et les solutions outputs de trois tests à l'interieur.
+7. a la racine du dossier solution, documente tous les tests
+
+Campagne
+[ ] 10 modèles ou plus
+[ ] 3 providers ou plus
+[ ] 7 tâches SWE-bench ou plus
+[ ] Même ensemble de tâches pour tous les modèles
+[ ] Justification de sélection des modèles et tâches
+
+Résultats
+[ ] Pass/Fail pour chaque tâche
+[ ] Iterations par tâche
+[ ] Input tokens et output tokens
+[ ] Wall-clock time
+[ ] Latence moyenne par requête
+[ ] Retries, erreurs et disponibilité provider
+[ ] 3 métriques intermédiaires collectées et analysées
+Expériences
+
+[ ] 3 ablations minimum
+[ ] Ablations contrôlées : une variable modifiée à la fois
+[ ] Comparaison baseline / variante
+[ ] Analyse de l'impact sur solve rate, tokens, itérations et temps
+[ ] Analyse statistique et variabilité
+
+Qualité du rapport
+[ ] Analyse des résultats et insights nouveaux
+[ ] Analyse des coûts
+[ ] Visualisations générées à partir des données
+[ ] Conclusions pertinentes et recommandation de modèle
+[ ] Limites et biais du benchmark documentés
+
+Traçabilité
+[ ] Données brutes conservées
+[ ] solution.json disponible pour chaque exécution
+[ ] Token counts du rapport vérifiables contre solution.json
+[ ] task_id vérifiable
+[ ] sandbox_input et sandbox_output renseignés
+[ ] Configuration et instructions reproductibles

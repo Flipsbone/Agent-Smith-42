@@ -11,18 +11,18 @@ dependencies = [
     "dotenv>=0.9.9",
     "fastmcp>=4.1.8",
     "flake8>=7.4.1",
+    "json-schema-to-pydantic>=0.5.0",
     "mypy>=2.4.0",
+    "openai>=3.50.0",
     "pydantic>=2.14.1",
+    "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "sandbox",
-    "tqdm>=4.70.1",
+    "ripgrep-bin>=16.0.0",
 ]
 
 [tool.uv.workspace]
-members = [
-    "sandbox",
-    "student",
-]
+members = ["sandbox", "student"]
 
 [tool.uv.sources]
 sandbox = { workspace = true }
@@ -32,8 +32,19 @@ agent-mbpp = { workspace = true }
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
 [tool.hatch.build.targets.wheel]
 only-include = ["mcp_tools_mbpp.py", "mcp_tools_swebench.py"]
 
 [tool.mypy]
 mypy_path = "sandbox"
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.format]
+indent-style = "space"

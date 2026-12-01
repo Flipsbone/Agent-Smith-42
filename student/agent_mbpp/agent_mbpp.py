@@ -1,163 +1,186 @@
 import logging
-import time
-from pathlib import Path
 
-from sandbox import Sandbox, ExitStatus
+from agent_common import (
+    Agent,
+    AgentConfig,
+    Extractor,
+    LLMClient,
+    MBPPConfig,
+    MBPPTaskInput,
+    MBPPToolOutput,
+    Status,
+)
 
-from agent_mbpp.agent_messages import Answer
-from agent_mbpp.errors.exceptions import LLMClientError, MbppAgentError
-from agent_mbpp.extractor.extractor import Extractor
-from agent_mbpp.llm_client import LLMClient
-from agent_mbpp.models.llm_client_model import Message, Role
-from agent_mbpp.models.solution_output import SolutionOutput
-from agent_mbpp.models.step_metrics import StepMetrics
-from agent_mbpp.models.task_input import MBPPTaskInput
+from agent_mbpp.writer import Writer
+from sandbox import Sandbox
 
 logger = logging.getLogger(__name__)
 
 
-class MBPPAgent:
+class MBPPAgent(Agent[MBPPTaskInput]):
+    benchmark = "mbpp"
+    config_model: type[AgentConfig] = MBPPConfig
 
     def __init__(
             self,
             client: LLMClient,
             extractor: Extractor,
             sandbox: Sandbox,
-            output_file: str
-            ) -> None:
+            output_file: str,
+            config: AgentConfig) -> None:
 
-        self.client: LLMClient = client
-        self.extractor: Extractor = extractor
-        self.sandbox: Sandbox = sandbox
-        self.output_file: str = output_file
+        super().__init__(client, extractor, sandbox, output_file, config)
+        self.stdout: str = ""
+        self.stderr: str = ""
+        self.validated_code: str = ""
+        self.last_code: str = ""
+        self.raw_text: str = ""
+        self.code: str = ""
+        self.status: Status = Status.NEUTRAL
 
-        self.start_time: float = 0
-        self.max_iteration: int = 10
-        self.llm_no_answer = self._create_message(Answer.NoAnswer)
-        self.llm_no_code = self._create_message(Answer.NoCode)
-        self.llm_code_crash = self._create_message(Answer.CodeCrash)
-        self.llm_assert_crash = self._create_message(Answer.AssertCrash)
+    @property
+    def task_id(self) -> str:
+        return str(self.task.task_id)
 
-    def _add_tools_prompt(self) -> str:
-        tools_doc = self.sandbox.get_tools_documentation()
-        return f"{Answer.SystemPrompt.value}\nAvailable tools:\n{tools_doc}\n"
+    def _previous_attempt_context(self) -> str:
+        prev_code = self.validated_code or self.last_code
+        if not prev_code:
+            return ""
 
-    def run(self, task: MBPPTaskInput) -> SolutionOutput:
-        self.start_time = time.time()
-        self.sandbox.restrict_env["test_list"] = task.test_list
-        task_content = (
-            f"task_definition = {task.task_definition}\n"
-            f"function_definition = {task.function_definition}\n"
-            f"test_imports = {task.test_imports}\n"
-            f"test_list = {task.test_list}"
+        return (
+            f"Previous Code:\n{Writer.code_block(prev_code)}\n"
+            f"Previous Error:\n{self.stderr}\n"
         )
-        system = self._create_message(self._add_tools_prompt(), Role.SYSTEM)
-        user = self._create_message(task_content)
-        messages: list[Message] = [system, user]
 
-        for _ in range(self.max_iteration):
-            try:
-                llm_answer = self.client.call_llm(messages)
-            except LLMClientError as e:
-                logger.error(f"Error LLM client : {e}")
-                return self._generate_solution(
-                    task=task,
-                    steps=self.client.steps,
-                    error=str(e),
+    def get_system_prompt(self) -> str:
+        # to upgrade prompt with function get_ressource explain it
+        # also to add prompts and resources URI, all done eand ready to call
+        # in sandbox
+        return Writer.system(self.sandbox.tools).content
+
+    def initialize(self, task: MBPPTaskInput) -> None:
+        self.history = [
+            Writer.system(self.sandbox.tools),
+            Writer.task(task, resources=self.sandbox.ressources),
+        ]
+        self.task = task
+
+    def thought(self) -> None:
+        self.raw_text = ""
+
+        llm_answer = self.client.call_llm(self.history)
+        if llm_answer is None:
+            logger.info("No valid response from LLM.")
+            self.set_status(Status.NO_ANSWER)
+            return
+
+        raw_text = llm_answer.content or ""
+        if not raw_text and llm_answer.reasoning:
+            logger.warning("Empty content, falling back on reasoning.")
+            raw_text = llm_answer.reasoning
+
+        if not raw_text:
+            logger.info("Empty response from LLM.")
+            self.set_status(Status.NO_ANSWER)
+            return
+
+        self.raw_text = raw_text
+
+    def extracting(self) -> None:
+        if self.status != Status.NEUTRAL:
+            return
+
+        raw_extracted_code = self.extractor.extract_code(self.raw_text)
+        logger.info("\n\n=================================\n\n\n")
+        logger.info(f"Extracted code:\n {raw_extracted_code}")
+        logger.info("\n\n=================================\n\n\n")
+
+        if not raw_extracted_code:
+            logger.info("No valid code extracted.")
+            self.set_status(Status.NO_CODE)
+        else:
+            self.code = self.extractor.clean_code(raw_extracted_code)
+
+    def _update_status(self) -> None:
+        rules = {
+            Status.ASSERT_CRASH: MBPPToolOutput.FALSE in self.stdout,
+            Status.FINISHED: self.solution and (
+                self.validated_code or MBPPToolOutput.SUCCESS in self.stdout),
+            Status.FINAL_ANSWER_CRASH: self.validated_code,
+            Status.CRASH: self.stderr,
+            Status.TESTS_PASSED: MBPPToolOutput.SUCCESS in self.stdout,
+            Status.NO_FINAL_ANSWER: True,
+        }
+        for status, condition in rules.items():
+            if condition:
+                if status == Status.TESTS_PASSED:
+                    self.validated_code = self.code
+                elif status != Status.FINISHED:
+                    self.solution = ""
+                self.set_status(status)
+                return
+
+    def acting(self) -> None:
+        if self.status != Status.NEUTRAL:
+            return
+
+        exec_result = self.sandbox.execute(self.code)
+        self.stdout = exec_result.stdout
+        self.stderr = exec_result.stderr
+        self.solution = exec_result.solution
+        self._record_sandbox_step(self.code, self.stdout, self.stderr)
+
+        self._update_status()
+        self.last_code = self.code
+        logger.info(
+            f"Sandbox stdout: {self.stdout!r} | stderr: {self.stderr!r} "
+            f"| status: {self.status.name}")
+
+    def observation(self) -> None:
+        if self.status == Status.FINISHED:
+            return
+
+        prev_code = self.validated_code or self.code
+        assistant_reply = (
+            self.raw_text
+            if self.status != Status.NO_ANSWER
+            else "[Empty response]"
+        )
+        clean_code_msg = Writer.code_block(prev_code) if prev_code else ""
+
+        match self.status:
+            case Status.NO_ANSWER | Status.NO_CODE if self.validated_code:
+                self._update_history(clean_code_msg, Writer.assert_passed())
+
+            case Status.NO_ANSWER:
+                self._update_history(assistant_reply, Writer.no_answer())
+
+            case Status.NO_CODE:
+                msg = Writer.no_code(self._previous_attempt_context())
+                self._record_sandbox_step("", "", msg.content)
+                self._update_history(assistant_reply, msg)
+
+            case Status.FINAL_ANSWER_CRASH:
+                msg = Writer.final_answer_crash(self.stderr)
+                self.stderr = self.stderr or msg.content
+                self._update_history(clean_code_msg, msg)
+
+            case Status.NO_FINAL_ANSWER:
+                msg = Writer.missing_tests(prev_code)
+                self.stderr = msg.content
+                self._update_history(clean_code_msg, msg)
+
+            case Status.CRASH:
+                msg = Writer.code_crash(
+                    code=prev_code, stderr=self.stderr, stdout=self.stdout
                 )
+                self._update_history(clean_code_msg, msg)
 
-            if llm_answer is None or not llm_answer.content:
-                messages.append(self.llm_no_answer)
-                continue
+            case Status.ASSERT_CRASH:
+                msg = Writer.assert_crash(code=prev_code, stdout=self.stdout)
+                self.stderr = self.stdout
+                self._update_history(clean_code_msg, msg)
 
-            code = self.extractor.extract_code(llm_answer.content)
-            if not code:
-                messages.append(self.llm_no_code)
-                continue
-
-            exec_result = self.sandbox.execute(code)
-            if exec_result.status is ExitStatus.CRASH:
-                self.crash_message(
-                    messages, exec_result.stderr, exec_result.stdout)
-                continue
-
-            if self.sandbox.finished is False:
-                if exec_result.stdout:
-                    messages.append(self._create_message(
-                        f"Observation:\n{exec_result.stdout}"))
-                else:
-                    messages.append(self._create_message(Answer.AssertPassed))
-                continue
-
-            return self._generate_solution(
-                task,
-                self.client.steps,
-                self.sandbox.final_code,
-                success=True
-            )
-
-        return self._generate_solution(
-            task=task,
-            steps=self.client.steps,
-            error="Max iterations reached without calling final_answer.",
-        )
-
-    @staticmethod
-    def _create_message(
-        answer: Answer | str,
-        role: Role = Role.USER
-    ) -> Message:
-        if isinstance(answer, Answer):
-            return Message(role=role, content=answer.value)
-        return Message(role=role, content=answer)
-
-    def crash_message(
-            self,
-            messages: list[Message],
-            stderr: str,
-            stdout: str
-    ) -> None:
-        temp_mess = self.llm_code_crash.model_copy()
-        if temp_mess.content is not None:
-            temp_mess.content += stderr
-            temp_mess.content += f"""
-Here is the stdout:
-{stdout}
-"""
-        messages.append(temp_mess)
-
-    def _generate_solution(
-        self,
-        task: MBPPTaskInput,
-        steps: list[StepMetrics],
-        solution: str = "",
-        error: str = "",
-        success: bool = False,
-    ) -> SolutionOutput:
-        return SolutionOutput(
-            task_id=str(task.task_id),
-            benchmark="mbpp",
-            success=success,
-            solution=solution,
-            iterations=len(steps),
-            total_requests=self.client.total_requests,
-            total_input_tokens=sum(s.input_tokens for s in steps),
-            total_output_tokens=sum(s.output_tokens for s in steps),
-            total_time_seconds=round(time.time() - self.start_time, 2),
-            steps=steps,
-            system_prompt=Answer.SystemPrompt.value,
-            error=error or None
-        )
-
-    def save_solution(
-            self,
-            solution: SolutionOutput
-            ) -> None:
-        try:
-            target_file = Path(self.output_file)
-            cache_dir = target_file.parent
-            cache_dir.mkdir(parents=True, exist_ok=True)
-            with open(target_file, 'w', encoding='utf-8') as f:
-                f.write(solution.model_dump_json(indent=4))
-        except (OSError, PermissionError) as error:
-            raise MbppAgentError(f"Configuration failure: {error}")
+            case Status.TESTS_PASSED:
+                msg = Writer.assert_passed()
+                self._update_history(clean_code_msg, msg)

@@ -1,6 +1,6 @@
+import contextlib
 import os
 import resource
-import contextlib
 from typing import Any
 
 from sandbox.errors.exceptions import SandboxTimeoutError
