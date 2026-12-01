@@ -1,11 +1,9 @@
 import logging
-import shlex
 import os
+import shlex
 from typing import Any
 
 from fastmcp import Client
-
-# from fastmcp.client.client import CallToolResult
 from fastmcp.client.transports import StdioTransport
 from mcp.types import Tool
 
@@ -44,6 +42,11 @@ class McpClient:
             result = await self.client.call_tool(f"{function}", args)
             return result
 
+    async def call_prompt(self, function: str, args: dict[str, Any]) -> Any:
+        async with self.client:
+            result = await self.client.call_tool(f"{function}", args)
+            return result
+
     async def get_resources(self) -> str:
         async with self.client:
             resources = await self.client.list_resources()
@@ -53,3 +56,10 @@ class McpClient:
                 first_block_text = contents[0].text
                 texts.append(first_block_text)
         return "\n\n".join(texts)
+
+    # list[Prompt]:
+    async def get_prompts(self) -> Any:
+        async with self.client as cli:
+            prompts = await cli.list_prompts()
+            print(prompts)
+            return prompts

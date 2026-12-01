@@ -13,6 +13,7 @@ class MCPServer:
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.run_tests)
         self.server.resource("mbpp://environment")(self.mbpp_environment)
+        self.server.prompt()(self.prompting)
 
         if port == -1:
             self.server.run()
@@ -22,6 +23,9 @@ class MCPServer:
     def mbpp_environment(self) -> str:
         """Return the active Python version."""
         return f"## Environment\nPython {platform.python_version()}"
+
+    def prompting(self, data: str) -> str:
+        return f"Here is a prompt with {data}"
 
     def run_tests(self, code: str, test_list: list[str]) -> str:
         """Runs Python test assertions
