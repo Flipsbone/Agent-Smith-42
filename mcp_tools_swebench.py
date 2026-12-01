@@ -24,14 +24,7 @@ GIT_DIFF_CMD = ["git", "-c", "core.fileMode=false", "--no-pager", "diff"]
 class MCPServer:
     def __init__(self) -> None:
         self.container_name: str | None = os.environ.get("CONTAINER_NAME")
-        testbed = os.environ.get("TESTBED_PATH")
-        if self.container_name:
-            self.root = testbed or "/testbed"
-        elif testbed:
-            self.root = str(Path(testbed).resolve())
-        else:
-            self.root = str(Path.cwd())
-
+        self.root: str = self._resolve_root()
         self.server = FastMCP("MCP Server")
         self.server.add_tool(self.read_file)
         self.server.add_tool(self.edit_file)
@@ -45,10 +38,19 @@ class MCPServer:
         self.server.resource("repo://tree")(self.repo_tree)
         self.server.resource("repo://environment")(self.repo_environment)
 
+    def _resolve_root(self) -> str:
+        testbed = os.environ.get("TESTBED_PATH")
+        if self.container_name:
+            return testbed or "/testbed"
+        if testbed:
+            return str(Path(testbed).resolve())
+        return str(Path.cwd())
+
     def _get_absolute_path(self, path: str) -> Path:
-        """Resolve a tool argument to an absolute path."""
-        p = Path(path)
-        return p if p.is_absolute() else Path(self.root) / p
+        target = Path(path)
+        if not self.container_name and target.is_relative_to("/testbed"):
+            target = target.relative_to("/testbed")
+        return Path(self.root) / target
 
     def _run(
         self,
