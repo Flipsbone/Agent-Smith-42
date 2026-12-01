@@ -56,6 +56,8 @@ class Sandbox:
             self.callable_prompts = transformator.get_callable_prompts()
             self.callable_tools = transformator.get_callable_tools()
             self.ressources = await transformator.get_clean_ressources()
+            print(self.ressources)
+            exit()
 
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
