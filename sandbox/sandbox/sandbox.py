@@ -169,7 +169,6 @@ class Sandbox:
 
         while True:
             try:
-                self._restore_protected_names()
                 line = input("... " if lines else "sandbox>>> ")
                 if not lines and line == "exit":
                     raise SystemExit
