@@ -25,14 +25,16 @@ from sandbox import (
 )
 
 
-def create_sandbox(mcp_script: str) -> Sandbox:
+def create_sandbox(
+        mcp_script: str,
+        mcp_env: dict[str, str] | None = None) -> Sandbox:
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     config = SandboxConfigManager(
         "../sandbox_template.json"
     ).get_config()
     sandbox = Sandbox(config)
-    transport = TransportData(TransportType.STDIO, mcp_script)
+    transport = TransportData(TransportType.STDIO, mcp_script, mcp_env)
     loop.run_until_complete(sandbox.setup(transport))
     return sandbox
 
@@ -72,7 +74,9 @@ def run_agent(
                 mcp_tools_path=mcp_path,
                 repo=task.repo,
             ) as docker:
-                sandbox = create_sandbox(shlex.join(docker.get_mcp_command()))
+                sandbox = create_sandbox(
+                    shlex.join(docker.get_mcp_command()),
+                    mcp_env=docker.get_mcp_env())
                 agent = agent_cls(
                     client=client,
                     extractor=Extractor(),

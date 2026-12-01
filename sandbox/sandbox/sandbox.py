@@ -22,7 +22,7 @@ from sandbox.models.execution_types import (
     TransportData,
 )
 from sandbox.models.sandbox_config import EnvironmentConfig
-from sandbox.transformator import Transformator
+from sandbox.transformator import DataMCP, Transformator
 
 
 class Sandbox:
@@ -41,11 +41,22 @@ class Sandbox:
         self.transport = transport
         if transport:
             self.mcp_client = McpClient(transport)
-            self.raw_tools = await self.mcp_client.get_tools()
-            self.clean_tools = Transformator(self.raw_tools).get_clean_tools()
-            self.callable_tools = [
-                tool.model_dump() for tool in self.raw_tools
-            ]
+
+            raw_data = DataMCP(
+                self.mcp_client.client,
+                await self.mcp_client.list_prompts(),
+                await self.mcp_client.list_resources(),
+                await self.mcp_client.list_tools()
+            )
+
+            transformator = Transformator(raw_data)
+
+            self.tools = transformator.get_clean_tools()
+            self.prompts = transformator.get_clean_prompts()
+            self.callable_prompts = transformator.get_callable_prompts()
+            self.callable_tools = transformator.get_callable_tools()
+            self.ressources = await transformator.get_clean_ressources()
+
         self.restrict_env: dict[str, object] = self._create_restricted_env()
         self.secure_env: dict[str, object] = self.restrict_env.copy()
 
@@ -70,7 +81,16 @@ class Sandbox:
             env[dunder] = dunder
         if self.transport:
             self._register_tools(env)
+            self._register_prompts(env)
+            self.register_ressource(env)
         return env
+
+    def register_ressource(self, env: dict[str, object]) -> None:
+        def sync_ressource(uri: str) -> Any:
+            result = self._run_async(self.mcp_client.call_ressource(uri))
+            return result[0].text
+        env["get_ressource"] = sync_ressource
+# to tell the LLM it can calls the get ressource function with the correct URI
 
     def _register_tools(
         self, env: dict[str, object]
@@ -84,14 +104,35 @@ class Sandbox:
             zipped = list(zip(param, args))
             assigned = dict(zipped)
             assigned.update(kwargs)
-            loop = asyncio.get_event_loop()
-            remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
-            output = loop.run_until_complete(
+            result = self._run_async(
                 self.mcp_client.call_tool(tool["name"], assigned)
-            ).data
-            signal.setitimer(signal.ITIMER_REAL, remaining, interval)
-            return output
+            )
+            return result.data
         env[tool["name"]] = sync_function
+
+    def _run_async(self, coro: Any) -> Any:
+        loop = asyncio.get_event_loop()
+        remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
+        output = loop.run_until_complete(coro)
+        signal.setitimer(signal.ITIMER_REAL, remaining, interval)
+        return output
+
+    def _register_prompts(self, env: dict[str, object]) -> None:
+        for prompt in self.callable_prompts:
+            self._add_prompt(env, prompt)
+
+    def _add_prompt(self, env: dict[str, object], prompt: dict) -> None:
+        def sync_prompt(*args: Any, **kwargs: Any) -> Any:
+            param = [x["name"] for x in prompt["arguments"]]
+            zipped = list(zip(param, args))
+            assigned = dict(zipped)
+            assigned.update(kwargs)
+            result = self._run_async(
+                self.mcp_client.call_prompt(prompt["name"], assigned)
+            )
+            messages = [mess.content.text for mess in result.messages]
+            return "\n".join(messages)
+        env[prompt["name"]] = sync_prompt
 
     def _secure_importer(
         self,

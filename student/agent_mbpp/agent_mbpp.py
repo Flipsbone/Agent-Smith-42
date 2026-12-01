@@ -53,12 +53,15 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         )
 
     def get_system_prompt(self) -> str:
-        return Writer.system(self.sandbox.clean_tools).content
+        # to upgrade prompt with function get_ressource explain it
+        # also to add prompts and resources URI, all done eand ready to call
+        # in sandbox
+        return Writer.system(self.sandbox.tools).content
 
     def initialize(self, task: MBPPTaskInput) -> None:
         self.history = [
-            Writer.system(self.sandbox.clean_tools),
-            Writer.task(task),
+            Writer.system(self.sandbox.tools),
+            Writer.task(task, resources=self.sandbox.ressources),
         ]
         self.task = task
 
@@ -154,6 +157,7 @@ class MBPPAgent(Agent[MBPPTaskInput]):
 
             case Status.NO_CODE:
                 msg = Writer.no_code(self._previous_attempt_context())
+                self._record_sandbox_step("", "", msg.content)
                 self._update_history(assistant_reply, msg)
 
             case Status.FINAL_ANSWER_CRASH:

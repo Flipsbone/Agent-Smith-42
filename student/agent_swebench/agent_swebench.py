@@ -1,5 +1,6 @@
 import logging
 import time
+
 from agent_common import (
     Agent,
     AgentConfig,
@@ -11,6 +12,7 @@ from agent_common import (
     SWEBenchConfig,
     SWEBenchTaskInput,
 )
+
 from agent_swebench.writer import Writer
 from sandbox import Sandbox
 
@@ -46,12 +48,12 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
         self.history[:] = self.history[:2] + self.history[2:][-30:]
 
     def get_system_prompt(self) -> str:
-        return Writer.system(self.sandbox.clean_tools).content
+        return Writer.system(self.sandbox.tools).content
 
     def initialize(self, task: SWEBenchTaskInput) -> None:
         self.history = [
-            Writer.system(self.sandbox.clean_tools),
-            Writer.task(task),
+            Writer.system(self.sandbox.tools),
+            Writer.task(task, resources=self.sandbox.ressources),
         ]
         self.task: SWEBenchTaskInput = task
         self.start_time: float = time.time()
@@ -120,7 +122,9 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
                 self._update_history('', Writer.no_answer())
 
             case Status.NO_CODE:
-                self._update_history(self.raw_text, Writer.no_code())
+                msg = Writer.no_code()
+                self._record_sandbox_step("", "", msg.content)
+                self._update_history(self.raw_text, msg)
 
             case Status.NO_OUTPUT:
                 self._update_history(self.code, Writer.no_output())
