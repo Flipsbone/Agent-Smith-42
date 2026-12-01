@@ -48,12 +48,12 @@ class SWEBenchAgent(Agent[SWEBenchTaskInput]):
         self.history[:] = self.history[:2] + self.history[2:][-30:]
 
     def get_system_prompt(self) -> str:
-        return Writer.system(self.sandbox.clean_tools).content
+        return Writer.system(self.sandbox.tools).content
 
     def initialize(self, task: SWEBenchTaskInput) -> None:
         self.history = [
-            Writer.system(self.sandbox.clean_tools),
-            Writer.task(task, resources=self.sandbox.resources),
+            Writer.system(self.sandbox.tools),
+            Writer.task(task, resources=self.sandbox.ressources),
         ]
         self.task: SWEBenchTaskInput = task
         self.start_time: float = time.time()
