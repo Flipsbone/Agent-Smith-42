@@ -25,6 +25,7 @@ class MCPServer:
         return f"## Environment\nPython {platform.python_version()}"
 
     def prompting(self, data: str) -> str:
+        """Here is a docstring for a prompt function"""
         return f"Here is a prompt with {data}"
 
     def run_tests(self, code: str, test_list: list[str]) -> str:

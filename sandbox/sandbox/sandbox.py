@@ -12,7 +12,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO, Any
 
-from mcp.types import Tool, Prompt
+from mcp.types import Prompt, Tool
 
 from sandbox.errors.exceptions import SandboxTimeoutError
 from sandbox.mcp_client import McpClient
@@ -22,7 +22,7 @@ from sandbox.models.execution_types import (
     TransportData,
 )
 from sandbox.models.sandbox_config import EnvironmentConfig
-from sandbox.transformator import Transformator
+from sandbox.transformator import DataMCP, Transformator
 
 
 class Sandbox:
@@ -31,12 +31,8 @@ class Sandbox:
         self.finished: bool = False
         self.tools_docs: dict[str, str] = {}
         self.raw_tools: list[Tool] = []
-        self.raw_prompts: list[Prompt] = []
         self.transport: TransportData | None = None
         self.solution: str = ""
-        self.resources: str = ""
-        self.clean_tools: str = ""
-        self.clean_prompts: str = ""
 
     async def setup(
         self,
@@ -45,16 +41,21 @@ class Sandbox:
         self.transport = transport
         if transport:
             self.mcp_client = McpClient(transport)
-            await self.mcp_client.get_prompts()
-            self.raw_tools = await self.mcp_client.get_tools()
-            self.resources = await self.mcp_client.get_resources()
-            self.raw_prompts = await self.mcp_client.get_prompts()
-            transformator = Transformator(self.raw_tools, self.raw_prompts)
-            self.clean_tools = transformator.get_clean_tools()
-            self.clean_prompts = transformator.get_clean_prompts()
-            self.callable_tools = [
-                tool.model_dump() for tool in self.raw_tools
-            ]
+
+            raw_data = DataMCP(
+                self.mcp_client.client,
+                await self.mcp_client.list_prompts(),
+                await self.mcp_client.list_resources(),
+                await self.mcp_client.list_tools()
+            )
+
+            transformator = Transformator(raw_data)
+
+            self.tools = transformator.get_clean_tools()
+            self.prompts = transformator.get_clean_prompts()
+            self.ressources = await transformator.get_clean_ressources()
+            self.callable_tools = transformator.get_callable_tools()``
+
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
     def _create_restricted_env(self) -> dict[str, object]:
@@ -78,8 +79,10 @@ class Sandbox:
             env[dunder] = dunder
         if self.transport:
             self._register_tools(env)
-            self._register_prompts(env)
+            # self._register_prompts(env)
         return env
+
+# to do all for prompts and ressources
 
     def _register_tools(
         self, env: dict[str, object]
@@ -106,17 +109,18 @@ class Sandbox:
         signal.setitimer(signal.ITIMER_REAL, remaining, interval)
         return output
 
-    def _register_prompts(self, env: dict[str, object]) -> None:
-        for prompt in self.raw_prompts:
-            self._add_prompt(env, prompt)
+# balt: will do properly
+    # def _register_prompts(self, env: dict[str, object]) -> None:
+        # for prompt in self.raw_prompts:
+            # self._add_prompt(env, prompt)
 
 # balt: will do properly
-    def _add_prompt(self, env: dict[str, object], prompt: Prompt) -> None:
-        def sync_prompt(**kwargs: Any) -> Any:
-            return self._run_async(
-                self.mcp_client.call_prompt(prompt.name, kwargs)
-            )
-        env[prompt.name] = sync_prompt
+    # def _add_prompt(self, env: dict[str, object], prompt: Prompt) -> None:
+        # def sync_prompt(**kwargs: Any) -> Any:
+        #     return self._run_async(
+        #         self.mcp_client.call_prompt(prompt.name, kwargs)
+        #     )
+        # env[prompt.name] = sync_prompt
 
     def _secure_importer(
         self,
