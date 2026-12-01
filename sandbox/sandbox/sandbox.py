@@ -47,6 +47,7 @@ class Sandbox:
                 tool.model_dump() for tool in self.raw_tools
             ]
         self.restrict_env: dict[str, object] = self._create_restricted_env()
+        self.secure_env: dict[str, object] = self.restrict_env.copy()
 
     def _create_restricted_env(self) -> dict[str, object]:
         policy = self.env_config.ast_policy
@@ -158,11 +159,17 @@ class Sandbox:
     def _final_answer(self, final_code: str) -> None:
         self.solution = final_code
 
-    def interactive(self) -> None:
+    def _restore_protected_names(self) -> None:
+        for name, original_value in self.secure_env.items():
+            if self.restrict_env.get(name) is not original_value:
+                self.restrict_env[name] = original_value
 
+    def interactive(self) -> None:
         lines: list[str] = []
+
         while True:
             try:
+                self._restore_protected_names()
                 line = input("... " if lines else "sandbox>>> ")
                 if not lines and line == "exit":
                     raise SystemExit
@@ -200,6 +207,7 @@ class Sandbox:
 
         with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
             try:
+                self._restore_protected_names()
                 self._verify_code_security(code)
                 signal.setitimer(signal.ITIMER_REAL, timeout)
 
