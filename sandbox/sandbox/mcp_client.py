@@ -31,11 +31,6 @@ class McpClient:
         else:
             self.client = Client(transport.data)
 
-    async def call_tool(self, function: str, args: dict[str, Any]) -> Any:
-        async with self.client:
-            result = await self.client.call_tool(f"{function}", args)
-            return result
-
     async def list_tools(self) -> list[Tool]:
         async with self.client:
             tools: list[Tool] = await self.client.list_tools()
@@ -51,7 +46,17 @@ class McpClient:
             prompts = await cli.list_prompts()
             return prompts
 
+    async def call_ressource(self, uri: str) -> Any:
+        async with self.client:
+            result = await self.client.read_resource(uri)
+            return result
+
     async def call_prompt(self, function: str, args: dict[str, Any]) -> Any:
         async with self.client:
             result = await self.client.get_prompt(f"{function}", args)
+            return result
+
+    async def call_tool(self, function: str, args: dict[str, Any]) -> Any:
+        async with self.client:
+            result = await self.client.call_tool(f"{function}", args)
             return result

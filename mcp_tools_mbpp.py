@@ -22,7 +22,7 @@ class MCPServer:
 
     def mbpp_environment(self) -> str:
         """Return the active Python version."""
-        return f"## Environment\nPython {platform.python_version()}"
+        return f"## Environment: Python {platform.python_version()}"
 
     def prompting(self, data: str) -> str:
         """Here is a docstring for a prompt function"""

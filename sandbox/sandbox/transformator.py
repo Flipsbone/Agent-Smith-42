@@ -38,8 +38,10 @@ class Transformator:
                 contents = await self.raw_data.client.read_resource(
                     ressource.uri
                 )
-                first_block_text = contents[0].text
-                texts.append(first_block_text)
+                texts.append(
+                    f"Ressource URI={ressource.uri},"
+                    f" Content={contents[0].text}"
+                )
         return "\n\n".join(texts)
 
     def get_clean_tools(self) -> str:

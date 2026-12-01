@@ -56,8 +56,6 @@ class Sandbox:
             self.callable_prompts = transformator.get_callable_prompts()
             self.callable_tools = transformator.get_callable_tools()
             self.ressources = await transformator.get_clean_ressources()
-            print(self.ressources)
-            exit()
 
         self.restrict_env: dict[str, object] = self._create_restricted_env()
 
@@ -83,10 +81,15 @@ class Sandbox:
         if self.transport:
             self._register_tools(env)
             self._register_prompts(env)
-            # self._register_ressources(env)
+            self.register_ressource(env)
         return env
 
-# to do all for prompts and ressources
+    def register_ressource(self, env: dict[str, object]) -> None:
+        def sync_ressource(uri: str) -> Any:
+            result = self._run_async(self.mcp_client.call_ressource(uri))
+            return result[0].text
+        env["get_ressource"] = sync_ressource
+# to tell the LLM it can calls the get ressource function with the correct URI
 
     def _register_tools(
         self, env: dict[str, object]

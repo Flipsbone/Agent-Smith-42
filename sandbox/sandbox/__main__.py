@@ -10,7 +10,7 @@ from sandbox.sandbox_config_parser import SandboxConfigManager
 
 
 def main() -> None:
-    # try:
+    try:
         parser = argparse.ArgumentParser()
         parser.add_argument(
             "sandbox_config_file",
@@ -53,7 +53,7 @@ def main() -> None:
             sandbox = Sandbox(sandbox_config)
             sandbox.restrict_env = sandbox._create_restricted_env()
             sandbox.interactive()
-    # except MCPError as e:
-    #     print(f"[SERVER ERROR] {e}")
-    # except (SandboxConfigError, Exception) as e:
-    #     print(f"[ERROR]: {e}")
+    except MCPError as e:
+        print(f"[SERVER ERROR] {e}")
+    except (SandboxConfigError, Exception) as e:
+        print(f"[ERROR]: {e}")
