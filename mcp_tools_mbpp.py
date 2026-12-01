@@ -85,7 +85,6 @@ if __name__ == "__main__":
                 print("What are you trying to do")
                 sys.exit()
             MCPServer(args.port)
-    except KeyboardInterrupt:
-        print("[INFO]: KeyboardInterrupt")
+
     except BaseException as e:
         print(f"[ERROR]: {e}")

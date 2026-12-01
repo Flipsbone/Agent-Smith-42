@@ -11,7 +11,7 @@ URL := <URL>
 
 # --------------------------------- Mandatory ---------------------------------
 
-install: Makefile
+install: Makefile moulinette
 	uv sync
 	mkdir -p cache
 
@@ -106,6 +106,7 @@ moulinette/.installed: archives/moulinette.zip archives/patch_moulinette.py
 	@unzip -qo archives/moulinette.zip
 	@uv run --no-project python archives/patch_moulinette.py
 	@touch $@
+	@cd moulinette && uv sync
 
 tasks: moulinette-task-mbpp moulinette-task-swebench
 

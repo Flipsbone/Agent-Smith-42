@@ -400,9 +400,7 @@ def main() -> None:
 
     try:
         MCPServer().run(args.port)
-    except KeyboardInterrupt:
-        print("[INFO]: KeyboardInterrupt", file=sys.stderr)
-    except Exception as e:
+    except BaseException as e:
         print(f"[ERROR]: {e}", file=sys.stderr)
         sys.exit(1)
 
