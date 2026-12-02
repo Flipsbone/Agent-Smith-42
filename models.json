@@ -1,0 +1,11 @@
+{
+  "providers": {
+    "Google": "https://generativelanguage.googleapis.com/v1beta/openai"
+  },
+  "models": [
+    {
+      "name": "gemma-4-26b-a4b-it",
+      "provider": "Google"
+    }
+  ]
+}
