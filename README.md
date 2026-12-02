@@ -1,14 +1,7 @@
 *This project has been created as part of the 42 curriculum by advacher, bcondemi, flauweri.*
-
-# Agent Smith
-
-Autonomous Code Agent framework built from scratch in Python 3.10 to solve algorithmic problems (**MBPP**) and real-world repository bugs (**SWE-bench**).
-
----
-
 ## Description
 
-**Agent Smith** implements a code-based tool-calling agent without external orchestration frameworks. Instead of emitting JSON tool calls, the LLM writes executable Python code at each turn. The code runs inside a restricted sandbox, calls external tools over the **Model Context Protocol (MCP)**, and returns execution outputs to the model until a verified solution is submitted.
+**Agent Smith** implements a code-based tool-calling agent without external orchestration frameworks. It solves algorithmic problems (**MBPP**) and real-world repository bugs (**SWE-bench**). The code runs inside a restricted sandbox, calls external tools over the **Model Context Protocol (MCP)**, and returns execution outputs to the model until a verified solution is submitted.
 
 ### Repository Structure
 
@@ -181,12 +174,9 @@ flowchart LR
 ### Analysis & Iteration Insights
 
 - **Token Budget Control**: `LLMClient` caps per-step `max_tokens` against remaining cumulative `output_token_limit` and sets minimal/low reasoning effort on OpenRouter and Google models so reasoning tokens do not exhaust output quotas.
-- **SWE-bench Failure Analysis**: Across a 10-task `quickstart-swebench` evaluation batch (`archives/improvement.md`), 7/10 runs succeeded and 3 failed (`pydata__xarray-4629`, `django__django-11433`, `django__django-10999`). Inspecting `logs/agent.log` identified three failure patterns:
-  1. Overwriting tool functions in the persistent namespace (`get_patch := get_patch()`).
-  2. Repeated file reads exceeding the 300,000 input token budget.
-  3. Modifying test assertions instead of production code.
-- **Applied Fixes**: System prompts in `student/agent_swebench/writer.py` were updated to forbid assigning to tool names (enforcing `patch_text := get_patch()`), inject repository layout/Python environment upfront via MCP resources, and stop redundant tool calls.
-
+- //////////////////////////////////////////////////////////////////////////////////////////////
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!    ECRIRE ICI     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 ---
 
 ## Project Management
@@ -219,9 +209,9 @@ flowchart LR
 
 - [Model Context Protocol (MCP) Specification](https://modelcontextprotocol.io/)
 - [FastMCP Documentation](https://gofastmcp.com/)
-- [SWE-bench Benchmark](https://www.swebench.com/) & [MBPP Dataset](https://github.com/google-research/google-research/tree/master/mbpp)
-- [Pydantic v2 Documentation](https://docs.pydantic.dev/) & [uv Documentation](https://docs.astral.sh/uv/)
-- [Conventional Commits](https://www.conventionalcommits.org/)
+- [SWE-bench Benchmark](https://www.swebench.com/) & [MBPP Dataset](https://github.com/google-research/google-research/tree/master/mbpp)  
+- [Sandbox](https://youtu.be/sL_syMmRkoU?si=GwYPiu2SpdAcXnDL)
+
 
 ### AI Usage
 
