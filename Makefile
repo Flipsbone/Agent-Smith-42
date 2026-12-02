@@ -13,7 +13,7 @@ URL := <URL>
 
 install: Makefile moulinette
 	uv sync
-	mkdir -p cache
+	@mkdir -p cache
 
 clean:
 	@find . -type d -name ".mypy_cache" -exec rm -rf {} +
@@ -30,16 +30,16 @@ clean:
 	@uv clean
 
 lint:
-	cd student && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
-	cd sandbox && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
-	uv run -m flake8 mcp_tools_mbpp.py ; uv run -m mypy $(LINT_FLAG) mcp_tools_mbpp.py
-	uv run -m flake8 mcp_tools_swebench.py ; uv run -m mypy $(LINT_FLAG) mcp_tools_swebench.py
+	@cd student && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
+	@cd sandbox && (uv run -m flake8 . ; uv run -m mypy $(LINT_FLAG) .)
+	@uv run -m flake8 mcp_tools_mbpp.py ; uv run -m mypy $(LINT_FLAG) mcp_tools_mbpp.py
+	@uv run -m flake8 mcp_tools_swebench.py ; uv run -m mypy $(LINT_FLAG) mcp_tools_swebench.py
 
 lint-strict:
-	cd student && (uv run -m flake8 . ; uv run -m mypy --strict .)
-	cd sandbox && (uv run -m flake8 . ; uv run -m mypy --strict .)
-	uv run -m flake8 mcp_tools_mbpp.py ; uv run -m mypy --strict mcp_tools_mbpp.py
-	uv run -m flake8 mcp_tools_swebench.py ; uv run -m mypy --strict mcp_tools_swebench.py
+	@cd student && (uv run -m flake8 . ; uv run -m mypy --strict .)
+	@cd sandbox && (uv run -m flake8 . ; uv run -m mypy --strict .)
+	@uv run -m flake8 mcp_tools_mbpp.py ; uv run -m mypy --strict mcp_tools_mbpp.py
+	@uv run -m flake8 mcp_tools_swebench.py ; uv run -m mypy --strict mcp_tools_swebench.py
 
 help:
 	@echo "Available commands:"
@@ -108,6 +108,6 @@ moulinette/.installed: archives/moulinette.zip archives/patch_moulinette.py
 	@touch $@
 	@cd moulinette && uv sync
 
-tasks: moulinette-task-mbpp moulinette-task-swebench
+tasks: task-mbpp task-swebench
 
 .PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette-mbpp moulinette-validate-mbpp clean lint lint-strict help

@@ -208,19 +208,24 @@ faied tasks swebench:
 
 
 
-1. sors trois taches avec la commande make task-swebench, entre les appels renomme la tache pour pouvoir itérer sur ces trois taches
-2. lance 10 modeles sur ces trois taches avec la commande make run-swebench
+1. sors 7 taches avec la commande make task-swebench, entre les appels renomme la tache pour pouvoir itérer sur ces 7 taches: make task_swebench
+2. lance 10 modeles sur ces trois taches avec la commande :
+cd student && uv run python -m agent_swebench --task-file TASK --output SOLUTION
+
 3. voici la liste des modèles à tester :
 - gemini-3.5-flash-lite
 - gemma-4-31b-it
 - gemma-4-26b-a4b-it
-- baidu/ernie-5.5-flash-preview:free
-- nvidia/nemotron-3.5-super-vl:free
+
 - openai/gpt-oss-120b
 - qwen/qwen3.8-27
+- baidu/ernie-5.5-flash-preview:free
+
+- nvidia/nemotron-3.5-super-vl:free 
 - particle-ai/particle-1:free
 - recursive/flint-v1.0:free
 - liquid/lfm-3-1.7b:free
+
 4. a chaque test, si il y a eu un echec analyse les logs dans logs/agent.log, fais un resumé de ce qui n'a pas marché.
 5. supprime les logs puis lance le test suivant.
 6. output les solutions dans une structure de dossiers /solution avec un sous dossier par modele et les solutions outputs de trois tests à l'interieur.
@@ -263,3 +268,12 @@ Traçabilité
 [ ] task_id vérifiable
 [ ] sandbox_input et sandbox_output renseignés
 [ ] Configuration et instructions reproductibles
+
+    {
+      "name": "gemini-3.5-flash-lite",
+      "provider": "Google"
+    },
+    {
+      "name": "gemma-4-31b-it",
+      "provider": "Google"
+    },

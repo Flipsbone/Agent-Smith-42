@@ -1,7 +1,8 @@
 {
     "max_iterations": 10,
     "max_tokens": 1000,
-    "output_token_limit": 1500,
+    "max_output_tokens": 1500,
+    "max_input_tokens": 6000,
     "timeout": 120,
     "temperature": 0.0,
     "max_retries": 3

@@ -1,15 +1,17 @@
-OPENAI = "https://api.openai.com/v1"
-ANTHROPIC = "https://api.anthropic.com/v1"
-GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai"
-OPENROUTER = "https://openrouter.ai/api/v1"
-GROQ = "https://api.groq.com/openai/v1"
-MISTRAL = "https://api.mistral.ai/v1"
-DEEPSEEK = "https://api.deepseek.com"
-TOGETHER = "https://api.together.xyz/v1"
-CEREBRAS = "https://api.cerebras.ai/v1"
-FIREWORKS = "https://api.fireworks.ai/inference/v1"
+from typing import Final
 
-KEY_FORMAT = {
+OPENAI: Final = "https://api.openai.com/v1"
+ANTHROPIC: Final = "https://api.anthropic.com/v1"
+GOOGLE: Final = "https://generativelanguage.googleapis.com/v1beta/openai"
+OPENROUTER: Final = "https://openrouter.ai/api/v1"
+GROQ: Final = "https://api.groq.com/openai/v1"
+MISTRAL: Final = "https://api.mistral.ai/v1"
+DEEPSEEK: Final = "https://api.deepseek.com"
+TOGETHER: Final = "https://api.together.xyz/v1"
+CEREBRAS: Final = "https://api.cerebras.ai/v1"
+FIREWORKS: Final = "https://api.fireworks.ai/inference/v1"
+
+KEY_FORMAT: Final = {
     OPENAI: "OPENAI_API_KEY",
     ANTHROPIC: "ANTHROPIC_API_KEY",
     GOOGLE: "GOOGLE_API_KEY",
@@ -22,7 +24,7 @@ KEY_FORMAT = {
     FIREWORKS: "FIREWORKS_API_KEY",
 }
 
-MODELS_PER_PROVIDER = {
+MODELS_PER_PROVIDER: Final = {
     GOOGLE: [
         "gemini-3.6-flash",
         "gemini-3.5-flash-lite",
