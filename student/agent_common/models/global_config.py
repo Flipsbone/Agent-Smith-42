@@ -6,7 +6,11 @@ class AgentConfig(BaseModel, ABC):
     model_config = ConfigDict(extra="forbid")
 
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
-    max_retries: int = Field(default=3, ge=1, le=10)
+    max_iterations: int = 3
+    max_tokens: int = 1000
+    max_input_tokens: int = 6000
+    max_output_tokens: int = 1500
+    timeout: int = 120
 
 
 class MBPPConfig(AgentConfig):

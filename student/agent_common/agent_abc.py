@@ -31,7 +31,6 @@ class Agent(ABC, Generic[TaskInputT]):
     benchmark: str
     config_model: type[AgentConfig]
     config: AgentConfig
-    max_iterations: int
 
     # Runtime state
     history: list[Message]
@@ -53,8 +52,7 @@ class Agent(ABC, Generic[TaskInputT]):
         self.extractor = extractor
         self.sandbox = sandbox
         self.output_file = output_file
-        self.config = config
-        self.max_iterations = config.max_iterations
+        self.config: AgentConfig = config
 
     @property
     @abstractmethod
@@ -143,7 +141,7 @@ class Agent(ABC, Generic[TaskInputT]):
         self.initialize(task)
 
         try:
-            for _ in range(self.max_iterations):
+            for _ in range(self.config.max_iterations):
                 self.set_status(Status.NEUTRAL)
 
                 self.thought()

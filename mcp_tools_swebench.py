@@ -350,7 +350,7 @@ class MCPServer:
         This is the required entry point for running tests; do not use
         ``run_command`` to launch the test suite or substitute another test
         command. Use this tool whenever you need to verify the current patch.
-        YOU MUST NOT CALL run_tests AND final_answer AT THE SAME TIME.
+        You must not call run_tests AND final_answer at the same time.
 
         Returns:
             Exit code, stdout and stderr (only end of long outputs is kept).
@@ -363,8 +363,8 @@ class MCPServer:
             return f"RunTestsError: {e}"
         if proc.returncode == 0:
             return (
-                f"Exit code: {proc.returncode}"
-                f"You can call final_answer with the patch in it."
+                f"Exit code: {proc.returncode}\n"
+                f"You can now call final_answer with the patch in it."
             )
         return (
             f"Exit code: {proc.returncode}\n\n"

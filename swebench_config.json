@@ -1,6 +1,5 @@
 {
     "temperature": 0.0,
-    "max_retries": 3,
     "max_iterations": 30,
     "max_tokens": 5000,
     "max_output_tokens": 10000,
