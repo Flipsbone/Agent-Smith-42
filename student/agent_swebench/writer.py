@@ -142,9 +142,9 @@ class Writer:
             "each call in its own print(...) so its result is visible. "
             "Continue, or call the exposed get_patch() tool to retrieve the "
             "patch from Docker and store its result with "
-            "print(patch_text := get_patch()), then call "
-            "print(final_answer(patch_text)) if the fix is verified. Never "
-            "assign to or define a tool name."
+            "```python\nprint(patch_text := get_patch())```, then call "
+            "```python\nprint(final_answer(patch_text))```"
+            " if the fix is verified."
         )
 
     @staticmethod
