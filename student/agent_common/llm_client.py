@@ -29,22 +29,24 @@ class LLMClient:
         self,
         model: str,
         url: str,
-        max_tokens: int = 1500,
-        output_token_limit: int = 1000,
-        max_retries: int = 3,
-        temperature: float = 0.0,
-        timeout: tuple[int, int] = (5, 60),
+        max_tokens: int,
+        max_input_tokens: int,
+        max_output_tokens: int,
+        temperature: float,
+        timeout: int,
     ) -> None:
         dotenv.load_dotenv()
 
         self.model: str = model
         self.base_url: str = url.rstrip("/")
         self.url: str = self.base_url + "/chat/completions"
-        self.max_retries: int = max_retries
+
         self.max_tokens: int = max_tokens
-        self.output_token_limit: int = output_token_limit
+        self.max_input_tokens: int = max_input_tokens
+        self.max_output_tokens: int = max_output_tokens
+
         self.temperature: float = temperature
-        self.timeout: tuple[int, int] = timeout
+        self.timeout: int = timeout
 
         self.total_requests: int = 0
         self.retries: int = 0
@@ -55,6 +57,7 @@ class LLMClient:
         self.api_key_iterator: Iterator[str] = iter(
             self._list_api_keys(self._find_key_format(url)))
         self._get_next_api_key()
+        self.start_time: float = time.time()
 
     @staticmethod
     def _extract_error(response: Response) -> str:
@@ -115,26 +118,25 @@ class LLMClient:
 
     def _remaining_output_budget(self) -> int:
         used = sum(step.output_tokens for step in self.steps)
-        remaining = self.output_token_limit - used
+        remaining = self.max_output_tokens - used
         if remaining < 42:
             raise LLMClientError(
                 "Output token budget exhausted "
-                f"({used}/{self.output_token_limit})."
+                f"({used}/{self.max_output_tokens})."
             )
         return min(self.max_tokens, remaining)
 
-    def _sync_token_limits(self) -> None:
-        self.payload.max_tokens = self._remaining_output_budget()
-
     def _build_request(self, messages: list[Message]) -> dict[str, Any]:
         self.payload.messages = messages
-        self._sync_token_limits()
+        self.payload.max_tokens = self._remaining_output_budget()
         payload = self.payload.model_dump(mode="json", exclude_none=True)
         logger.debug("LLM payload:\n%s", json.dumps(payload, indent=4))
 
-        return {"url": self.url, "json": payload, "timeout": self.timeout}
+        return {"url": self.url, "json": payload, "timeout": (5, 60)}
 
     def _save_step(self, response: LLMResponse, elapsed_ms: float) -> None:
+        self._check_limits()
+
         raw_output = ""
         if response.choices:
             msg = response.choices[0].message
@@ -201,7 +203,7 @@ class LLMClient:
                 case ActionOnError.RETRY:
                     self.retries += 1
                     key_failures += 1
-                    if key_failures >= self.max_retries:
+                    if key_failures >= 3:
                         logger.warning("Max retries on this key -> switch key")
                         self._get_next_api_key()
                         key_failures = 0
@@ -223,6 +225,15 @@ class LLMClient:
                 msg = error["msg"]
                 logger.warning(f"Invalid API response format: {field}: {msg}")
             return None
+
+    def _check_limits(self) -> None:
+        elapsed_time = (time.time() - self.start_time)
+        total_input_tokens = sum(step.input_tokens for step in self.steps)
+
+        if elapsed_time > self.timeout:
+            raise LLMClientError("Timeout exhausted.")
+        if total_input_tokens > self.max_input_tokens:
+            raise LLMClientError("input tokens budget exceeded.")
 
     def call_llm(self, messages: list[Message]) -> Message | None:
         start = time.time()

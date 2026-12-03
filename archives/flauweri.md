@@ -268,3 +268,12 @@ Traçabilité
 [ ] task_id vérifiable
 [ ] sandbox_input et sandbox_output renseignés
 [ ] Configuration et instructions reproductibles
+
+    {
+      "name": "gemini-3.5-flash-lite",
+      "provider": "Google"
+    },
+    {
+      "name": "gemma-4-31b-it",
+      "provider": "Google"
+    },

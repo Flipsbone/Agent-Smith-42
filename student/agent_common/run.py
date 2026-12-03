@@ -59,8 +59,9 @@ def run_agent(
             model=args.model_name,
             url=args.provider_url,
             max_tokens=agent_config.max_tokens,
-            output_token_limit=agent_config.output_token_limit,
-            max_retries=agent_config.max_retries,
+            max_input_tokens=agent_config.max_input_tokens,
+            max_output_tokens=agent_config.max_output_tokens,
+            timeout=agent_config.timeout,
             temperature=agent_config.temperature,
         )
 
