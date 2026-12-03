@@ -1,4 +1,25 @@
-2026-12-02 11:56:13 | agent_common.run | [ERROR] | run.py:101 | Application error [LLMClientError]: Unknown Provider: https://generativelanguage.googleapis.com/v1beta/openai/
-Cannot read termcap database;
-using dumb terminal settings.
-Agent exited with code 1.
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 4.1.8                                 │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      MCP Server, 4.1.8                           │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                          🎉 Update available: 4.2.6                          │
+│                      Run: pip install --upgrade fastmcp                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[12/02/26 19:50:33] INFO     Starting MCP server 'MCP Server'   transport.py:241
+                             with transport 'stdio'                             

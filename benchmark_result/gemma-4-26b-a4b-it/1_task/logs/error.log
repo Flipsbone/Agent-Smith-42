@@ -1,4 +1,108 @@
-2026-12-02 11:56:18 | agent_common.run | [ERROR] | run.py:101 | Application error [LLMClientError]: Unknown Provider: https://generativelanguage.googleapis.com/v1beta/openai/
-Cannot read termcap database;
-using dumb terminal settings.
-Agent exited with code 1.
+2026-12-02 21:13:40 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:13:46 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:13:58 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:13:58 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 21:13:58 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:14:05 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:14:16 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:14:16 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 21:14:17 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:14:23 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:14:38 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-02 21:14:38 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 21:14:38 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 4.1.8                                 │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      MCP Server, 4.1.8                           │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                          🎉 Update available: 4.2.6                          │
+│                      Run: pip install --upgrade fastmcp                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[12/02/26 21:13:39] INFO     Starting MCP server 'MCP Server'   transport.py:241
+                             with transport 'stdio'                             

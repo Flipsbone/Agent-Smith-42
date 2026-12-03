@@ -1,4 +1,2 @@
-2026-12-02 11:56:21 | agent_common.run | [ERROR] | run.py:101 | Application error [LLMClientError]: Unknown Provider: https://generativelanguage.googleapis.com/v1beta/openai/
-Cannot read termcap database;
-using dumb terminal settings.
+2026-12-02 19:45:40 | agent_common.run | [ERROR] | run.py:102 | Application error [LLMClientError]: Unknown Provider: https://generativelanguage.googleapis.com/v1beta/openai/
 Agent exited with code 1.
