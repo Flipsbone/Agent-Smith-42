@@ -3,8 +3,8 @@
         "Google": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "Groq": "https://api.groq.com/openai/v1",
         "OpenRouter": "https://openrouter.ai/api/v1",
-<<<<<<< Updated upstream
-        "Cohere": "https://api.cohere.ai/compatibility/v1"
+        "Cohere": "https://api.cohere.ai/compatibility/v1",
+        "Ollama": "http://127.0.0.1:35893/v1"
     },
     "models": [
         {
@@ -50,14 +50,10 @@
         {
             "name": "command-a-03-2025",
             "provider": "Cohere"
-=======
-        "Ollama": "http://127.0.0.1:35893/v1"
-    },
-    "models": [
+        },
         {
             "name": "qwen2.5-coder:7b",
             "provider": "Ollama"
->>>>>>> Stashed changes
         }
     ]
 }
