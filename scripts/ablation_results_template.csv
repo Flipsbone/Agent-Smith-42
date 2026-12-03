@@ -1,1 +1,0 @@
-ablation,model,task,arm,validated,agent_success,within_limits,iterations,input_tokens,output_tokens,wall_time_seconds,total_requests,m1_first_read_step,m1_first_edit_step,m2_first_progress_step,m3_iterations_after_first_test_pass,source_file,notes

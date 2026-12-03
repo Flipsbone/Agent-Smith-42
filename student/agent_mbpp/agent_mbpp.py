@@ -53,9 +53,6 @@ class MBPPAgent(Agent[MBPPTaskInput]):
         )
 
     def get_system_prompt(self) -> str:
-        # to upgrade prompt with function get_ressource explain it
-        # also to add prompts and resources URI, all done eand ready to call
-        # in sandbox
         return Writer.system(self.sandbox.tools).content
 
     def initialize(self, task: MBPPTaskInput) -> None:

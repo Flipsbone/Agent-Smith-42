@@ -90,7 +90,6 @@ class Sandbox:
             result = self._run_async(self.mcp_client.call_ressource(uri))
             return result[0].text
         env["get_ressource"] = sync_ressource
-# to tell the LLM it can calls the get ressource function with the correct URI
 
     def _register_tools(
         self, env: dict[str, object]
