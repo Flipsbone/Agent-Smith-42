@@ -2,7 +2,8 @@
     "providers": {
         "Google": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "Groq": "https://api.groq.com/openai/v1",
-        "OpenRouter": "https://openrouter.ai/api/v1"
+        "OpenRouter": "https://openrouter.ai/api/v1",
+        "Cohere": "https://api.cohere.ai/compatibility/v1"
     },
     "models": [
         {
@@ -44,6 +45,10 @@
         {
             "name": "liquid/lfm-3-1.7b:free",
             "provider": "OpenRouter"
+        },
+        {
+            "name": "command-a-03-2025",
+            "provider": "Cohere"
         }
     ]
 }
