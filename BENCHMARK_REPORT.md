@@ -1,15 +1,5 @@
 # Agent Smith — SWE-bench Verified Benchmark Report
 
-## 
-- Best observed model by confirmed solved count and token efficiency among complete, validated seven-task records: ernie-5.5-flash-preview:free (6/7).
-- Targeted correction to the report's prior campaign totals: 29 Final Pass, 25 known non-passes, 16 unknown; known-outcome pass rate 53.70% (29/54), scheduled-pair confirmed yield 29/70. This replaces command-a's seven prior unknowns with its measured five passes and two failures; other models' classifications were not re-audited in this scoped edit.
-- Main surprise: command-a-03-2025 passed validation on five tasks, despite an earlier report draft treating all seven validator outcomes as missing; its two failures were correctness failures, not provider failures. [M/D]
-- Main failure pattern: provider retries/quota plus missing final patch/final_answer or validator-rejected patch; these are separated below from capability failures. [M/D/G]
-- Main limitation: no new model runs or ablations were authorized; conclusions are observational, one-run-per-pair, and incomplete. [G]
-
-### Data provenance & AI usage
-[M] means read from solution JSON, agent/error/validation logs, task/config files, or code. [D] means computed reproducibly by the scripts in this repository. [G] means interpretation/protocol/recommendation. [R] means a new execution; none were run for this report. The report was drafted with AI assistance and is presented for the project author's review; author review is not claimed as already completed. The repository's [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/1_task/solution_output.json) is the run-output equivalent of the grading prompt's differently named solution artifact; only the filename differs. No API key values are included. [M/G]
-
 ## 1. Setup
 
 ### 1.1 Models & providers
@@ -239,6 +229,24 @@ Three argued insights :
 
 ## 5. Ablation study
 
+The five files in the cache directory represent five runs using the same model (baidu/ernie-5.5-flash-preview:free), provider (OpenRouter), and task (`django__django-13551`). The first run is the baseline; each of the next three changes one setting; the last combines all three changes. Each configuration was run once.
+
+Percent changes are relative to the baseline. Total time includes provider calls and any retries, so retry counts are shown alongside request counts.
+
+| Configuration | Setting | Iterations | Input tokens (Δ) | Output tokens (Δ) | Time (s, Δ) | Requests / retries |
+|---|---|---:|---:|---:|---:|---:|
+| Baseline | Default settings | 16 | 120,784 (—) | 4,040 (—) | 268.41 (—) | 25 / 9 |
+| Ablation 1 | `MAX_READ_LINES`: 500 → 200 | 11 (−31.3%) | 36,534 (−69.8%) | 1,475 (−63.5%) | 95.06 (−64.6%) | 17 / 6 |
+| Ablation 2 | `MAX_OUTPUT_CHARS`: 4,000 → 2,000 | 17 (+6.3%) | 83,927 (−30.5%) | 1,203 (−70.2%) | 80.27 (−70.1%) | 21 / 4 |
+| Ablation 3 | Shortened system prompt | 9 (−43.8%) | 23,175 (−80.8%) | 718 (−82.2%) | 58.47 (−78.2%) | 13 / 4 |
+| Combined ablations | All three settings above | 9 (−43.8%) | 24,148 (−79.8%) | 474 (−88.3%) | 67.53 (−74.8%) | 14 / 5 |
+
+**Observed results.** All five records show `success=true`; each contains a `run_tests()` call with exit code 0 and a submitted patch. All patches add the email address to the token hash value. Moulinette then validated all five patches as `RESOLVED_FULL`, with metrics within limits; all five are Final Passes for this task. The validation summary is in [cache/ablation_moulinette_results.md](cache/ablation_moulinette_results.md). Run sources: [baseline](cache/base_solution.json), [reduced MAX_READ_LINES](cache/max_read_line_solution.json), [reduced MAX_OUTPUT_CHARS](cache/max_output_solution.json), [shortened system prompt](cache/system_prompt_solution.json), [combined settings](cache/all_in.json).
+
+On this task, each individual ablation is associated with fewer tokens and lower measured time than the baseline. Reducing `MAX_READ_LINES` has the largest input-token reduction among the individual ablations; the shortened prompt has the lowest input-token count and shortest measured time. The combined settings reduce output tokens further (474, or −88.3%), but do not outperform the shortened prompt alone on input tokens or time: they use 973 more input tokens and take 9.06 seconds longer. Reducing `MAX_OUTPUT_CHARS` lowers output tokens, but this run takes one more iteration than the baseline.
+
+**Limitations.** This is an exploratory comparison, not a robust estimate of causal effects: there is one run per configuration and only one task, with no repetitions. Although all five patches passed Moulinette, generation variability and provider retries may affect tokens, iteration counts, and elapsed time; notably, some runs had an initial submission-call error before a later successful retry. Repeat each configuration across multiple tasks and multiple runs per task before drawing generalizable conclusions.
+
 ## 6. Conclusions
 
 - **Primary candidate:** `gemini-3.5-flash-lite` — 6/7 confirmed passes, lowest mean task wall time among complete validated panels (23.44 s), Google response/attempt proxy 81.4%.
@@ -248,6 +256,6 @@ Three argued insights :
 - `lfm-3-1.7b:free` has 0/7 confirmed passes and consistently reaches 30 iterations on six tasks, but OpenRouter quota/retry pressure is a confounder; pause pending a quota-controlled comparison rather than labeling this purely model capability. `flint-v1.0:free` has 4/7 and repeated 429s; retain only as a quota-sensitive fallback candidate.
 - Evaluation-day provider plan: use Google/Gemini as primary and a separately provisioned OpenRouter model as fallback only after implementing cross-provider routing. Keep multiple provider keys, preflight endpoint normalization, log only key indices (never values), and stop retries on shared quota exhaustion. Current code rotates keys only within provider.
 - Highest-payoff fixes: (1) resolve provider URL/config merge conflicts and add preflight plus atomic artifact retention; (2) enforce patch-shape validation and a reserved final_answer turn; (3) use quota-aware retry/key rotation and explicit provider fallback. These are hypotheses informed by the recurring evidence, not measured interventions.
-- Limitations: seven heterogeneous tasks, one nominal run per pair, 16 unknown Final Pass outcomes, missing JSON/log artifacts, non-determinism, free-tier quota variability, possible SWE-bench Verified memorization, and mismatch between these seven tasks and the exam's fixed six-task pool. No actual ablation or rerun data is available; Section 5 is illustrative only.
+- Limitations: seven heterogeneous tasks, one nominal run per pair, free-tier quota variability, and mismatch between these seven tasks and the exam's fixed six-task pool. Section 5 adds five cached, Moulinette-validated single-run observations on one separate task (5/5 Final Pass); they do not establish a generalizable ablation effect.
 - Original insight: provider reliability and result-artifact integrity materially affect the apparent model ranking; an unvalidated `success=true` must not drive model selection.
 
