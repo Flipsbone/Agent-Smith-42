@@ -10,6 +10,8 @@ DEEPSEEK: Final = "https://api.deepseek.com"
 TOGETHER: Final = "https://api.together.xyz/v1"
 CEREBRAS: Final = "https://api.cerebras.ai/v1"
 FIREWORKS: Final = "https://api.fireworks.ai/inference/v1"
+COHERE: Final = "https://api.cohere.ai/compatibility/v1"
+OLLAMA: Final = "http://127.0.0.1:35893/v1"
 
 KEY_FORMAT: Final = {
     OPENAI: "OPENAI_API_KEY",
@@ -22,6 +24,8 @@ KEY_FORMAT: Final = {
     TOGETHER: "TOGETHER_API_KEY",
     CEREBRAS: "CEREBRAS_API_KEY",
     FIREWORKS: "FIREWORKS_API_KEY",
+    COHERE: "COHERE_API_KEY",
+    OLLAMA: "OLLAMA_API_KEY"
 }
 
 MODELS_PER_PROVIDER: Final = {
@@ -47,4 +51,13 @@ MODELS_PER_PROVIDER: Final = {
         "openai/gpt-oss-20b",
         "qwen/qwen3.8-27b",
     ],
+    COHERE: [
+        "command-r7b-12-2024"
+    ],
+    OLLAMA: [
+            "gemma4:e4b",
+            "mimo-v2.6:9b",
+            "ornith:9b",
+            "qwen2.5-coder:7b"
+        ]
 }

@@ -1,0 +1,12 @@
+2026-12-03 09:39:47 | agent_common.llm_client | [WARNING] | llm_client.py:191 | Network error: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)
+2026-12-03 09:40:53 | agent_common.llm_client | [WARNING] | llm_client.py:191 | Network error: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)
+2026-12-03 09:41:04 | agent_common.llm_client | [WARNING] | llm_client.py:171 | Code 503 ([{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+]) -> server error
+2026-12-03 09:41:04 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-03 09:42:04 | agent_common.llm_client | [WARNING] | llm_client.py:191 | Network error: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)

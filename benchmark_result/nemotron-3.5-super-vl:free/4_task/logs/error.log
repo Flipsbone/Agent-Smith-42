@@ -1,0 +1,31 @@
+2026-12-03 07:28:27 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-03 07:28:33 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-03 07:28:44 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-03 07:28:44 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+Cannot read termcap database;
+using dumb terminal settings.
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 4.1.8                                 │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      MCP Server, 4.1.8                           │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                          🎉 Update available: 4.2.6                          │
+│                      Run: pip install --upgrade fastmcp                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[12/03/26 07:28:27] INFO     Starting MCP server 'MCP Server'   transport.py:241
+                             with transport 'stdio'                             
