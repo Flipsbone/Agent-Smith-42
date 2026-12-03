@@ -1,223 +1,11 @@
 [
   {
     "model": "command-a-03-2025",
-    "task": 1,
-    "task_id": "django__django-11066",
-    "outcome": {
-      "final_pass": null,
-      "validated": null,
-      "agent_success": true,
-      "within_limits": true
-    },
-    "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "validation not PASS"
-    ],
-    "candidate_signatures": [],
-    "evidence": [],
-    "error_field": null,
-    "manual_review_required": true,
-    "forensic_note": "Regex candidates do not prove root cause. Confirm the full relevant log/step before assigning blame."
-  },
-  {
-    "model": "command-a-03-2025",
-    "task": 2,
-    "task_id": "sympy__sympy-13480",
-    "outcome": {
-      "final_pass": null,
-      "validated": null,
-      "agent_success": true,
-      "within_limits": true
-    },
-    "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "validation not PASS"
-    ],
-    "candidate_signatures": [
-      "http_5xx"
-    ],
-    "evidence": [
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/2_task/solution_output.json",
-        "step": 1,
-        "excerpt": "/testbed/sympy/functions/elementary/hyperbolic.py:590 if cotm is S.ComplexInfinity:"
-      },
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/2_task/solution_output.json",
-        "step": 2,
-        "excerpt": "file_content = read_file(filepath='sympy/functions/elementary/hyperbolic.py', start_line=580, end_line=600)\n580:                     return S.ImaginaryUnit * cot(-i_coeff)\n581:                 return -S.ImaginaryUnit * cot(i_coeff)"
-      },
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/2_task/solution_output.json",
-        "step": 5,
-        "excerpt": "@@ -587,7 +587,7 @@ def eval(cls, arg):"
-      }
-    ],
-    "error_field": null,
-    "manual_review_required": true,
-    "forensic_note": "Regex candidates do not prove root cause. Confirm the full relevant log/step before assigning blame."
-  },
-  {
-    "model": "command-a-03-2025",
-    "task": 3,
-    "task_id": "pydata__xarray-4629",
-    "outcome": {
-      "final_pass": null,
-      "validated": null,
-      "agent_success": true,
-      "within_limits": true
-    },
-    "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "validation not PASS"
-    ],
-    "candidate_signatures": [
-      "http_401",
-      "http_403",
-      "http_404",
-      "http_429_rate_limit",
-      "http_5xx"
-    ],
-    "evidence": [
-      {
-        "signature": "http_401",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 2,
-        "excerpt": "401:"
-      },
-      {
-        "signature": "http_403",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 2,
-        "excerpt": "403: def _get_priority_vars_and_indexes("
-      },
-      {
-        "signature": "http_404",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 2,
-        "excerpt": "404:     objects: List[\"DatasetLike\"], priority_arg: Optional[int], compat: str = \"equals\""
-      },
-      {
-        "signature": "http_429_rate_limit",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 2,
-        "excerpt": "429:     variables, indexes = merge_collected(collected, compat=compat)"
-      },
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 2,
-        "excerpt": "500:\n... truncated: showing lines 1-500 of 938, call again with start_line=501"
-      },
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 3,
-        "excerpt": "merge_attrs_content = read_file(filepath='xarray/core/merge.py', start_line=495, end_line=510)\n500:\n501:     if combine_attrs == \"drop\":"
-      },
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/3_task/solution_output.json",
-        "step": 6,
-        "excerpt": "@@ -501,7 +501,7 @@ def merge_attrs(variable_attrs, combine_attrs):"
-      }
-    ],
-    "error_field": null,
-    "manual_review_required": true,
-    "forensic_note": "Regex candidates do not prove root cause. Confirm the full relevant log/step before assigning blame."
-  },
-  {
-    "model": "command-a-03-2025",
-    "task": 4,
-    "task_id": "scikit-learn__scikit-learn-13439",
-    "outcome": {
-      "final_pass": null,
-      "validated": null,
-      "agent_success": true,
-      "within_limits": true
-    },
-    "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "validation not PASS"
-    ],
-    "candidate_signatures": [
-      "http_401",
-      "http_403",
-      "http_404",
-      "http_429_rate_limit",
-      "http_5xx"
-    ],
-    "evidence": [
-      {
-        "signature": "http_401",
-        "source": "benchmark_result/command-a-03-2025/4_task/solution_output.json",
-        "step": 2,
-        "excerpt": "401:         Returns"
-      },
-      {
-        "signature": "http_403",
-        "source": "benchmark_result/command-a-03-2025/4_task/solution_output.json",
-        "step": 2,
-        "excerpt": "403:         y_pred : array-like"
-      },
-      {
-        "signature": "http_404",
-        "source": "benchmark_result/command-a-03-2025/4_task/solution_output.json",
-        "step": 2,
-        "excerpt": "404:         \"\"\""
-      },
-      {
-        "signature": "http_429_rate_limit",
-        "source": "benchmark_result/command-a-03-2025/4_task/solution_output.json",
-        "step": 2,
-        "excerpt": "429:         \"\"\"Apply transforms, and decision_function of the final estimator"
-      },
-      {
-        "signature": "http_5xx",
-        "source": "benchmark_result/command-a-03-2025/4_task/solution_output.json",
-        "step": 2,
-        "excerpt": "500:         Parameters\n... truncated: showing lines 1-500 of 931, call again with start_line=501"
-      }
-    ],
-    "error_field": null,
-    "manual_review_required": true,
-    "forensic_note": "Regex candidates do not prove root cause. Confirm the full relevant log/step before assigning blame."
-  },
-  {
-    "model": "command-a-03-2025",
-    "task": 5,
-    "task_id": "sympy__sympy-18189",
-    "outcome": {
-      "final_pass": null,
-      "validated": null,
-      "agent_success": true,
-      "within_limits": true
-    },
-    "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "validation not PASS"
-    ],
-    "candidate_signatures": [],
-    "evidence": [],
-    "error_field": null,
-    "manual_review_required": true,
-    "forensic_note": "Regex candidates do not prove root cause. Confirm the full relevant log/step before assigning blame."
-  },
-  {
-    "model": "command-a-03-2025",
     "task": 6,
     "task_id": "sympy__sympy-14711",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": true,
       "within_limits": true
     },
@@ -227,12 +15,71 @@
       "validation not PASS"
     ],
     "candidate_signatures": [
+      "http_404",
+      "http_429_rate_limit",
+      "http_5xx",
       "no_code_block",
       "output_format",
+      "patch_apply_failure",
+      "repeated_tool_error",
       "syntax_error",
       "traceback"
     ],
     "evidence": [
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/agent.log",
+        "line": 17,
+        "excerpt": "\"content\": \"# Task: sympy__sympy-14711\\n\\nRepository: sympy/sympy\\n\\n<issue>\\nvector add 0 error\\n```python\\r\\nfrom sympy.physics.vector import ReferenceFrame, Vector\\r\\nfrom sympy import symbols\\r\\nsum([N.x, (0 * N.x)])\\r\\n```\\r\\ngives\\r\\n```\\r\\n---------------------------------------------------------------------------\\r\\nTypeError                                 Traceback (most recent call last)\\r\\n<ipython-input-1-0b9155eecc0e> in <module>()\\r\\n      2 from sympy import symbols\\r\\n      3 N "
+      },
+      {
+        "signature": "no_code_block",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/agent.log",
+        "line": 1244,
+        "excerpt": "2026-12-03 10:28:56 | agent_common.agent_abc | [INFO] | agent_abc.py:133 | task_id='sympy__sympy-14711' benchmark='swebench' success=True solution='diff --git a/sympy/physics/vector/vector.py b/sympy/physics/vector/vector.py\\nindex a048ee57f..34725081a 100644\\n--- a/sympy/physics/vector/vector.py\\n+++ b/sympy/physics/vector/vector.py\\n@@ -57,8 +57,14 @@ def __hash__(self):\\n     \\n     def __add__(self, other):\\n         \"\"\"The add operator for Vector. \"\"\"\\n-        other = _check_vector(other)\\"
+      },
+      {
+        "signature": "syntax_error",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/agent.log",
+        "line": 485,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 251, in execute\\n    self._verify_code_security(code)\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 174, in _verify_code_security\\n    tree = ast.parse(code_str)\\n  File \\\"/home/advacher/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/ast.py\\\", line 50, in parse\\n    return compi"
+      },
+      {
+        "signature": "output_format",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/agent.log",
+        "line": 1244,
+        "excerpt": "2026-12-03 10:28:56 | agent_common.agent_abc | [INFO] | agent_abc.py:133 | task_id='sympy__sympy-14711' benchmark='swebench' success=True solution='diff --git a/sympy/physics/vector/vector.py b/sympy/physics/vector/vector.py\\nindex a048ee57f..34725081a 100644\\n--- a/sympy/physics/vector/vector.py\\n+++ b/sympy/physics/vector/vector.py\\n@@ -57,8 +57,14 @@ def __hash__(self):\\n     \\n     def __add__(self, other):\\n         \"\"\"The add operator for Vector. \"\"\"\\n-        other = _check_vector(other)\\"
+      },
+      {
+        "signature": "http_404",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/validation.log",
+        "line": 421,
+        "excerpt": "2026-12-03 10:28:58,695 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/78f471bf655a3137b2e8a75af1501690ec009ec3/SWE-bench_Verified.py \"HTTP/1.1 404 Not Found\""
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/validation.log",
+        "line": 418,
+        "excerpt": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/validation.log",
+        "line": 417,
+        "excerpt": "2026-12-03 10:28:58,569 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/main/README.md \"HTTP/1.1 307 Temporary Redirect\""
+      },
+      {
+        "signature": "patch_apply_failure",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/validation.log",
+        "line": 341,
+        "excerpt": "+ git apply -v -"
+      },
+      {
+        "signature": "repeated_tool_error",
+        "source": "benchmark_result/command-a-03-2025/6_task/logs/validation.log",
+        "line": 387,
+        "excerpt": "NameError: name 'sympy' is not defined"
+      },
       {
         "signature": "traceback",
         "source": "benchmark_result/command-a-03-2025/6_task/solution_output.json",
@@ -291,8 +138,8 @@
     "task": 7,
     "task_id": "django__django-16642",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": true,
       "within_limits": true
     },
@@ -302,12 +149,76 @@
       "validation not PASS"
     ],
     "candidate_signatures": [
+      "http_403",
+      "http_404",
+      "http_429_rate_limit",
       "http_5xx",
       "no_code_block",
       "output_format",
+      "patch_apply_failure",
       "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/agent.log",
+        "line": 73,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 256, in execute\\n    exec(code, self.restrict_env)\\n  File \\\"<string>\\\", line 3, in <module>\\nValueError: invalid literal for int() with base 10: '548 class FileResponse(StreamingHttpResponse)'\\n\\n</stderr>\\n<stdout>\\n/testbed/django/http/response.py:548 class FileResponse(StreamingHttpResponse):\\n\\n</stdout>\\nFix it (re-read the file"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/agent.log",
+        "line": 73,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 256, in execute\\n    exec(code, self.restrict_env)\\n  File \\\"<string>\\\", line 3, in <module>\\nValueError: invalid literal for int() with base 10: '548 class FileResponse(StreamingHttpResponse)'\\n\\n</stderr>\\n<stdout>\\n/testbed/django/http/response.py:548 class FileResponse(StreamingHttpResponse):\\n\\n</stdout>\\nFix it (re-read the file"
+      },
+      {
+        "signature": "no_code_block",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/agent.log",
+        "line": 940,
+        "excerpt": "2026-12-03 10:33:08 | agent_common.agent_abc | [INFO] | agent_abc.py:133 | task_id='django__django-16642' benchmark='swebench' success=True solution='diff --git a/django/http/response.py b/django/http/response.py\\nindex f62dec8ce9..f5b0493cf2 100644\\n--- a/django/http/response.py\\n+++ b/django/http/response.py\\n@@ -611,6 +611,8 @@ class FileResponse(StreamingHttpResponse):\\n                 content_type = {\\n                     \"bzip2\": \"application/x-bzip\",\\n                     \"gzip\": \"appli"
+      },
+      {
+        "signature": "output_format",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/agent.log",
+        "line": 940,
+        "excerpt": "2026-12-03 10:33:08 | agent_common.agent_abc | [INFO] | agent_abc.py:133 | task_id='django__django-16642' benchmark='swebench' success=True solution='diff --git a/django/http/response.py b/django/http/response.py\\nindex f62dec8ce9..f5b0493cf2 100644\\n--- a/django/http/response.py\\n+++ b/django/http/response.py\\n@@ -611,6 +611,8 @@ class FileResponse(StreamingHttpResponse):\\n                 content_type = {\\n                     \"bzip2\": \"application/x-bzip\",\\n                     \"gzip\": \"appli"
+      },
+      {
+        "signature": "http_403",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/validation.log",
+        "line": 415,
+        "excerpt": "2026-12-03 10:33:11,403 - httpx - INFO - HTTP Request: GET https://datasets-server.huggingface.co/info?dataset=SWE-bench/SWE-bench_Verified \"HTTP/1.1 200 OK\""
+      },
+      {
+        "signature": "http_404",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/validation.log",
+        "line": 411,
+        "excerpt": "2026-12-03 10:33:10,724 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/78f471bf655a3137b2e8a75af1501690ec009ec3/SWE-bench_Verified.py \"HTTP/1.1 404 Not Found\""
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/validation.log",
+        "line": 408,
+        "excerpt": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/validation.log",
+        "line": 416,
+        "excerpt": "2026-12-03 10:33:11,517 - httpx - INFO - HTTP Request: GET https://huggingface.co/api/datasets/SWE-bench/SWE-bench_Verified/tree/78f471bf655a3137b2e8a75af1501690ec009ec3/data?recursive=true&expand=false \"HTTP/1.1 200 OK\""
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/validation.log",
+        "line": 367,
+        "excerpt": "Traceback (most recent call last):"
+      },
+      {
+        "signature": "patch_apply_failure",
+        "source": "benchmark_result/command-a-03-2025/7_task/logs/validation.log",
+        "line": 14,
+        "excerpt": "Patch applied successfully using: git apply --verbose"
+      },
       {
         "signature": "http_5xx",
         "source": "benchmark_result/command-a-03-2025/7_task/solution_output.json",
@@ -2546,8 +2457,8 @@
     "task": 3,
     "task_id": "pydata__xarray-4629",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": false,
       "within_limits": true
     },
@@ -2610,8 +2521,8 @@
     "task": 4,
     "task_id": "scikit-learn__scikit-learn-13439",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2730,8 +2641,8 @@
     "task": 1,
     "task_id": "django__django-11066",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2760,8 +2671,8 @@
     "task": 2,
     "task_id": "sympy__sympy-13480",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2790,8 +2701,8 @@
     "task": 3,
     "task_id": "pydata__xarray-4629",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2820,8 +2731,8 @@
     "task": 4,
     "task_id": "scikit-learn__scikit-learn-13439",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2850,8 +2761,8 @@
     "task": 5,
     "task_id": "sympy__sympy-18189",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2880,8 +2791,8 @@
     "task": 6,
     "task_id": "sympy__sympy-14711",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -2910,8 +2821,8 @@
     "task": 7,
     "task_id": "django__django-16642",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": null,
       "within_limits": null
     },
@@ -5540,22 +5451,77 @@
     "task": 1,
     "task_id": "django__django-11066",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": true,
+      "validated": true,
       "agent_success": true,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "one or more request retries",
-      "validation not PASS"
+      "one or more request retries"
     ],
     "candidate_signatures": [
+      "http_404",
+      "http_429_rate_limit",
+      "http_5xx",
+      "patch_apply_failure",
       "repeated_tool_error",
       "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/agent.log",
+        "line": 467,
+        "excerpt": "2026-12-03 07:24:15 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/agent.log",
+        "line": 467,
+        "excerpt": "2026-12-03 07:24:15 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/agent.log",
+        "line": 456,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 256, in execute\\n    exec(code, self.restrict_env)\\n  File \\\"<string>\\\", line 1, in <module>\\nNameError: name 'patch_text' is not defined\\n\\n</stderr>\\nFix it (re-read the file if an edit failed). Reply with exactly one ```python block: no imports, no text outside it, every tool call wrapped in print(...).\""
+      },
+      {
+        "signature": "repeated_tool_error",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/agent.log",
+        "line": 456,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 256, in execute\\n    exec(code, self.restrict_env)\\n  File \\\"<string>\\\", line 1, in <module>\\nNameError: name 'patch_text' is not defined\\n\\n</stderr>\\nFix it (re-read the file if an edit failed). Reply with exactly one ```python block: no imports, no text outside it, every tool call wrapped in print(...).\""
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:24:15 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "http_404",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/validation.log",
+        "line": 439,
+        "excerpt": "2026-12-03 07:24:38,773 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/78f471bf655a3137b2e8a75af1501690ec009ec3/SWE-bench_Verified.py \"HTTP/1.1 404 Not Found\""
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/validation.log",
+        "line": 436,
+        "excerpt": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/validation.log",
+        "line": 444,
+        "excerpt": "2026-12-03 07:24:39,554 - httpx - INFO - HTTP Request: GET https://huggingface.co/api/datasets/SWE-bench/SWE-bench_Verified/tree/78f471bf655a3137b2e8a75af1501690ec009ec3/data?recursive=true&expand=false \"HTTP/1.1 200 OK\""
+      },
+      {
+        "signature": "patch_apply_failure",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/logs/validation.log",
+        "line": 328,
+        "excerpt": "+ git apply -v -"
+      },
       {
         "signature": "traceback",
         "source": "benchmark_result/nemotron-3.5-super-vl:free/1_task/solution_output.json",
@@ -5578,23 +5544,77 @@
     "task": 2,
     "task_id": "sympy__sympy-13480",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": true,
+      "validated": true,
       "agent_success": true,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "one or more request retries",
-      "validation not PASS"
+      "one or more request retries"
     ],
     "candidate_signatures": [
+      "http_404",
+      "http_429_rate_limit",
       "http_5xx",
+      "patch_apply_failure",
       "syntax_error",
       "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:25:06 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:25:06 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/agent.log",
+        "line": 447,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 251, in execute\\n    self._verify_code_security(code)\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 174, in _verify_code_security\\n    tree = ast.parse(code_str)\\n  File \\\"/home/advacher/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/ast.py\\\", line 50, in parse\\n    return compi"
+      },
+      {
+        "signature": "syntax_error",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/agent.log",
+        "line": 447,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 251, in execute\\n    self._verify_code_security(code)\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 174, in _verify_code_security\\n    tree = ast.parse(code_str)\\n  File \\\"/home/advacher/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/ast.py\\\", line 50, in parse\\n    return compi"
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:25:06 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "http_404",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/validation.log",
+        "line": 9053,
+        "excerpt": "2026-12-03 07:25:54,689 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/78f471bf655a3137b2e8a75af1501690ec009ec3/SWE-bench_Verified.py \"HTTP/1.1 404 Not Found\""
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/validation.log",
+        "line": 9050,
+        "excerpt": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/validation.log",
+        "line": 6104,
+        "excerpt": "@@ -587,7 +587,7 @@ def eval(cls, arg):"
+      },
+      {
+        "signature": "patch_apply_failure",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/logs/validation.log",
+        "line": 8947,
+        "excerpt": "+ git apply -v -"
+      },
       {
         "signature": "http_5xx",
         "source": "benchmark_result/nemotron-3.5-super-vl:free/2_task/solution_output.json",
@@ -5641,13 +5661,12 @@
     "task": 3,
     "task_id": "pydata__xarray-4629",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": false,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
       "non-null error field",
       "not a clean Final Pass / missing run",
       "one or more request retries",
@@ -5656,9 +5675,48 @@
       "validation not PASS"
     ],
     "candidate_signatures": [
-      "http_5xx"
+      "http_429_rate_limit",
+      "http_5xx",
+      "invalid_final_answer",
+      "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:26:27 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:26:27 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/logs/agent.log",
+        "line": 180,
+        "excerpt": "2026-12-03 07:28:16 | agent_common.agent_abc | [ERROR] | agent_abc.py:159 | LLM client error: Output token budget exhausted (10000/10000)."
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:26:27 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/logs/error.log",
+        "line": 5,
+        "excerpt": "2026-12-03 07:28:16 | agent_common.agent_abc | [ERROR] | agent_abc.py:159 | LLM client error: Output token budget exhausted (10000/10000)."
+      },
+      {
+        "signature": "invalid_final_answer",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/logs/validation.log",
+        "line": 13,
+        "excerpt": "Solution doesn't look like a git patch"
+      },
       {
         "signature": "http_5xx",
         "source": "benchmark_result/nemotron-3.5-super-vl:free/3_task/solution_output.json",
@@ -5675,22 +5733,77 @@
     "task": 4,
     "task_id": "scikit-learn__scikit-learn-13439",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": true,
+      "validated": true,
       "agent_success": true,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "one or more request retries",
-      "validation not PASS"
+      "one or more request retries"
     ],
     "candidate_signatures": [
+      "http_404",
+      "http_429_rate_limit",
+      "http_5xx",
+      "patch_apply_failure",
       "syntax_error",
       "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:28:27 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:28:27 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/agent.log",
+        "line": 396,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 251, in execute\\n    self._verify_code_security(code)\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 174, in _verify_code_security\\n    tree = ast.parse(code_str)\\n  File \\\"/home/advacher/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/ast.py\\\", line 50, in parse\\n    return compi"
+      },
+      {
+        "signature": "syntax_error",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/agent.log",
+        "line": 396,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 251, in execute\\n    self._verify_code_security(code)\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 174, in _verify_code_security\\n    tree = ast.parse(code_str)\\n  File \\\"/home/advacher/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/ast.py\\\", line 50, in parse\\n    return compi"
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:28:27 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "http_404",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/validation.log",
+        "line": 7344,
+        "excerpt": "libraries mkl_rt not found in ['/opt/miniconda3/envs/testbed/lib', '/usr/local/lib', '/usr/lib64', '/usr/lib', '/usr/lib/x86_64-linux-gnu']"
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/validation.log",
+        "line": 7636,
+        "excerpt": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/validation.log",
+        "line": 2245,
+        "excerpt": "diff --git a/sklearn/datasets/tests/data/openml/561/api-v1-json-data-561.json.gz b/sklearn/datasets/tests/data/openml/561/api-v1-json-data-561.json.gz"
+      },
+      {
+        "signature": "patch_apply_failure",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/logs/validation.log",
+        "line": 7541,
+        "excerpt": "+ git apply -v -"
+      },
       {
         "signature": "traceback",
         "source": "benchmark_result/nemotron-3.5-super-vl:free/4_task/solution_output.json",
@@ -5755,22 +5868,77 @@
     "task": 5,
     "task_id": "sympy__sympy-18189",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": true,
+      "validated": true,
       "agent_success": true,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
-      "not a clean Final Pass / missing run",
-      "one or more request retries",
-      "validation not PASS"
+      "one or more request retries"
     ],
     "candidate_signatures": [
+      "http_404",
+      "http_429_rate_limit",
+      "http_5xx",
+      "patch_apply_failure",
       "syntax_error",
       "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:30:41 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:30:41 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/agent.log",
+        "line": 151,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 256, in execute\\n    exec(code, self.restrict_env)\\n  File \\\"<string>\\\", line 1, in <module>\\nTypeError: Sandbox._final_answer() got an unexpected keyword argument 'patch_text'\\n\\n</stderr>\\nFix it (re-read the file if an edit failed). Reply with exactly one ```python block: no imports, no text outside it, every tool call wrapped in p"
+      },
+      {
+        "signature": "syntax_error",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/agent.log",
+        "line": 548,
+        "excerpt": "\"content\": \"Your code raised error.\\n<stderr>\\nTraceback (most recent call last):\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 251, in execute\\n    self._verify_code_security(code)\\n  File \\\"/home/advacher/cocore/Agent-Smith-42/sandbox/sandbox/sandbox.py\\\", line 174, in _verify_code_security\\n    tree = ast.parse(code_str)\\n  File \\\"/home/advacher/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/ast.py\\\", line 50, in parse\\n    return compi"
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:30:41 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "http_404",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/validation.log",
+        "line": 10410,
+        "excerpt": "2026-12-03 07:32:32,643 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/78f471bf655a3137b2e8a75af1501690ec009ec3/SWE-bench_Verified.py \"HTTP/1.1 404 Not Found\""
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/validation.log",
+        "line": 10411,
+        "excerpt": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/validation.log",
+        "line": 10408,
+        "excerpt": "2026-12-03 07:32:32,523 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/resolve/main/README.md \"HTTP/1.1 307 Temporary Redirect\""
+      },
+      {
+        "signature": "patch_apply_failure",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/logs/validation.log",
+        "line": 10315,
+        "excerpt": "+ git apply -v -"
+      },
       {
         "signature": "traceback",
         "source": "benchmark_result/nemotron-3.5-super-vl:free/5_task/solution_output.json",
@@ -5799,13 +5967,12 @@
     "task": 6,
     "task_id": "sympy__sympy-14711",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": false,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
       "non-null error field",
       "not a clean Final Pass / missing run",
       "one or more request retries",
@@ -5813,8 +5980,50 @@
       "success is false or unavailable",
       "validation not PASS"
     ],
-    "candidate_signatures": [],
-    "evidence": [],
+    "candidate_signatures": [
+      "http_429_rate_limit",
+      "http_5xx",
+      "invalid_final_answer",
+      "traceback"
+    ],
+    "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/6_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:33:30 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/6_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:33:30 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/6_task/logs/agent.log",
+        "line": 17,
+        "excerpt": "\"content\": \"# Task: sympy__sympy-14711\\n\\nRepository: sympy/sympy\\n\\n<issue>\\nvector add 0 error\\n```python\\r\\nfrom sympy.physics.vector import ReferenceFrame, Vector\\r\\nfrom sympy import symbols\\r\\nsum([N.x, (0 * N.x)])\\r\\n```\\r\\ngives\\r\\n```\\r\\n---------------------------------------------------------------------------\\r\\nTypeError                                 Traceback (most recent call last)\\r\\n<ipython-input-1-0b9155eecc0e> in <module>()\\r\\n      2 from sympy import symbols\\r\\n      3 N "
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/6_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:33:30 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/6_task/logs/error.log",
+        "line": 5,
+        "excerpt": "2026-12-03 07:35:13 | agent_common.agent_abc | [ERROR] | agent_abc.py:159 | LLM client error: Output token budget exhausted (10000/10000)."
+      },
+      {
+        "signature": "invalid_final_answer",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/6_task/logs/validation.log",
+        "line": 13,
+        "excerpt": "Solution doesn't look like a git patch"
+      }
+    ],
     "error_field": "Output token budget exhausted (10000/10000).",
     "manual_review_required": true,
     "forensic_note": "Regex candidates do not prove root cause. Confirm the full relevant log/step before assigning blame."
@@ -5824,13 +6033,12 @@
     "task": 7,
     "task_id": "django__django-16642",
     "outcome": {
-      "final_pass": null,
-      "validated": null,
+      "final_pass": false,
+      "validated": false,
       "agent_success": false,
       "within_limits": true
     },
     "reasons_flagged": [
-      "data anomaly",
       "non-null error field",
       "not a clean Final Pass / missing run",
       "one or more request retries",
@@ -5840,10 +6048,50 @@
     ],
     "candidate_signatures": [
       "http_403",
+      "http_429_rate_limit",
+      "http_5xx",
+      "invalid_final_answer",
       "no_code_block",
-      "output_format"
+      "output_format",
+      "traceback"
     ],
     "evidence": [
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:35:26 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "http_5xx",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/logs/agent.log",
+        "line": 29,
+        "excerpt": "2026-12-03 07:35:26 | urllib3.connectionpool | [DEBUG] | connectionpool.py:550 | https://openrouter.ai:443 \"POST /api/v1/chat/completions HTTP/1.1\" 429 None"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/logs/agent.log",
+        "line": 180,
+        "excerpt": "2026-12-03 07:38:08 | agent_common.agent_abc | [ERROR] | agent_abc.py:159 | LLM client error: Output token budget exhausted (10000/10000)."
+      },
+      {
+        "signature": "http_429_rate_limit",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/logs/error.log",
+        "line": 1,
+        "excerpt": "2026-12-03 07:35:26 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry"
+      },
+      {
+        "signature": "traceback",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/logs/error.log",
+        "line": 6,
+        "excerpt": "2026-12-03 07:38:08 | agent_common.agent_abc | [ERROR] | agent_abc.py:159 | LLM client error: Output token budget exhausted (10000/10000)."
+      },
+      {
+        "signature": "invalid_final_answer",
+        "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/logs/validation.log",
+        "line": 13,
+        "excerpt": "Solution doesn't look like a git patch"
+      },
       {
         "signature": "http_403",
         "source": "benchmark_result/nemotron-3.5-super-vl:free/7_task/solution_output.json",
