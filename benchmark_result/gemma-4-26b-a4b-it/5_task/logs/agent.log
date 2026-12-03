@@ -1,1 +1,0 @@
-2026-12-02 19:45:39 | agent_common.run | [ERROR] | run.py:102 | Application error [LLMClientError]: Unknown Provider: https://generativelanguage.googleapis.com/v1beta/openai/
