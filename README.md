@@ -161,22 +161,17 @@ flowchart LR
 
 ## Benchmark Limits & Analysis
 
-### Execution Limits
+### Results
 
-| Metric | MBPP (`mbpp_config.json`) | SWE-bench (`swebench_config.json`) |
-| :--- | :---: | :---: |
-| Max iterations | 10 | 30 |
-| Max input tokens | 6,000 | 300,000 |
-| Max output tokens | 1,500 | 10,000 |
-| Global timeout | 120s | 900s |
-| Pass threshold | 4 / 5 | 2 / 3 |
+- **Benchmark snapshot**: On the 10-model × 7-task SWE-bench panel, 29 runs were confirmed Final Passes, 25 were known non-passes, and 16 outcomes remained unknown. A Final Pass requires Moulinette correctness validation and compliance with the limits above.
 
-### Analysis & Iteration Insights
+### Analysis
 
+- **Observed leaders**: `gemini-3.5-flash-lite` and `ernie-5.5-flash-preview:free` each passed 6/7 tasks. The report identifies Gemini as the primary candidate by observed speed and Ernie as the token-efficiency fallback; provider reliability and incomplete records remain important caveats.
+- **Ablations**: Five cached runs on one separate task all passed Moulinette. Lower read/output limits and a shorter system prompt coincided with lower token use and elapsed time, but each configuration ran only once, so these results are exploratory rather than generalizable.
+- See the [full benchmark report](BENCHMARK_REPORT.md) for per-model results, methodology, and the detailed ablation data.
 - **Token Budget Control**: `LLMClient` caps per-step `max_tokens` against remaining cumulative `output_token_limit` and sets minimal/low reasoning effort on OpenRouter and Google models so reasoning tokens do not exhaust output quotas.
-- //////////////////////////////////////////////////////////////////////////////////////////////
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!    ECRIRE ICI     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+- **Iteration signal**: Runs that called `run_tests` had a higher observed pass rate, but the association is selection-biased and does not establish that testing caused the higher success rate. See the report's intermediary metrics for details.
 ---
 
 ## Project Management
