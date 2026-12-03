@@ -209,6 +209,23 @@ La méthode `execute(self, code_str: str) -> ExecutionResult` lance le code de l
 * **À la sortie :** Les résultats et les erreurs sont capturés proprement en mémoire.
 
 
+## URI appel via sandbox :
+**URI (Uniform Resource Identifier)**: c'est une chaîne de caractères qui sert à identifier de manière unique une ressource (un fichier, une donnée, une page web, une variable d'environnement, etc.).
+
+mbpp://environment
+└──┘   └─────────┘
+schéma   identifiant / chemin de la ressource
+
+```text
+sandbox>>> print(get_ressource("mbpp://environment"))
+```
+
+## Prompt:
+```text
+sandbox>>> print(prompting("mon texte"))
+```
+
+
 ## 🔍 Qu'est-ce que `import fnmatch` ?
 
 `fnmatch` (*Filename Matching*) est un module natif de Python. Il permet de comparer du texte avec des **jokers** (comme l'étoile `*`).
@@ -242,18 +259,6 @@ Au départ, même les modules autorisés étaient bloqués. Voici les 3 problèm
 
 3. **La structure de la configuration :**
    `Sandbox` attendait `SandboxConfig` mais cherchait `.sandbox.authorized_imports` (qui appartient à `EnvironmentConfig`). Il faut aligner le type avec la structure utilisée.
-
-   ## Optimisation à prévoir pour réduire les tokens
-
-Lorsqu'une réponse OpenRouter renvoie `"content": null`, vérifier si le modèle
-a consommé toute la limite de sortie avec des tokens de raisonnement. Ces tokens
-sont facturés même si aucun contenu visible n'est renvoyé. À prévoir :
-
-- désactiver ou limiter le raisonnement pour les modèles qui le permettent ;
-- détecter une réponse vide ou tronquée avant d'ajouter un nouveau prompt ;
-- éviter les relances répétées qui augmentent inutilement la taille de l'historique ;
-- mesurer séparément les tokens de raisonnement et les tokens de contenu.
-
 
 
 optimisation : Tres important: /!\ 

@@ -1,6 +1,6 @@
 {
     "providers": {
-        "Google": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "Google": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "Groq": "https://api.groq.com/openai/v1",
         "OpenRouter": "https://openrouter.ai/api/v1"
     },
@@ -24,6 +24,26 @@
         {
             "name": "qwen/qwen3.8-27",
             "provider": "Groq"
+        },
+        {
+            "name": "baidu/ernie-5.5-flash-preview:free",
+            "provider": "OpenRouter"
+        },
+        {
+            "name": "nvidia/nemotron-3.5-super-vl:free",
+            "provider": "OpenRouter"
+        },
+        {
+            "name": "particle-ai/particle-1:free",
+            "provider": "OpenRouter"
+        },
+        {
+            "name": "recursive/flint-v1.0:free",
+            "provider": "OpenRouter"
+        },
+        {
+            "name": "liquid/lfm-3-1.7b:free",
+            "provider": "OpenRouter"
         }
     ]
 }
