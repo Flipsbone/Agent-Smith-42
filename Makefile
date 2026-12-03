@@ -108,6 +108,6 @@ moulinette/.installed: archives/moulinette.zip archives/patch_moulinette.py
 	@touch $@
 	@cd moulinette && uv sync
 
-tasks: moulinette-task-mbpp moulinette-task-swebench
+tasks: task-mbpp task-swebench
 
 .PHONY: install run-mbpp run-swebench sandbox custom_sandbox mbpp-tools-stdio mbpp-tools-http swebench-tools moulinette-mbpp moulinette-validate-mbpp clean lint lint-strict help
