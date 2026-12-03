@@ -6,8 +6,8 @@
 
 ## TL;DR
 - Best observed model by confirmed solved count and token efficiency among complete, validated seven-task records: ernie-5.5-flash-preview:free (6/7). [D]
-- Confirmed outcomes: 24 Final Pass, 23 known non-passes, 23 unknown; known-outcome pass rate 51.06% (24/47), scheduled-pair confirmed yield 24/70. [D]
-- Main surprise: only 52/70 solution JSON files survive; the configuration has unresolved merge-conflict markers, and 23 pairs still have unknown Final Pass. [M/D]
+- Targeted correction to the report's prior campaign totals: 29 Final Pass, 25 known non-passes, 16 unknown; known-outcome pass rate 53.70% (29/54), scheduled-pair confirmed yield 29/70. This replaces command-a's seven prior unknowns with its measured five passes and two failures; other models' classifications were not re-audited in this scoped edit. [D/G]
+- Main surprise: command-a-03-2025 passed validation on five tasks, despite an earlier report draft treating all seven validator outcomes as missing; its two failures were correctness failures, not provider failures. [M/D]
 - Main failure pattern: provider retries/quota plus missing final patch/final_answer or validator-rejected patch; these are separated below from capability failures. [M/D/G]
 - Main limitation: no new model runs or ablations were authorized; conclusions are observational, one-run-per-pair, and incomplete. [G]
 
@@ -36,15 +36,15 @@ The provider column is derived from each recorded `api_url`; rows without a solu
 
 | # | Instance | Repository | One-line bug summary | Difficulty indicator |
 |---:|---|---|---|---|
-| 1 | [django__django-11066](tasks/1_swebench_task.json) | django/django | Django RenameContentType saves on the migration's selected database. | 4/7 known Final Pass; 3 N/A out of 10 expected [D] |
-| 2 | [sympy__sympy-13480](tasks/2_swebench_task.json) | sympy/sympy | SymPy coth substitution hits a typo/NameError for selected integer arguments. | 6/7 known Final Pass; 3 N/A out of 10 expected [D] |
-| 3 | [pydata__xarray-4629](tasks/3_swebench_task.json) | pydata/xarray | xarray merge(combine_attrs='override') aliases source attrs instead of copying. | 4/6 known Final Pass; 4 N/A out of 10 expected [D] |
-| 4 | [scikit-learn__scikit-learn-13439](tasks/4_swebench_task.json) | scikit-learn/scikit-learn | scikit-learn Pipeline lacks __len__ for its sequence-like indexing API. | 3/6 known Final Pass; 4 N/A out of 10 expected [D] |
-| 5 | [sympy__sympy-18189](tasks/5_swebench_task.json) | sympy/sympy | SymPy diophantine(permute=True) loses solutions when symbol order changes. | 4/7 known Final Pass; 3 N/A out of 10 expected [D] |
-| 6 | [sympy__sympy-14711](tasks/6_swebench_task.json) | sympy/sympy | SymPy Vector addition rejects the additive identity zero. | 2/7 known Final Pass; 3 N/A out of 10 expected [D] |
-| 7 | [django__django-16642](tasks/7_swebench_task.json) | django/django | Django FileResponse guesses the wrong MIME type for .Z and .br extensions. | 1/7 known Final Pass; 3 N/A out of 10 expected [D] |
+| 1 | [django__django-11066](tasks/1_swebench_task.json) | django/django | Django RenameContentType saves on the migration's selected database. | 5/8 known Final Pass; 2 N/A out of 10 expected [D] |
+| 2 | [sympy__sympy-13480](tasks/2_swebench_task.json) | sympy/sympy | SymPy coth substitution hits a typo/NameError for selected integer arguments. | 7/8 known Final Pass; 2 N/A out of 10 expected [D] |
+| 3 | [pydata__xarray-4629](tasks/3_swebench_task.json) | pydata/xarray | xarray merge(combine_attrs='override') aliases source attrs instead of copying. | 5/7 known Final Pass; 3 N/A out of 10 expected [D] |
+| 4 | [scikit-learn__scikit-learn-13439](tasks/4_swebench_task.json) | scikit-learn/scikit-learn | scikit-learn Pipeline lacks __len__ for its sequence-like indexing API. | 4/7 known Final Pass; 3 N/A out of 10 expected [D] |
+| 5 | [sympy__sympy-18189](tasks/5_swebench_task.json) | sympy/sympy | SymPy diophantine(permute=True) loses solutions when symbol order changes. | 5/8 known Final Pass; 2 N/A out of 10 expected [D] |
+| 6 | [sympy__sympy-14711](tasks/6_swebench_task.json) | sympy/sympy | SymPy Vector addition rejects the additive identity zero. | 2/8 known Final Pass; 2 N/A out of 10 expected [D] |
+| 7 | [django__django-16642](tasks/7_swebench_task.json) | django/django | Django FileResponse guesses the wrong MIME type for .Z and .br extensions. | 1/8 known Final Pass; 2 N/A out of 10 expected [D] |
 
-**A-posteriori selection rationale [D/G]:** the selected panel spans Django, SymPy, xarray, and scikit-learn and exercises database routing, symbolic math, metadata aliasing, and estimator API behavior. The distribution is imbalanced (four SymPy tasks, two Django tasks, one each xarray/scikit-learn); confirmed pass fractions range from 1/7 known on task 7 to 6/7 on task 2. No contemporaneous selection rationale was found in the reviewed benchmark notes. Please confirm the historical rationale; this diversity description is retrospective, not a claim about the original selection decision. [M/D/G]
+**A-posteriori selection rationale [D/G]:** the selected panel spans Django, SymPy, xarray, and scikit-learn and exercises database routing, symbolic math, metadata aliasing, and estimator API behavior. The distribution is imbalanced (four SymPy tasks, two Django tasks, one each xarray/scikit-learn); confirmed pass fractions range from 1/8 known on task 7 to 7/8 on task 2 after including the command-a validation logs. No contemporaneous selection rationale was found in the reviewed benchmark notes. Please confirm the historical rationale; this diversity description is retrospective, not a claim about the original selection decision. [M/D/G]
 
 ### 1.3 Agent configuration
 
@@ -58,7 +58,7 @@ The provider column is derived from each recorded `api_url`; rows without a solu
 
 ### 1.4 Protocol
 
-- Intended design: one run for each of 10 models × 7 tasks = 70 pairs. Artifacts span 2026-12-02 to 2026-12-03; 52/70 solution JSON files remain, and 23/70 validator logs are absent. [M/D]
+- Intended design: one run for each of 10 models × 7 tasks = 70 pairs. Artifacts span 2026-12-02 to 2026-12-03; 52/70 solution JSON files remain. The prior report's validator-log gap count falls from 23 to 16 after removing the seven command-a logs incorrectly marked absent; other model folders were not re-audited in this scoped edit. [M/D/G]
 - Final Pass = moulinette Validated AND Within limits. Validated means a linked validator log (for example [validation.log](benchmark_result/ernie-5.5-flash-preview:free/1_task/logs/validation.log)) starts PASS. Within limits requires all four measured values to be at or below their configured caps. Agent success is the agent's own flag and is not validation. [G]
 - Infrastructure failure means provider/quota/Docker/orchestration failure; agent failure means prompt/extractor/loop/tool-control failure; model-capability failure means a submitted patch fails correctness after infrastructure and patch extraction are established. These categories are not interchangeable. [G]
 - Unknown is used where a validation or run artifact is absent; it is not silently counted as a pass or a model failure. [G]
@@ -87,13 +87,13 @@ Final Pass is N/A if evidence cannot determine it. Per-run tokens are exact valu
 
 | Model | Task | Final Pass | Validated | Agent success | Within limits | Iterations | Input tokens | Output tokens | Wall time (s) | Failure category | Source file | Provenance |
 |---|---:|:---:|:---:|:---:|:---:|---:|---:|---:|---:|---|---|---|
-| command-a-03-2025 | 1 | N/A | N/A | Yes | Yes | 6 | 28635 | 423 | 117.54 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/1_task/solution_output.json) | [M] |
-| command-a-03-2025 | 2 | N/A | N/A | Yes | Yes | 6 | 19509 | 324 | 120.34 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/2_task/solution_output.json) | [M] |
-| command-a-03-2025 | 3 | N/A | N/A | Yes | Yes | 7 | 59072 | 580 | 146.90 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/3_task/solution_output.json) | [M] |
-| command-a-03-2025 | 4 | N/A | N/A | Yes | Yes | 6 | 47827 | 707 | 140.12 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/4_task/solution_output.json) | [M] |
-| command-a-03-2025 | 5 | N/A | N/A | Yes | Yes | 4 | 23944 | 396 | 122.44 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/5_task/solution_output.json) | [M] |
-| command-a-03-2025 | 6 | N/A | N/A | Yes | Yes | 13 | 75099 | 5793 | 377.89 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/6_task/solution_output.json) | [M] |
-| command-a-03-2025 | 7 | N/A | N/A | Yes | Yes | 11 | 39412 | 1351 | 230.36 | validation unknown | [solution_output.json](benchmark_result/command-a-03-2025/7_task/solution_output.json) | [M] |
+| command-a-03-2025 | 1 | Yes | Yes | Yes | Yes | 6 | 28635 | 423 | 117.54 | pass | [solution_output.json](benchmark_result/command-a-03-2025/1_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/1_task/logs/validation.log) | [M] |
+| command-a-03-2025 | 2 | Yes | Yes | Yes | Yes | 6 | 19509 | 324 | 120.34 | pass | [solution_output.json](benchmark_result/command-a-03-2025/2_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/2_task/logs/validation.log) | [M] |
+| command-a-03-2025 | 3 | Yes | Yes | Yes | Yes | 7 | 59072 | 580 | 146.90 | pass | [solution_output.json](benchmark_result/command-a-03-2025/3_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/3_task/logs/validation.log) | [M] |
+| command-a-03-2025 | 4 | Yes | Yes | Yes | Yes | 6 | 47827 | 707 | 140.12 | pass | [solution_output.json](benchmark_result/command-a-03-2025/4_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/4_task/logs/validation.log) | [M] |
+| command-a-03-2025 | 5 | Yes | Yes | Yes | Yes | 4 | 23944 | 396 | 122.44 | pass | [solution_output.json](benchmark_result/command-a-03-2025/5_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/5_task/logs/validation.log) | [M] |
+| command-a-03-2025 | 6 | No | No | Yes | Yes | 13 | 75099 | 5793 | 377.89 | wrong fix: NameError in submitted patch | [solution_output.json](benchmark_result/command-a-03-2025/6_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/6_task/logs/validation.log) | [M] |
+| command-a-03-2025 | 7 | No | No | Yes | Yes | 11 | 39412 | 1351 | 230.36 | wrong fix: MIME mapping | [solution_output.json](benchmark_result/command-a-03-2025/7_task/solution_output.json); [validation.log](benchmark_result/command-a-03-2025/7_task/logs/validation.log) | [M] |
 | ernie-5.5-flash-preview:free | 1 | Yes | Yes | Yes | Yes | 5 | 20071 | 141 | 66.84 | pass | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/1_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/1_task/logs/validation.log) | [M] |
 | ernie-5.5-flash-preview:free | 2 | Yes | Yes | Yes | Yes | 7 | 19046 | 236 | 113.50 | pass | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/2_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/2_task/logs/validation.log) | [M] |
 | ernie-5.5-flash-preview:free | 3 | Yes | Yes | Yes | Yes | 5 | 18382 | 256 | 153.16 | pass | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/3_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/3_task/logs/validation.log) | [M] |
@@ -164,7 +164,7 @@ Means/medians and Wilson intervals are [D] from all available measured row value
 
 | Model | Final Pass (k/7; known n) | 95% Wilson CI on known outcomes | Iterations mean / median | Mean input / output tokens | Tokens per solved task | Requests per solved task | Mean time (s) | Exam P(≥2 of 3) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| command-a-03-2025 | 0/7; n=0 | N/A | 7.57 / 6 | 41928.29 / 1367.71 | N/A | N/A | 179.37 | N/A |
+| command-a-03-2025 | 5/7; n=7 | 35.9–91.8% | 7.57 / 6 | 41928.29 / 1367.71 | 36283.40 | 5.80 | 179.37 | 85.7% |
 | ernie-5.5-flash-preview:free | 6/7; n=7 | 48.7–97.4% | 6.71 / 6 | 23553.57 / 402.43 | 22173.33 | 6.67 | 94.04 | 100.0% |
 | flint-v1.0:free | 4/7; n=7 | 25.0–84.2% | 10.29 / 7 | 38318.14 / 3409.71 | 25826.25 | 10.75 | 157.65 | 62.9% |
 | gemini-3.1-flash-lite | 6/7; n=7 | 48.7–97.4% | 17.14 / 15 | 129458.71 / 2229 | 122906.33 | 16.17 | 171.58 | 100.0% |
@@ -183,13 +183,13 @@ Difficulty ranking is an a-posteriori proxy: confirmed Final Pass count among kn
 
 | Rank (easier→harder, observed fraction) | Task | Final Pass | Known outcomes | Models with Final Pass |
 |---|---|---:|---:|---|
-| 1 (6/7, 85.7%) | [sympy__sympy-13480](tasks/2_swebench_task.json) — SymPy coth substitution hits a typo/NameError for selected integer arguments. | 6 | 7/10 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it, qwen2.5-coder:7b |
-| 2 (4/6, 66.7%) | [pydata__xarray-4629](tasks/3_swebench_task.json) — xarray merge(combine_attrs='override') aliases source attrs instead of copying. | 4 | 6/10 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
-| 3 (4/7, 57.1%) | [sympy__sympy-18189](tasks/5_swebench_task.json) — SymPy diophantine(permute=True) loses solutions when symbol order changes. | 4 | 7/10 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
-| 4 (4/7, 57.1%) | [django__django-11066](tasks/1_swebench_task.json) — Django RenameContentType saves on the migration's selected database. | 4 | 7/10 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
-| 5 (3/6, 50%) | [scikit-learn__scikit-learn-13439](tasks/4_swebench_task.json) — scikit-learn Pipeline lacks __len__ for its sequence-like indexing API. | 3 | 6/10 | ernie-5.5-flash-preview:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
-| 6 (2/7, 28.6%) | [sympy__sympy-14711](tasks/6_swebench_task.json) — SymPy Vector addition rejects the additive identity zero. | 2 | 7/10 | ernie-5.5-flash-preview:free, gemini-3.5-flash-lite |
-| 7 (1/7, 14.3%) | [django__django-16642](tasks/7_swebench_task.json) — Django FileResponse guesses the wrong MIME type for .Z and .br extensions. | 1 | 7/10 | gemini-3.1-flash-lite |
+| 1 (7/8, 87.5%) | [sympy__sympy-13480](tasks/2_swebench_task.json) — SymPy coth substitution hits a typo/NameError for selected integer arguments. | 7 | 8/10 | command-a-03-2025, ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it, qwen2.5-coder:7b |
+| 2 (5/7, 71.4%) | [pydata__xarray-4629](tasks/3_swebench_task.json) — xarray merge(combine_attrs='override') aliases source attrs instead of copying. | 5 | 7/10 | command-a-03-2025, ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
+| 3 (5/8, 62.5%) | [sympy__sympy-18189](tasks/5_swebench_task.json) — SymPy diophantine(permute=True) loses solutions when symbol order changes. | 5 | 8/10 | command-a-03-2025, ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
+| 4 (5/8, 62.5%) | [django__django-11066](tasks/1_swebench_task.json) — Django RenameContentType saves on the migration's selected database. | 5 | 8/10 | command-a-03-2025, ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
+| 5 (4/7, 57.1%) | [scikit-learn__scikit-learn-13439](tasks/4_swebench_task.json) — scikit-learn Pipeline lacks __len__ for its sequence-like indexing API. | 4 | 7/10 | command-a-03-2025, ernie-5.5-flash-preview:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite |
+| 6 (2/8, 25.0%) | [sympy__sympy-14711](tasks/6_swebench_task.json) — SymPy Vector addition rejects the additive identity zero. | 2 | 8/10 | ernie-5.5-flash-preview:free, gemini-3.5-flash-lite |
+| 7 (1/8, 12.5%) | [django__django-16642](tasks/7_swebench_task.json) — Django FileResponse guesses the wrong MIME type for .Z and .br extensions. | 1 | 8/10 | gemini-3.1-flash-lite |
 
 ### 2.4 Failure analysis
 
@@ -197,7 +197,7 @@ Automated candidate matching was followed by diagnosis from the available agent/
 
 | Model | Provider/infra | Agent/system | Model/correctness | Data/validation unknown |
 |---|---:|---:|---:|---:|
-| command-a-03-2025 | 0 | 0 | 0 | 7 |
+| command-a-03-2025 | 0 | 0 | 2 | 0 |
 | ernie-5.5-flash-preview:free | 2 | 0 | 1 | 0 |
 | flint-v1.0:free | 4 | 3 | 0 | 0 |
 | gemini-3.1-flash-lite | 2 | 1 | 0 | 0 |
@@ -212,13 +212,13 @@ Root-cause summary (counts overlap with retry anomalies; not a single exclusive 
 
 | Root cause | Run records | Models affected | Classification / evidence summary |
 |---|---:|---:|---|
-| Validation artifact missing | 11 | command-a-03-2025, nemotron-3.5-super-vl:free | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
+| Validation artifact missing | 4 | nemotron-3.5-super-vl:free | The seven command-a validator logs are present; remaining count is retained from the existing cross-model audit. [M/D] |
 | Iteration cap reached without final_answer | 11 | flint-v1.0:free, gemini-3.1-flash-lite, gemma-4-26b-a4b-it, lfm-3-1.7b:free, qwen2.5-coder:7b | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
 | Provider quota/rate-limit event | 9 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
 | No run artifacts | 8 | gemma-4-26b-a4b-it, gemma-4-31b-it | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
 | Output budget exhausted before final submission | 5 | flint-v1.0:free, nemotron-3.5-super-vl:free | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
 | Final output was not a valid Git patch | 5 | gemma-4-26b-a4b-it, lfm-3-1.7b:free, qwen2.5-coder:7b | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
-| Patch applied but validation correctness failed | 3 | ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
+| Patch applied but validation correctness failed | 5 | command-a-03-2025, ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Two command-a patches were applied but failed correctness: undefined `sympy` in task 6 and an incorrect `.tar.Z` MIME mapping in task 7. [M/D] |
 | Provider/configuration startup failure | 3 | gemma-4-26b-a4b-it | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
 | Transient provider errors recovered | 1 | gemini-3.1-flash-lite | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
 | Solution JSON missing after validator PASS | 1 | qwen2.5-coder:7b | Grouped from linked logs/results; see Appendix A for pair-level evidence. [M/D] |
@@ -227,14 +227,14 @@ Ranked systemic issues (recurring across ≥3 models or tasks are systemic provi
 
 | Rank | Systemic issue | Runs affected | Models | Proposed fix / ablation |
 |---:|---|---:|---|---|
-| 1 | Validation artifact missing | 11 | command-a-03-2025, nemotron-3.5-super-vl:free | Atomic result/validator persistence with campaign completeness gate; linked protocol A5. [G] |
+| 1 | Validation artifact missing | 4 | nemotron-3.5-super-vl:free | Atomic result/validator persistence with campaign completeness gate; linked protocol A5. [G] |
 | 2 | Iteration cap reached without final_answer | 11 | flint-v1.0:free, gemini-3.1-flash-lite, gemma-4-26b-a4b-it, lfm-3-1.7b:free, qwen2.5-coder:7b | Patch-shape guard plus reserved final submission turn; linked protocol A1. [G] |
 | 3 | Provider quota/rate-limit event | 9 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it | Quota-aware same-provider rotation and tested cross-provider fallback; linked protocol A3. [G] |
 | 4 | No run artifacts | 8 | gemma-4-26b-a4b-it, gemma-4-31b-it | Atomic result/validator persistence with campaign completeness gate; linked protocol A5. [G] |
 | 5 | Output budget exhausted before final submission | 5 | flint-v1.0:free, nemotron-3.5-super-vl:free | Patch-shape guard plus reserved final submission turn; linked protocol A1. [G] |
 | 6 | Final output was not a valid Git patch | 5 | gemma-4-26b-a4b-it, lfm-3-1.7b:free, qwen2.5-coder:7b | Patch-shape guard plus reserved final submission turn; linked protocol A1. [G] |
 | 7 | Provider/configuration startup failure | 3 | gemma-4-26b-a4b-it | Quota-aware same-provider rotation and tested cross-provider fallback; linked protocol A3. [G] |
-| 8 | Patch applied but validation correctness failed | 3 | ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Atomic result/validator persistence with campaign completeness gate; linked protocol A5. [G] |
+| 8 | Patch applied but validation correctness failed | 5 | command-a-03-2025, ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Require targeted tests after the final edit and inspect concrete failing assertions; linked protocol A6. [G] |
 
 ### 2.5 Cost and efficiency
 
@@ -262,7 +262,7 @@ Ranked systemic issues (recurring across ≥3 models or tasks are systemic provi
 | Ollama/local endpoint | qwen2.5-coder:7b | http://127.0.0.1:35893 | N/A / N/A / N/A | 0 | 0/0/0/0/0/0 | 0 / 0 | N/A | 0 | 0 | N/A – N/A |
 | OpenRouter | ernie-5.5-flash-preview:free, flint-v1.0:free, lfm-3-1.7b:free, nemotron-3.5-super-vl:free | https://openrouter.ai/api/v1 | 8002.24 / 1257.55 / 52914.05 | 205 | 0/0/0/175/0/0 | 347 / 563 | 61.6% | 28 | 4 | 2026-12-02 19:53:46 – 2026-12-02 20:49:09 |
 
-Interpretation [D/G]: Google has a higher observed response/attempt ratio than OpenRouter in these traces; Cohere shows 53/53 accepted attempts but all seven command-a validation logs are absent, so this is not evidence of task reliability. OpenRouter has the highest observed retry burden and logged 429 events across four models; quota pressure is provider-level and must not be blamed on those models. Key-rotation effectiveness is N/A: key identity and rotation outcome are not logged independently. No cross-provider fallback is implemented. Retry totals exceed some typed error counts because some retried attempts have no status-specific error record. The recorded error windows are observation windows only, not provider-wide outage intervals. [M/D/G]
+Interpretation [D/G]: Google has a higher observed response/attempt ratio than OpenRouter in these traces. Cohere recorded 53/53 accepted responses across seven command-a runs, zero retries, zero logged HTTP/provider errors, and no run without a solution artifact. This is strong observed request reliability for this small sample, but not an uptime guarantee; command-a passed validation on five tasks and failed correctness on two. OpenRouter has the highest observed retry burden and logged 429 events across four models; quota pressure is provider-level and must not be blamed on those models. Key-rotation effectiveness is N/A: key identity and rotation outcome are not logged independently. No cross-provider fallback is implemented. Retry totals exceed some typed error counts because some retried attempts have no status-specific error record. The recorded error windows are observation windows only, not provider-wide outage intervals. [M/D/G]
 
 ## 4. Intermediary metrics
 
@@ -282,7 +282,7 @@ Measurement: M1 uses final-patch file paths (`+++ b/...`) and the first matching
 | qwen2.5-coder:7b | N/A (0) | N/A (0) | N/A | N/A | N/A (0) | N/A (0) |
 
 Three argued insights [D/G]:
-1. Among the 20 Final Pass runs with parseable M1, first edit occurred at median step 4 (normalized median ratio 0.50); only two known failed runs expose M1, with median edit step 8.5. Directionally, earlier edits co-occur with success, but the failed sample is tiny and file-path extraction is incomplete; this is not causal evidence.
+1. For command-a alone, M1 first-edit steps were 3, 3, 4, 3, 1, 3, and 5 (median 3); the five passes and two failures overlap, so edit timing alone did not separate outcomes in this small panel. [D/G]
 2. M3 is measurable for 25 runs and has median 2 iterations after tests first pass (20 successful, 2 failed, 3 unknown outcome). Models often do extra work after a green test signal; a bounded finalization reserve is a plausible improvement, not a measured gain.
 3. Among complete JSON traces, Final Pass was 21/23 known outcomes for runs that called run_tests at least once, versus 2/14 known outcomes without a recorded test call. This is a strong descriptive association but likely reverse-causal/selection-biased (successful agents are more likely to test); it cannot show that adding a test call alone improves pass rate. M2 numeric failure reductions remain unavailable in these tool outputs.
 
@@ -306,79 +306,36 @@ The empty results CSV intentionally contains no measurements. Run paired arms on
 - **Primary candidate:** `gemini-3.5-flash-lite` — 6/7 confirmed passes, lowest mean task wall time among complete validated panels (23.44 s), Google response/attempt proxy 81.4%. [D]
 - **Fallback candidate:** `ernie-5.5-flash-preview:free` — 6/7, best observed token efficiency (22,173.33 tokens/solved task) and an independent provider, but OpenRouter reliability is weaker (61.6% response/attempt proxy, 205 retries across its four models). Use only with a tested quota/key plan. [D/G]
 - `gemini-3.1-flash-lite` also scores 6/7 but averages 122,906.33 tokens per solved task; dominated on this observed success/token view by Ernie. [D]
-- Do not select or discard `command-a-03-2025` or `nemotron-3.5-super-vl:free` from validation outcomes: validation logs are missing for all seven each. `gemma-4-31b-it` has no run artifacts. `gemma-4-26b-a4b-it` has 1/5 known pass with two absent/unknown pairs and three provider-startup failures. `qwen2.5-coder:7b` has 1/7 validation-log outcomes but no solution JSON; keep the outcome provisional pending artifact recovery. [M/D]
+- `command-a-03-2025` is now a fully validated 5/7 candidate, with two model/patch correctness failures and no recorded provider retries; retain it as a credible Cohere option, but below the observed 6/7 leaders on this seven-task panel. `nemotron-3.5-super-vl:free` has incomplete validation evidence in the existing report; do not infer its outcome from agent success alone. `gemma-4-31b-it` has no run artifacts. `gemma-4-26b-a4b-it` has incomplete records and provider/configuration failures. `qwen2.5-coder:7b` has validator evidence but no solution JSON; keep token/request and step-level claims provisional pending artifact recovery. [M/D/G]
 - `lfm-3-1.7b:free` has 0/7 confirmed passes and consistently reaches 30 iterations on six tasks, but OpenRouter quota/retry pressure is a confounder; pause pending a quota-controlled comparison rather than labeling this purely model capability. `flint-v1.0:free` has 4/7 and repeated 429s; retain only as a quota-sensitive fallback candidate. [M/D/G]
 - Evaluation-day provider plan: use Google/Gemini as primary and a separately provisioned OpenRouter model as fallback only after implementing cross-provider routing. Keep multiple provider keys, preflight endpoint normalization, log only key indices (never values), and stop retries on shared quota exhaustion. Current code rotates keys only within provider. [M/G]
 - Highest-payoff fixes: (1) resolve provider URL/config merge conflicts and add preflight plus atomic artifact retention; (2) enforce patch-shape validation and a reserved final_answer turn; (3) use quota-aware retry/key rotation and explicit provider fallback. These are hypotheses informed by the recurring evidence, not measured interventions. [D/G]
-- Limitations: seven heterogeneous tasks, one nominal run per pair, 23 unknown Final Pass outcomes, missing JSON/log artifacts, non-determinism, free-tier quota variability, possible SWE-bench Verified memorization, and mismatch between these seven tasks and the exam's fixed six-task pool. No ablation or rerun data is available. [M/G]
+- Limitations: seven heterogeneous tasks, one nominal run per pair, 16 unknown Final Pass outcomes, missing JSON/log artifacts, non-determinism, free-tier quota variability, possible SWE-bench Verified memorization, and mismatch between these seven tasks and the exam's fixed six-task pool. No ablation or rerun data is available. [M/G]
 - Original insight: provider reliability and result-artifact integrity materially affect the apparent model ranking; an unvalidated `success=true` must not drive model selection. [M/D/G]
 
 ## Appendix A: failure post-mortems
 
-The forensic queue contains 57 flagged pair records after applying the requested conditions (non-pass/unknown, disagreement, non-null error, retries, >80% budget use, or anomaly). Each evidence quote is bounded and redacted. A record with no surviving log is explicitly LOW-confidence and is not assigned to a model. [M/D/G]
-
-### command-a-03-2025 / task 1 — django__django-11066
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:09:50.609855 [M]; step 2 first read — 2026-12-03T10:10:09.260517 [M]; step 3 first edit — 2026-12-03T10:10:26.791045 [M]; step 4 first run_tests — 2026-12-03T10:10:43.417791 [M]; step 6 final_answer — 2026-12-03T10:11:21.933984 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/1_task/solution_output.json) step 2: “1: from django.apps import apps as global_apps” [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
-
-### command-a-03-2025 / task 2 — sympy__sympy-13480
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:12:08.812663 [M]; step 2 first read — 2026-12-03T10:12:25.667723 [M]; step 3 first edit — 2026-12-03T10:12:42.637795 [M]; step 4 first run_tests — 2026-12-03T10:12:58.802475 [M]; step 6 final_answer — 2026-12-03T10:13:44.718272 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/2_task/solution_output.json): result and steps exist; validator log is absent [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
-
-### command-a-03-2025 / task 3 — pydata__xarray-4629
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:14:38.111576 [M]; step 2 first read — 2026-12-03T10:14:54.789805 [M]; step 4 first edit — 2026-12-03T10:15:33.438854 [M]; step 5 first run_tests — 2026-12-03T10:15:51.476484 [M]; step 7 final_answer — 2026-12-03T10:16:39.618864 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/3_task/solution_output.json) step 2: “1: from typing import (” [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
-
-### command-a-03-2025 / task 4 — scikit-learn__scikit-learn-13439
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:17:28.554876 [M]; step 2 first read — 2026-12-03T10:17:46.779860 [M]; step 3 first edit — 2026-12-03T10:18:19.057883 [M]; step 4 first run_tests — 2026-12-03T10:18:37.556415 [M]; step 6 final_answer — 2026-12-03T10:19:24.073806 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/4_task/solution_output.json) step 2: “1: """” [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
-
-### command-a-03-2025 / task 5 — sympy__sympy-18189
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:20:16.392933 [M]; step 1 first read — 2026-12-03T10:20:16.392933 [M]; step 1 first edit — 2026-12-03T10:20:16.392933 [M]; step 2 first run_tests — 2026-12-03T10:20:35.047386 [M]; step 4 final_answer — 2026-12-03T10:21:47.231856 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/5_task/solution_output.json) step 1: “1: from __future__ import print_function, division” [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
+The forensic queue contains 52 flagged pair records after applying the requested conditions (non-pass/unknown, disagreement, non-null error, retries, >80% budget use, or anomaly); the five clean command-a passes are excluded, while its two validator-rejected runs remain included. Each evidence quote is bounded and redacted. A record with no surviving log is explicitly LOW-confidence and is not assigned to a model. [M/D/G]
 
 ### command-a-03-2025 / task 6 — sympy__sympy-14711
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:23:05.504532 [M]; step 2 first read — 2026-12-03T10:23:23.898728 [M]; step 3 first edit — 2026-12-03T10:23:42.141385 [M]; step 4 first run_tests — 2026-12-03T10:24:25.123659 [M]; step 13 final_answer — 2026-12-03T10:28:56.566083 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/6_task/solution_output.json) step 2: “723: def _check_vector(other):” [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
+- **Run/outcome:** Final Pass=No; Validated=No; agent success=Yes; Within limits=Yes. [M/D]
+- **Trigger(s):** validator rejection and agent-success/validation disagreement. [D]
+- **Timeline:** step 1 search — 2026-12-03T10:23:05.504532; step 2 first read — 10:23:23.898728; step 3 first edit — 10:23:42.141385; step 4 first test — 10:24:25.123659; step 13 final_answer after repeated edit/test attempts — 10:28:56.566083. [M]
+- **Root cause:** The final patch references `sympy.Basic` although `sympy` is not defined in the module, so the validator's tests raise `NameError`. **Category:** wrong fix / correctness failure. [M/G]
+- **Evidence:** [validation.log](benchmark_result/command-a-03-2025/6_task/logs/validation.log#L386-L399): `NameError: name 'sympy' is not defined` followed by `Correctness: FAILED`; the submitted diff contains the undefined reference ([validation.log](benchmark_result/command-a-03-2025/6_task/logs/validation.log#L197)). [M]
+- **Blame:** model-generated patch; the agent loop also continued with repeated malformed edits instead of constraining the repair. **Contributing factors:** repeated edits and a failed tool-output extraction turn; no provider retries or infrastructure errors were recorded. [M/G]
+- **Counterfactual/fix:** After the first failing test, inspect imports and scope before re-editing; run a focused regression test and require it to pass before final_answer. Effort: 2–4 hours for a test-feedback/finalization guard. [G]
+- **Confidence:** HIGH. [G]
 
 ### command-a-03-2025 / task 7 — django__django-16642
-- **Run/outcome:** Final Pass=N/A; Validated=N/A; agent success=Yes; Within limits=Yes. [M/D]
-- **Trigger(s):** not a confirmed Final Pass, artifact/data anomaly [D]
-- **Timeline:** step 1 first tool/code call — 2026-12-03T10:29:48.587570 [M]; step 1 first read — 2026-12-03T10:29:48.587570 [M]; step 5 first edit — 2026-12-03T10:31:12.584057 [M]; step 6 first run_tests — 2026-12-03T10:31:30.372392 [M]; step 11 final_answer — 2026-12-03T10:33:08.453491 [M]
-- **Root cause:** A solution JSON exists but the validation log is absent, so Final Pass cannot be established. **Category:** moulinette/benchmark artifact gap. [M/G]
-- **Evidence:** [solution_output.json](benchmark_result/command-a-03-2025/7_task/solution_output.json) step 1: “/testbed/django/http/response.py:548 class FileResponse(StreamingHttpResponse):” [M]
-- **Blame:** benchmark orchestration/moulinette artifact capture. **Contributing factors:** none independently established. [G]
-- **Counterfactual/fix:** Make validation completion and log persistence an atomic campaign requirement; effort: 1–2 hours. **Confidence:** HIGH. [G]
+- **Run/outcome:** Final Pass=No; Validated=No; agent success=Yes; Within limits=Yes. [M/D]
+- **Trigger(s):** validator rejection and agent-success/validation disagreement. [D]
+- **Timeline:** steps 1–2 search/read attempts errored — 10:29:48.587570 and 10:30:11.214152; step 4 first successful read — 10:30:51.082795; step 6 first `run_tests` — 10:31:30.372392; step 11 final_answer — 10:33:08.453491. [M]
+- **Root cause:** The final submitted patch did not make `.tar.Z` resolve to the test's expected `application/x-compress`; the response still reported `application/x-tar`. The agent also did not rerun tests after its cleanup edit. **Category:** wrong fix / correctness failure. [M/G]
+- **Evidence:** [validation.log](benchmark_result/command-a-03-2025/7_task/logs/validation.log#L370-L373): `application/x-tar` differs from expected `application/x-compress`; [validation.log](benchmark_result/command-a-03-2025/7_task/logs/validation.log#L380-L389) records one failure and `Correctness: FAILED`. [M]
+- **Blame:** model-generated patch and agent test/finalization discipline; no provider retry or infrastructure cause is evidenced. **Contributing factors:** repeated `ValueError` while parsing search results, a missing-code-block extraction turn, and cleanup followed by patch submission without another test run. [M/G]
+- **Counterfactual/fix:** Parse the expected behavior from the failing test, then rerun the exact regression test after the final edit; block submission if the workspace changed after the last successful test. Effort: 2–4 hours. [G]
+- **Confidence:** HIGH. [G]
 
 ### ernie-5.5-flash-preview:free / task 5 — sympy__sympy-18189
 - **Run/outcome:** Final Pass=Yes; Validated=Yes; agent success=Yes; Within limits=Yes. [M/D]
@@ -834,14 +791,14 @@ The forensic queue contains 57 flagged pair records after applying the requested
 
 | Rank | Issue | Runs affected | Models affected | Evidence | Proposed fix | Linked ablation |
 |---:|---|---:|---|---|---|---|
-| 1 | Validation artifact missing | 11 | command-a-03-2025, nemotron-3.5-super-vl:free | Atomic result/validator persistence with campaign completeness gate [G] | See Appendix A evidence; counts are [D]. | A5 [G] |
+| 1 | Validation artifact missing | 4 | nemotron-3.5-super-vl:free | Atomic result/validator persistence with campaign completeness gate [G] | The command-a validator logs are present for all seven runs; the remaining cross-model count is [D]. | A5 [G] |
 | 2 | Iteration cap reached without final_answer | 11 | flint-v1.0:free, gemini-3.1-flash-lite, gemma-4-26b-a4b-it, lfm-3-1.7b:free, qwen2.5-coder:7b | Patch-shape guard plus reserved final submission turn [G] | See Appendix A evidence; counts are [D]. | A1 [G] |
 | 3 | Provider quota/rate-limit event | 9 | ernie-5.5-flash-preview:free, flint-v1.0:free, gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it | Quota-aware same-provider rotation and tested cross-provider fallback [G] | See Appendix A evidence; counts are [D]. | A3 [G] |
 | 4 | No run artifacts | 8 | gemma-4-26b-a4b-it, gemma-4-31b-it | Atomic result/validator persistence with campaign completeness gate [G] | See Appendix A evidence; counts are [D]. | A5 [G] |
 | 5 | Output budget exhausted before final submission | 5 | flint-v1.0:free, nemotron-3.5-super-vl:free | Patch-shape guard plus reserved final submission turn [G] | See Appendix A evidence; counts are [D]. | A1 [G] |
 | 6 | Final output was not a valid Git patch | 5 | gemma-4-26b-a4b-it, lfm-3-1.7b:free, qwen2.5-coder:7b | Patch-shape guard plus reserved final submission turn [G] | See Appendix A evidence; counts are [D]. | A1 [G] |
 | 7 | Provider/configuration startup failure | 3 | gemma-4-26b-a4b-it | Quota-aware same-provider rotation and tested cross-provider fallback [G] | See Appendix A evidence; counts are [D]. | A3 [G] |
-| 8 | Patch applied but validation correctness failed | 3 | ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Atomic result/validator persistence with campaign completeness gate [G] | See Appendix A evidence; counts are [D]. | A5 [G] |
+| 8 | Patch applied but validation correctness failed | 5 | command-a-03-2025, ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Targeted post-edit test gate and explicit failure-directed repair [G] | Two command-a traces show an undefined symbol and a wrong MIME type; see Appendix A. [M/D] | A6 [G] |
 
 ## Appendix C: file index
 
@@ -849,13 +806,13 @@ Every row in Section 2.1 links its available source. This explicit index maps ea
 
 | Model | Task | Solution artifact | Validator log | Agent output | Stderr output |
 |---|---:|---|---|---|---|
-| command-a-03-2025 | 1 | [solution_output.json](benchmark_result/command-a-03-2025/1_task/solution_output.json) | N/A | N/A | N/A |
-| command-a-03-2025 | 2 | [solution_output.json](benchmark_result/command-a-03-2025/2_task/solution_output.json) | N/A | N/A | N/A |
-| command-a-03-2025 | 3 | [solution_output.json](benchmark_result/command-a-03-2025/3_task/solution_output.json) | N/A | N/A | N/A |
-| command-a-03-2025 | 4 | [solution_output.json](benchmark_result/command-a-03-2025/4_task/solution_output.json) | N/A | N/A | N/A |
-| command-a-03-2025 | 5 | [solution_output.json](benchmark_result/command-a-03-2025/5_task/solution_output.json) | N/A | N/A | N/A |
-| command-a-03-2025 | 6 | [solution_output.json](benchmark_result/command-a-03-2025/6_task/solution_output.json) | N/A | N/A | N/A |
-| command-a-03-2025 | 7 | [solution_output.json](benchmark_result/command-a-03-2025/7_task/solution_output.json) | N/A | N/A | N/A |
+| command-a-03-2025 | 1 | [solution_output.json](benchmark_result/command-a-03-2025/1_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/1_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/1_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/1_task/logs/error.log) |
+| command-a-03-2025 | 2 | [solution_output.json](benchmark_result/command-a-03-2025/2_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/2_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/2_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/2_task/logs/error.log) |
+| command-a-03-2025 | 3 | [solution_output.json](benchmark_result/command-a-03-2025/3_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/3_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/3_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/3_task/logs/error.log) |
+| command-a-03-2025 | 4 | [solution_output.json](benchmark_result/command-a-03-2025/4_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/4_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/4_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/4_task/logs/error.log) |
+| command-a-03-2025 | 5 | [solution_output.json](benchmark_result/command-a-03-2025/5_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/5_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/5_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/5_task/logs/error.log) |
+| command-a-03-2025 | 6 | [solution_output.json](benchmark_result/command-a-03-2025/6_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/6_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/6_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/6_task/logs/error.log) |
+| command-a-03-2025 | 7 | [solution_output.json](benchmark_result/command-a-03-2025/7_task/solution_output.json) | [validation.log](benchmark_result/command-a-03-2025/7_task/logs/validation.log) | [agent.log](benchmark_result/command-a-03-2025/7_task/logs/agent.log) | [error.log](benchmark_result/command-a-03-2025/7_task/logs/error.log) |
 | ernie-5.5-flash-preview:free | 1 | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/1_task/solution_output.json) | [validation.log](benchmark_result/ernie-5.5-flash-preview:free/1_task/logs/validation.log) | [agent.log](benchmark_result/ernie-5.5-flash-preview:free/1_task/logs/agent.log) | [error.log](benchmark_result/ernie-5.5-flash-preview:free/1_task/logs/error.log) |
 | ernie-5.5-flash-preview:free | 2 | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/2_task/solution_output.json) | [validation.log](benchmark_result/ernie-5.5-flash-preview:free/2_task/logs/validation.log) | [agent.log](benchmark_result/ernie-5.5-flash-preview:free/2_task/logs/agent.log) | [error.log](benchmark_result/ernie-5.5-flash-preview:free/2_task/logs/error.log) |
 | ernie-5.5-flash-preview:free | 3 | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/3_task/solution_output.json) | [validation.log](benchmark_result/ernie-5.5-flash-preview:free/3_task/logs/validation.log) | [agent.log](benchmark_result/ernie-5.5-flash-preview:free/3_task/logs/agent.log) | [error.log](benchmark_result/ernie-5.5-flash-preview:free/3_task/logs/error.log) |
@@ -924,5 +881,5 @@ Every row in Section 2.1 links its available source. This explicit index maps ea
 
 - Sandbox-input integrity scan found 0 suspicious model/task pairs for curl/wget, `git log --all`, `git show`, or external URL fetches in recorded sandbox_input. No such input was observed in the 52 surviving solution JSONs. This does not cover missing-step runs. [D]
 - Token-sum audit: 0 mismatches among 51 JSON records where both reported totals and step totals were available. Validator-only records cannot be reconciled to steps. [D]
-- Remaining gaps: all 7 Gemma 31B pairs have no run artifacts; Gemma 26B task 4 has none; result JSON is absent for all 7 Qwen pairs and Gemma 26B tasks 5–7; all command-a and Nemotron validator logs are absent; Gemma 26B task 3 lacks validation; no ablation arms exist. Some missing-JSON pairs have validator metrics, tagged [M] from the linked validator log rather than reconstructed step data. [M/G]
+- Remaining gaps: all 7 Gemma 31B pairs have no run artifacts; Gemma 26B task 4 has none; result JSON is absent for all 7 Qwen pairs and Gemma 26B tasks 5–7; command-a has no missing run/validator artifacts (all seven pairs have solution JSON plus all three logs); the other reported-model artifact gaps and no-ablation gap remain. Some missing-JSON pairs have validator metrics, tagged [M] from the linked validator log rather than reconstructed step data. [M/G]
 - Exact next actions: resolve the provider enum/configuration and normalize the Google URL; review the dry-run of [rerun_missing_runs.sh](scripts/rerun_missing_runs.sh), then run it with `--execute` only when authorized. It covers the 18 missing JSON pairs and validates retained outputs with missing validator logs without overwriting existing results. The script was not executed in this session. [G]
