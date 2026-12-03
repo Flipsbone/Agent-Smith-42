@@ -24,7 +24,7 @@ KEY_FORMAT: Final = {
     TOGETHER: "TOGETHER_API_KEY",
     CEREBRAS: "CEREBRAS_API_KEY",
     FIREWORKS: "FIREWORKS_API_KEY",
-    COHERE: "COHERE_API_KEY"
+    COHERE: "COHERE_API_KEY",
     OLLAMA: "OLLAMA_API_KEY"
 }
 
@@ -53,8 +53,7 @@ MODELS_PER_PROVIDER: Final = {
     ],
     COHERE: [
         "command-r7b-12-2024"
-    ]
-
+    ],
     OLLAMA: [
             "gemma4:e4b",
             "mimo-v2.6:9b",

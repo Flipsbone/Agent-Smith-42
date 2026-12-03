@@ -11,7 +11,6 @@ from pydantic import ValidationError
 from requests import HTTPError, RequestException, Response, Session
 
 from agent_common.enums import KEY_FORMAT
-from agent_common.enums.provider import OLLAMA
 from agent_common.errors import LLMClientError
 from agent_common.models import Message, StepMetrics
 from agent_common.models.llm_client_model import (
@@ -55,13 +54,8 @@ class LLMClient:
         self.session_id: str = str(uuid.uuid4())
         self.payload: LLMParameters = self._init_payload()
         self.session: Session = Session()
-
-        if self.base_url == OLLAMA.rstrip("/"):
-            self.api_key_iterator: Iterator[str] = iter(["ollama"])
-        else:
-            self.api_key_iterator: Iterator[str] = iter(
-                self._list_api_keys(self._find_key_format(url))
-            )
+        self.api_key_iterator: Iterator[str] = iter(
+            self._list_api_keys(self._find_key_format(url)))
         self._get_next_api_key()
         self.start_time: float = time.time()
 
@@ -108,7 +102,7 @@ class LLMClient:
         effort: str | None = None
         if "openrouter.ai" in self.url and "gemma" not in self.model:
             session_id = self.session_id
-            reasoning_cfg = ReasoningConfig(effort="minimal", exclude=True)
+            reasoning_cfg = ReasoningConfig(effort="minimal", exclude=False)
         elif "googleapis.com" in self.url and "gemma" not in self.model:
             effort = "low"
 
@@ -138,7 +132,7 @@ class LLMClient:
         payload = self.payload.model_dump(mode="json", exclude_none=True)
         logger.debug("LLM payload:\n%s", json.dumps(payload, indent=4))
 
-        return {"url": self.url, "json": payload, "timeout": (5, 180)}
+        return {"url": self.url, "json": payload, "timeout": (5, 60)}
 
     def _save_step(self, response: LLMResponse, elapsed_ms: float) -> None:
         self._check_limits()
