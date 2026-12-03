@@ -1,0 +1,31 @@
+FAIL (exit code 1)
+
+============================================================
+VALIDATING SOLUTION
+============================================================
+Task ID: sympy__sympy-14711
+Benchmark: swebench
+Success claimed: False
+
+============================================================
+STEP 1: CORRECTNESS VALIDATION
+============================================================
+Solution doesn't look like a git patch
+Correctness: FAILED
+
+============================================================
+STEP 2: METRICS VALIDATION
+============================================================
+Iterations: 30 / 30 OK
+Input tokens: 83069 / 300000 OK
+Output tokens: 982 / 10000 OK
+Time: 110.0s / 900.0s OK
+Metrics: VALID
+
+============================================================
+FINAL RESULT
+============================================================
+Correctness: FAILED
+Metrics: VALID
+Overall: FAILED
+warning: `VIRTUAL_ENV=/home/bcondemi/Agent-Smith-42/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead

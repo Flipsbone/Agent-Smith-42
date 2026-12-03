@@ -1,0 +1,51 @@
+2026-12-02 20:44:49 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:44:55 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:06 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:06 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 20:45:06 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:12 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:23 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:23 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 20:45:24 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:30 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:41 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:41 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 20:45:41 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:47 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:58 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit) -> retry
+2026-12-02 20:45:58 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 20:46:01 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:07 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:18 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:18 | agent_common.llm_client | [WARNING] | llm_client.py:207 | Max retries on this key -> switch key
+2026-12-02 20:46:20 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:31 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:44 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:52 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Provider returned error) -> retry
+2026-12-02 20:46:59 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-min. ) -> retry
+2026-12-02 20:47:08 | agent_common.llm_client | [WARNING] | llm_client.py:167 | Code 429 (Rate limit exceeded: free-models-per-min. ) -> retry
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 4.1.8                                 │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      MCP Server, 4.1.8                           │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                          🎉 Update available: 4.2.6                          │
+│                      Run: pip install --upgrade fastmcp                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[12/02/26 20:44:48] INFO     Starting MCP server 'MCP Server'   transport.py:241
+                             with transport 'stdio'                             
