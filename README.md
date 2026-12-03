@@ -218,6 +218,7 @@ flowchart LR
 AI tools were used during the project for:
 
 - Technical research and concept summaries (`archives/`).
+- The SWE-bench benchmark report and its reproducible aggregation/forensic scripts were drafted with AI assistance and are intended for human review.
 - Log inspection and failure categorization on SWE-bench runs (`archives/improvement.md`) to refine prompt rules.
 - Structuring and formatting project documentation (`README.md`).
 
