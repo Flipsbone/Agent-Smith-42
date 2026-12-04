@@ -259,7 +259,7 @@ On this task, each individual ablation is associated with fewer tokens and lower
   * `command-a-03-2025` (5/7): Reliable Cohere fallback with zero retries.
   * `gemini-3.1-flash-lite` (6/7): Effective, but uses >5x more tokens than Ernie.
   * `flint-v1.0:free` (4/7): Prone to 429 rate limits; last resort only.
-* **Excluded / Unverified:** `nemotron-3.5-super-vl:free`, `gemma-4-31b-it`, and `gemma-4-26b-a4b-it` (failed due to server overload, returning HTTP 503 (UNAVAILABLE: "The model is overloaded. Please try again later.")), `qwen` (1/7); `lfm-3-1.7b:free` (0/7 paused due to rate limits).
+* **Excluded / Unverified:** `nemotron-3.5-super-vl:free`, `gemma-4-31b-it`, and `gemma-4-26b-a4b-it` (failed due to server overload, returning HTTP 503 (UNAVAILABLE: "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.")), `qwen` (1/7); `lfm-3-1.7b:free` (0/7 paused due to rate limits).
 
 ### Possible Improvements
 * **Track token use:** Add a tokenizer library, such as `tiktoken` for compatible models, to estimate prompt size and warn before reaching the token budget. Keep using the provider's reported usage when available, since estimates can differ between models.
