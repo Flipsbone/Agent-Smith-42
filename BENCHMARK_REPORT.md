@@ -182,9 +182,17 @@ Automated candidate matching was followed by diagnosis from the available agent/
 
 ### 2.4 Visualizations
 
-- Model × task heatmap: [figures/model_task_heatmap.svg](figures/model_task_heatmap.svg). Gray=N/A; green=Final Pass; red=known non-pass. Source: generated from runs.json.
-- Success rates and 95% Wilson intervals: [figures/success_rate_wilson.svg](figures/success_rate_wilson.svg). Source: model aggregates.
-- Provider reliability: [figures/provider_reliability.svg](figures/provider_reliability.svg). Availability is an instrumentation-derived response/attempt proxy; see Section 3. Source: provider aggregates.
+![Model × task heatmap](figures/model_task_heatmap.svg)
+
+*Figure 1. Model × task results: gray=N/A, green=Final Pass, red=known non-pass. Generated from runs.json.*
+
+![Success rates with 95% Wilson intervals](figures/success_rate_wilson.svg)
+
+*Figure 2. Success rates by model with 95% Wilson intervals. Source: model aggregates.*
+
+![Provider reliability](figures/provider_reliability.svg)
+
+*Figure 3. Provider reliability. Availability is an instrumentation-derived response/attempt proxy; see Section 3. Source: provider aggregates.*
 
 ## 3. Provider reliability
 
