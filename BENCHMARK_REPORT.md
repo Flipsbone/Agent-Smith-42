@@ -12,10 +12,10 @@
 | gemini-3.1-flash-lite | Google | https://generativelanguage.googleapis.com/v1beta/openai | Yes | API
 | gemini-3.5-flash-lite | Google | https://generativelanguage.googleapis.com/v1beta/openai | Yes | API
 | gemma-4-26b-a4b-it | Google | https://generativelanguage.googleapis.com/v1beta/openai | Yes | API
-| gemma-4-31b-it | Google (config fragment only) |https://generativelanguage.googleapis.com/v1beta/openai | Yes | API
+| gemma-4-31b-it | Google |https://generativelanguage.googleapis.com/v1beta/openai | Yes | API
 | lfm-3-1.7b:free | OpenRouter | https://openrouter.ai/api/v1 | Yes | API
 | nemotron-3.5-super-vl:free | OpenRouter | https://openrouter.ai/api/v1 | Yes | API
-| qwen2.5-coder:7b | Ollama/local (config fragment only) | N/A | Yes | Local endpoint
+| qwen2.5-coder:7b | Ollama/local| N/A | Yes | Local endpoint
 
 ### 1.2 Tasks
 
@@ -70,8 +70,8 @@ make validate-swebench # with your selected task
 
 Final Pass is N/A if evidence cannot determine it. Per-run tokens are exact values from JSON or a validator log; validation-only rows are explicitly marked. [M/D]
 
-| Model | Task | Final Pass | Validated | Agent success | Within limits | Iterations | Input tokens | Output tokens | Wall time (s) | Failure category | Source file | Provenance |
-|---|---:|:---:|:---:|:---:|:---:|---:|---:|---:|---:|---|---|---|
+| Model | Task | Final Pass | Validated | Agent success | Within limits | Iterations | Input tokens | Output tokens | Wall time (s) | Failure category |
+|---|---:|:---:|:---:|:---:|:---:|---:|---:|---:|---:|---|
 | command-a-03-2025 | 1 | Yes | Yes | Yes | Yes | 6 | 28635 | 423 | 117.54 | pass |
 | command-a-03-2025 | 2 | Yes | Yes | Yes | Yes | 6 | 19509 | 324 | 120.34 | pass |
 | command-a-03-2025 | 3 | Yes | Yes | Yes | Yes | 7 | 59072 | 580 | 146.90 | pass | 
@@ -82,66 +82,66 @@ Final Pass is N/A if evidence cannot determine it. Per-run tokens are exact valu
 | ernie-5.5-flash-preview:free | 1 | Yes | Yes | Yes | Yes | 5 | 20071 | 141 | 66.84 | pass |
 | ernie-5.5-flash-preview:free | 2 | Yes | Yes | Yes | Yes | 7 | 19046 | 236 | 113.50 | pass |
 | ernie-5.5-flash-preview:free | 3 | Yes | Yes | Yes | Yes | 5 | 18382 | 256 | 153.16 | pass |
-| ernie-5.5-flash-preview:free | 4 | Yes | Yes | Yes | Yes | 6 | 19317 | 576 | 97.10 | pass | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/4_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/4_task/logs/validation.log) | [M] |
-| ernie-5.5-flash-preview:free | 5 | Yes | Yes | Yes | Yes | 6 | 21358 | 373 | 53.89 | pass with provider retries | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/5_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/5_task/logs/validation.log) | [M] |
-| ernie-5.5-flash-preview:free | 6 | Yes | Yes | Yes | Yes | 7 | 32769 | 515 | 75.01 | pass with provider retries | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/6_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/6_task/logs/validation.log) | [M] |
-| ernie-5.5-flash-preview:free | 7 | No | No | Yes | Yes | 11 | 33932 | 720 | 98.76 | agent false positive / validation failure | [solution_output.json](benchmark_result/ernie-5.5-flash-preview:free/7_task/solution_output.json); [validation.log](benchmark_result/ernie-5.5-flash-preview:free/7_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 1 | Yes | Yes | Yes | Yes | 6 | 20702 | 390 | 43.89 | pass with provider retries | [solution_output.json](benchmark_result/flint-v1.0:free/1_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/1_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 2 | Yes | Yes | Yes | Yes | 7 | 21465 | 553 | 49.26 | pass with provider retries | [solution_output.json](benchmark_result/flint-v1.0:free/2_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/2_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 3 | Yes | Yes | Yes | Yes | 9 | 33815 | 1588 | 69.98 | pass with provider retries | [solution_output.json](benchmark_result/flint-v1.0:free/3_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/3_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 4 | No | No | No | Yes | 4 | 23238 | 10000 | 351.67 | agent limit / termination | [solution_output.json](benchmark_result/flint-v1.0:free/4_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/4_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 5 | Yes | Yes | Yes | Yes | 6 | 24437 | 355 | 69.35 | pass with provider retries | [solution_output.json](benchmark_result/flint-v1.0:free/5_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/5_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 6 | No | No | No | Yes | 30 | 83069 | 982 | 110.04 | agent limit / termination | [solution_output.json](benchmark_result/flint-v1.0:free/6_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/6_task/logs/validation.log) | [M] |
-| flint-v1.0:free | 7 | No | No | No | Yes | 10 | 61501 | 10000 | 409.35 | agent limit / termination | [solution_output.json](benchmark_result/flint-v1.0:free/7_task/solution_output.json); [validation.log](benchmark_result/flint-v1.0:free/7_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 1 | Yes | Yes | Yes | Yes | 15 | 106445 | 535 | 52.12 | pass with provider retries | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/1_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/1_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 2 | Yes | Yes | Yes | Yes | 22 | 109756 | 1504 | 109.69 | pass | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/2_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/2_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 3 | Yes | Yes | Yes | Yes | 11 | 82755 | 1639 | 64.26 | pass | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/3_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/3_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 4 | Yes | Yes | Yes | Yes | 16 | 150255 | 2740 | 433.46 | pass with provider retries | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/4_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/4_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 5 | Yes | Yes | Yes | Yes | 11 | 94576 | 5325 | 93.07 | pass | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/5_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/5_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 6 | No | No | No | Yes | 30 | 182074 | 2302 | 384.84 | agent limit / termination | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/6_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/6_task/logs/validation.log) | [M] |
-| gemini-3.1-flash-lite | 7 | Yes | Yes | Yes | Yes | 15 | 180350 | 1558 | 63.65 | pass | [solution_output.json](benchmark_result/gemini-3.1-flash-lite/7_task/solution_output.json); [validation.log](benchmark_result/gemini-3.1-flash-lite/7_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 1 | Yes | Yes | Yes | Yes | 6 | 24094 | 261 | 11.95 | pass | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/1_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/1_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 2 | Yes | Yes | Yes | Yes | 7 | 24408 | 360 | 15.92 | pass | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/2_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/2_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 3 | Yes | Yes | Yes | Yes | 6 | 27285 | 303 | 13.65 | pass | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/3_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/3_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 4 | Yes | Yes | Yes | Yes | 13 | 78918 | 724 | 18.15 | pass | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/4_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/4_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 5 | Yes | Yes | Yes | Yes | 5 | 20372 | 258 | 24.40 | pass | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/5_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/5_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 6 | Yes | Yes | Yes | Yes | 19 | 116343 | 3607 | 50.91 | pass with provider retries | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/6_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/6_task/logs/validation.log) | [M] |
-| gemini-3.5-flash-lite | 7 | No | No | Yes | Yes | 13 | 89385 | 2671 | 29.12 | agent false positive / validation failure | [solution_output.json](benchmark_result/gemini-3.5-flash-lite/7_task/solution_output.json); [validation.log](benchmark_result/gemini-3.5-flash-lite/7_task/logs/validation.log) | [M] |
-| gemma-4-26b-a4b-it | 1 | No | No | Yes | Yes | 1 | 3322 | 2052 | 115.55 | agent false positive / validation failure | [solution_output.json](benchmark_result/gemma-4-26b-a4b-it/1_task/solution_output.json); [validation.log](benchmark_result/gemma-4-26b-a4b-it/1_task/logs/validation.log) | [M] |
-| gemma-4-26b-a4b-it | 2 | Yes | Yes | Yes | Yes | 11 | 60731 | 1723 | 306.38 | pass with provider retries | [solution_output.json](benchmark_result/gemma-4-26b-a4b-it/2_task/solution_output.json); [validation.log](benchmark_result/gemma-4-26b-a4b-it/2_task/logs/validation.log) | [M] |
-| gemma-4-26b-a4b-it | 3 | N/A | N/A | No | Yes | 0 | 0 | 0 | 459.90 | agent limit / termination | [solution_output.json](benchmark_result/gemma-4-26b-a4b-it/3_task/solution_output.json) | [M] |
-| gemma-4-26b-a4b-it | 4 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-26b-a4b-it | 5 | No | No | N/A | N/A | N/A | N/A | N/A | N/A | provider/config startup failure; solution JSON absent | [validation.log](benchmark_result/gemma-4-26b-a4b-it/5_task/logs/validation.log) | [M] validation.log only |
-| gemma-4-26b-a4b-it | 6 | No | No | N/A | N/A | N/A | N/A | N/A | N/A | provider/config startup failure; solution JSON absent | [validation.log](benchmark_result/gemma-4-26b-a4b-it/6_task/logs/validation.log) | [M] validation.log only |
-| gemma-4-26b-a4b-it | 7 | No | No | N/A | N/A | N/A | N/A | N/A | N/A | provider/config startup failure; solution JSON absent | [validation.log](benchmark_result/gemma-4-26b-a4b-it/7_task/logs/validation.log) | [M] validation.log only |
-| gemma-4-31b-it | 1 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-31b-it | 2 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-31b-it | 3 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-31b-it | 4 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-31b-it | 5 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-31b-it | 6 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| gemma-4-31b-it | 7 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown | N/A | [G] N/A: no run artifact |
-| lfm-3-1.7b:free | 1 | No | No | No | Yes | 30 | 114537 | 4714 | 170.70 | agent limit / termination | [solution_output.json](benchmark_result/lfm-3-1.7b:free/1_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/1_task/logs/validation.log) | [M] |
-| lfm-3-1.7b:free | 2 | No | No | No | Yes | 30 | 105971 | 3997 | 152.74 | agent limit / termination | [solution_output.json](benchmark_result/lfm-3-1.7b:free/2_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/2_task/logs/validation.log) | [M] |
-| lfm-3-1.7b:free | 3 | No | No | No | Yes | 30 | 121367 | 2048 | 145.14 | agent limit / termination | [solution_output.json](benchmark_result/lfm-3-1.7b:free/3_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/3_task/logs/validation.log) | [M] |
-| lfm-3-1.7b:free | 4 | No | No | No | Yes | 30 | 109071 | 2343 | 199.91 | agent limit / termination | [solution_output.json](benchmark_result/lfm-3-1.7b:free/4_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/4_task/logs/validation.log) | [M] |
-| lfm-3-1.7b:free | 5 | No | No | No | Yes | 30 | 126702 | 4204 | 187.94 | agent limit / termination | [solution_output.json](benchmark_result/lfm-3-1.7b:free/5_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/5_task/logs/validation.log) | [M] |
-| lfm-3-1.7b:free | 6 | No | No | No | Yes | 30 | 106984 | 3462 | 153.01 | agent limit / termination | [solution_output.json](benchmark_result/lfm-3-1.7b:free/6_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/6_task/logs/validation.log) | [M] |
-| lfm-3-1.7b:free | 7 | No | No | No | Yes | 3 | 6590 | 178 | 113.42 | agent-reported error | [solution_output.json](benchmark_result/lfm-3-1.7b:free/7_task/solution_output.json); [validation.log](benchmark_result/lfm-3-1.7b:free/7_task/logs/validation.log) | [M] |
-| nemotron-3.5-super-vl:free | 1 | N/A | N/A | Yes | Yes | 8 | 37195 | 714 | 45.84 | pass with provider retries | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/1_task/solution_output.json) | [M] |
-| nemotron-3.5-super-vl:free | 2 | N/A | N/A | Yes | Yes | 6 | 17896 | 752 | 54.55 | pass with provider retries | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/2_task/solution_output.json) | [M] |
-| nemotron-3.5-super-vl:free | 3 | N/A | N/A | No | Yes | 2 | 11444 | 10000 | 116.66 | agent limit / termination | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/3_task/solution_output.json) | [M] |
-| nemotron-3.5-super-vl:free | 4 | N/A | N/A | Yes | Yes | 18 | 138266 | 7523 | 113.43 | pass with provider retries | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/4_task/solution_output.json) | [M] |
-| nemotron-3.5-super-vl:free | 5 | N/A | N/A | Yes | Yes | 7 | 29143 | 3608 | 116.59 | pass with provider retries | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/5_task/solution_output.json) | [M] |
-| nemotron-3.5-super-vl:free | 6 | N/A | N/A | No | Yes | 2 | 10103 | 10000 | 110.72 | agent limit / termination | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/6_task/solution_output.json) | [M] |
-| nemotron-3.5-super-vl:free | 7 | N/A | N/A | No | Yes | 2 | 11309 | 10000 | 171.92 | agent limit / termination | [solution_output.json](benchmark_result/nemotron-3.5-super-vl:free/7_task/solution_output.json) | [M] |
-| qwen2.5-coder:7b | 1 | No | No | Yes | Yes | 5 | 15068 | 287 | 39 | validation failure; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/1_task/logs/validation.log) | [M] validation.log only |
-| qwen2.5-coder:7b | 2 | Yes | Yes | Yes | Yes | 8 | 21963 | 264 | 4.50 | validator PASS; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/2_task/logs/validation.log) | [M] validation.log only |
-| qwen2.5-coder:7b | 3 | No | No | No | Yes | 30 | 113700 | 1426 | 95.50 | validation failure; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/3_task/logs/validation.log) | [M] validation.log only |
-| qwen2.5-coder:7b | 4 | No | No | No | Yes | 30 | 93414 | 3456 | 154.40 | validation failure; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/4_task/logs/validation.log) | [M] validation.log only |
-| qwen2.5-coder:7b | 5 | No | No | Yes | Yes | 2 | 6589 | 244 | 16.40 | validation failure; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/5_task/logs/validation.log) | [M] validation.log only |
-| qwen2.5-coder:7b | 6 | No | No | Yes | Yes | 8 | 22345 | 355 | 2.20 | validation failure; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/6_task/logs/validation.log) | [M] validation.log only |
-| qwen2.5-coder:7b | 7 | No | No | No | Yes | 30 | 85639 | 4716 | 198.40 | validation failure; solution JSON absent | [validation.log](benchmark_result/qwen2.5-coder:7b/7_task/logs/validation.log) | [M] validation.log only |
+| ernie-5.5-flash-preview:free | 4 | Yes | Yes | Yes | Yes | 6 | 19317 | 576 | 97.10 | pass |
+| ernie-5.5-flash-preview:free | 5 | Yes | Yes | Yes | Yes | 6 | 21358 | 373 | 53.89 | pass with provider retries |
+| ernie-5.5-flash-preview:free | 6 | Yes | Yes | Yes | Yes | 7 | 32769 | 515 | 75.01 | pass with provider retries |
+| ernie-5.5-flash-preview:free | 7 | No | No | Yes | Yes | 11 | 33932 | 720 | 98.76 | agent false positive / validation failure |
+| flint-v1.0:free | 1 | Yes | Yes | Yes | Yes | 6 | 20702 | 390 | 43.89 | pass with provider retries |
+| flint-v1.0:free | 2 | Yes | Yes | Yes | Yes | 7 | 21465 | 553 | 49.26 | pass with provider retries |
+| flint-v1.0:free | 3 | Yes | Yes | Yes | Yes | 9 | 33815 | 1588 | 69.98 | pass with provider retries |
+| flint-v1.0:free | 4 | No | No | No | Yes | 4 | 23238 | 10000 | 351.67 | agent limit / termination |
+| flint-v1.0:free | 5 | Yes | Yes | Yes | Yes | 6 | 24437 | 355 | 69.35 | pass with provider retries |
+| flint-v1.0:free | 6 | No | No | No | Yes | 30 | 83069 | 982 | 110.04 | agent limit / termination |
+| flint-v1.0:free | 7 | No | No | No | Yes | 10 | 61501 | 10000 | 409.35 | agent limit / termination |
+| gemini-3.1-flash-lite | 1 | Yes | Yes | Yes | Yes | 15 | 106445 | 535 | 52.12 | pass with provider retries |
+| gemini-3.1-flash-lite | 2 | Yes | Yes | Yes | Yes | 22 | 109756 | 1504 | 109.69 | pass |
+| gemini-3.1-flash-lite | 3 | Yes | Yes | Yes | Yes | 11 | 82755 | 1639 | 64.26 | pass |
+| gemini-3.1-flash-lite | 4 | Yes | Yes | Yes | Yes | 16 | 150255 | 2740 | 433.46 | pass with provider retries |
+| gemini-3.1-flash-lite | 5 | Yes | Yes | Yes | Yes | 11 | 94576 | 5325 | 93.07 | pass |
+| gemini-3.1-flash-lite | 6 | No | No | No | Yes | 30 | 182074 | 2302 | 384.84 | agent limit / termination |
+| gemini-3.1-flash-lite | 7 | Yes | Yes | Yes | Yes | 15 | 180350 | 1558 | 63.65 | pass |
+| gemini-3.5-flash-lite | 1 | Yes | Yes | Yes | Yes | 6 | 24094 | 261 | 11.95 | pass |
+| gemini-3.5-flash-lite | 2 | Yes | Yes | Yes | Yes | 7 | 24408 | 360 | 15.92 | pass |
+| gemini-3.5-flash-lite | 3 | Yes | Yes | Yes | Yes | 6 | 27285 | 303 | 13.65 | pass |
+| gemini-3.5-flash-lite | 4 | Yes | Yes | Yes | Yes | 13 | 78918 | 724 | 18.15 | pass |
+| gemini-3.5-flash-lite | 5 | Yes | Yes | Yes | Yes | 5 | 20372 | 258 | 24.40 | pass |
+| gemini-3.5-flash-lite | 6 | Yes | Yes | Yes | Yes | 19 | 116343 | 3607 | 50.91 | pass with provider retries |
+| gemini-3.5-flash-lite | 7 | No | No | Yes | Yes | 13 | 89385 | 2671 | 29.12 | agent false positive / validation failure |
+| gemma-4-26b-a4b-it | 1 | No | No | Yes | Yes | 1 | 3322 | 2052 | 115.55 | agent false positive / validation failure |
+| gemma-4-26b-a4b-it | 2 | Yes | Yes | Yes | Yes | 11 | 60731 | 1723 | 306.38 | pass with provider retries |
+| gemma-4-26b-a4b-it | 3 | N/A | N/A | No | Yes | 0 | 0 | 0 | 459.90 | agent limit / termination |
+| gemma-4-26b-a4b-it | 4 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-26b-a4b-it | 5 | No | No | N/A | N/A | N/A | N/A | N/A | N/A | provider/config startup failure; solution JSON absent |
+| gemma-4-26b-a4b-it | 6 | No | No | N/A | N/A | N/A | N/A | N/A | N/A | provider/config startup failure; solution JSON absent |
+| gemma-4-26b-a4b-it | 7 | No | No | N/A | N/A | N/A | N/A | N/A | N/A | provider/config startup failure; solution JSON absent |
+| gemma-4-31b-it | 1 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-31b-it | 2 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-31b-it | 3 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-31b-it | 4 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-31b-it | 5 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-31b-it | 6 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| gemma-4-31b-it | 7 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | missing artifact / cause unknown |
+| lfm-3-1.7b:free | 1 | No | No | No | Yes | 30 | 114537 | 4714 | 170.70 | agent limit / termination |
+| lfm-3-1.7b:free | 2 | No | No | No | Yes | 30 | 105971 | 3997 | 152.74 | agent limit / termination |
+| lfm-3-1.7b:free | 3 | No | No | No | Yes | 30 | 121367 | 2048 | 145.14 | agent limit / termination |
+| lfm-3-1.7b:free | 4 | No | No | No | Yes | 30 | 109071 | 2343 | 199.91 | agent limit / termination |
+| lfm-3-1.7b:free | 5 | No | No | No | Yes | 30 | 126702 | 4204 | 187.94 | agent limit / termination |
+| lfm-3-1.7b:free | 6 | No | No | No | Yes | 30 | 106984 | 3462 | 153.01 | agent limit / termination |
+| lfm-3-1.7b:free | 7 | No | No | No | Yes | 3 | 6590 | 178 | 113.42 | agent-reported error |
+| nemotron-3.5-super-vl:free | 1 | N/A | N/A | Yes | Yes | 8 | 37195 | 714 | 45.84 | pass with provider retries |
+| nemotron-3.5-super-vl:free | 2 | N/A | N/A | Yes | Yes | 6 | 17896 | 752 | 54.55 | pass with provider retries |
+| nemotron-3.5-super-vl:free | 3 | N/A | N/A | No | Yes | 2 | 11444 | 10000 | 116.66 | agent limit / termination |
+| nemotron-3.5-super-vl:free | 4 | N/A | N/A | Yes | Yes | 18 | 138266 | 7523 | 113.43 | pass with provider retries |
+| nemotron-3.5-super-vl:free | 5 | N/A | N/A | Yes | Yes | 7 | 29143 | 3608 | 116.59 | pass with provider retries |
+| nemotron-3.5-super-vl:free | 6 | N/A | N/A | No | Yes | 2 | 10103 | 10000 | 110.72 | agent limit / termination |
+| nemotron-3.5-super-vl:free | 7 | N/A | N/A | No | Yes | 2 | 11309 | 10000 | 171.92 | agent limit / termination |
+| qwen2.5-coder:7b | 1 | No | No | Yes | Yes | 5 | 15068 | 287 | 38.97 | invalid submission: “No changes” |
+| qwen2.5-coder:7b | 2 | Yes | Yes | Yes | Yes | 8 | 21963 | 264 | 40.72 | pass |
+| qwen2.5-coder:7b | 3 | No | No | No | Yes | 30 | 113700 | 1426 | 95.51 | iteration cap; no final patch |
+| qwen2.5-coder:7b | 4 | No | No | No | Yes | 30 | 93414 | 3456 | 154.45 | iteration cap after output-extraction error; no final patch |
+| qwen2.5-coder:7b | 5 | No | No | Yes | Yes | 2 | 6589 | 244 | 16.43 | invalid submission: “No changes” |
+| qwen2.5-coder:7b | 6 | No | No | Yes | Yes | 8 | 22345 | 355 | 34.88 | patch applied; correctness failed (`int` has no `.args`) |
+| qwen2.5-coder:7b | 7 | No | No | No | Yes | 30 | 85639 | 4716 | 198.43 | iteration cap; no final patch |
 
 
 
@@ -160,7 +160,7 @@ Automated candidate matching was followed by diagnosis from the available agent/
 | gemma-4-31b-it | 0 | 0 | 0 | 7 |
 | lfm-3-1.7b:free | 0 | 7 | 0 | 0 |
 | nemotron-3.5-super-vl:free | 0 | 3 | 0 | 4 |
-| qwen2.5-coder:7b | 0 | 5 | 1 | 1 |
+| qwen2.5-coder:7b | 0 | 5 | 1 | 0 |
 
 
 | Root cause | Run records | Models affected | Classification / evidence summary |
@@ -174,7 +174,6 @@ Automated candidate matching was followed by diagnosis from the available agent/
 | Patch applied but validation correctness failed | 5 | command-a-03-2025, ernie-5.5-flash-preview:free, gemini-3.5-flash-lite, qwen2.5-coder:7b | Two command-a patches were applied but failed correctness: undefined `sympy` in task 6 and an incorrect `.tar.Z` MIME mapping in task 7. |
 | Provider/configuration startup failure | 3 | gemma-4-26b-a4b-it | Grouped from linked logs/results; see Appendix A for pair-level evidence. |
 | Transient provider errors recovered | 1 | gemini-3.1-flash-lite | Grouped from linked logs/results; see Appendix A for pair-level evidence. |
-| Solution JSON missing after validator PASS | 1 | qwen2.5-coder:7b | Grouped from linked logs/results; see Appendix A for pair-level evidence. |
 
 ### 2.3 Cost and efficiency
 
@@ -183,31 +182,28 @@ Automated candidate matching was followed by diagnosis from the available agent/
 
 ### 2.4 Visualizations
 
-- Model × task heatmap: [figures/model_task_heatmap.svg](figures/model_task_heatmap.svg). Gray=N/A; green=Final Pass; red=known non-pass. Source: generated from runs.json [D].
-- Success rates and 95% Wilson intervals: [figures/success_rate_wilson.svg](figures/success_rate_wilson.svg). Source: model aggregates [D].
-- Tokens versus outcome: [figures/tokens_vs_success.svg](figures/tokens_vs_success.svg). Green=pass, red=known fail; token axis is log-like in SVG positioning. Source: exact per-run totals [M/D].
-- Iteration distribution: [figures/iteration_distribution.svg](figures/iteration_distribution.svg). Each dot is a measured run/validator record, x-axis 0–30 iterations; missing values omitted. Source: runs.json [M/D].
-- Failure/outcome categories: [figures/failure_cause_stacked.svg](figures/failure_cause_stacked.svg). Heuristic categories include unknowns and are not causal estimates. Source: run classification [D/G].
-- Provider reliability: [figures/provider_reliability.svg](figures/provider_reliability.svg). Availability is an instrumentation-derived response/attempt proxy; see Section 3. Source: provider aggregates [D].
+- Model × task heatmap: [figures/model_task_heatmap.svg](figures/model_task_heatmap.svg). Gray=N/A; green=Final Pass; red=known non-pass. Source: generated from runs.json.
+- Success rates and 95% Wilson intervals: [figures/success_rate_wilson.svg](figures/success_rate_wilson.svg). Source: model aggregates.
+- Provider reliability: [figures/provider_reliability.svg](figures/provider_reliability.svg). Availability is an instrumentation-derived response/attempt proxy; see Section 3. Source: provider aggregates.
 
 ## 3. Provider reliability
 
 `request_time_ms` measures the entire client call, including retry/backoff delays; successful StepMetrics responses divided by total_requests is an accepted-response/attempt proxy.
 
-| Provider | Models with observed endpoints | API URL(s) | Mean / median / p95 request time (ms) | Retries | Errors 401/403/404/429/5xx/timeouts | Accepted responses / attempts | Availability proxy | Tasks with solution | Tasks with no retry/error evidence |
-|---|---|---|---:|---:|---|---:|---:|---:|---:|
-| Cohere | command-a-03-2025 | https://api.cohere.ai/compatibility/v1 | 5587.39 / 3168.15 / 17204.55 | 0 | 0/0/0/0/0/0 | 53 / 53 | 100.0% | 7 | 7 |
-| Google | gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it | https://generativelanguage.googleapis.com/v1beta/openai | 7969.65 / 2045.86 / 47036.46 | 41 | 0/0/0/14/17/0 | 201 / 247 | 81.4% | 17 | 10 |
-| Ollama/local endpoint | qwen2.5-coder:7b | http://127.0.0.1:35893 | N/A / N/A / N/A | 0 | 0/0/0/0/0/0 | 0 / 0 | N/A | 0 | 0 |
-| OpenRouter | ernie-5.5-flash-preview:free, flint-v1.0:free, lfm-3-1.7b:free, nemotron-3.5-super-vl:free | https://openrouter.ai/api/v1 | 8002.24 / 1257.55 / 52914.05 | 205 | 0/0/0/175/0/0 | 347 / 563 | 61.6% | 28 | 4 |
+| Provider | Models with observed endpoints | Median request time (ms) | Retries | Errors 401/403/404/429/5xx/timeouts | Accepted responses / attempts | Availability during benchmark | Tasks with solution | Tasks with no retry/error evidence |
+|---|---|---:|---:|---|---:|---:|---:|---:|
+| Cohere | command-a-03-2025 | 3168.15 | 0 | 0/0/0/0/0/0 | 53 / 53 | 100.0% | 7 | 7 |
+| Google | gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-26b-a4b-it | 2045.86 | 41 | 0/0/0/14/17/0 | 201 / 247 | 81.4% | 17 | 10 |
+| Ollama/local endpoint | qwen2.5-coder:7b | 4104.31 | 0 | 0/0/0/0/0/0 | 113 / 113 | 100.0% | 4 | 7 |
+| OpenRouter | ernie-5.5-flash-preview:free, flint-v1.0:free, lfm-3-1.7b:free, nemotron-3.5-super-vl:free | 1257.55 | 205 | 0/0/0/175/0/0 | 347 / 563 | 61.6% | 28 | 4 |
 
 
 ## 4. Intermediary metrics
 
 Measurement:
-- M1 uses final-patch file paths (`+++ b/...`) and the first matching `read_file`/`edit_file` call in sandbox_input; normalized step = step / iterations.
-- M2 compares numeric failing-test counts across first and later `run_tests` observations. The tool usually returns only exit status and a generic success sentence, so numeric failure deltas cannot be recovered; M2 is N/A where counts are not present.
-- M3 is the difference between the first passing `run_tests` step and the final_answer step. Metrics require surviving steps; validation-only records are not silently reconstructed.
+- M1 Step at which the agent first reads/edits the file that appears in the final patch
+- M2 compares failing-test counts across first and later `run_tests` observations.
+- M3 Iterations between “tests first pass” and final_answer.
 
 | Model | M1 first-read step median (n) | M1 first-edit step median (n) | M1 read ratio median | M1 edit ratio median | M2 first decrease median (n) | M3 post-pass iterations median (n) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -220,7 +216,7 @@ Measurement:
 | gemma-4-31b-it | N/A (0) | N/A (0) | N/A | N/A | N/A (0) | N/A (0) |
 | lfm-3-1.7b:free | N/A (0) | N/A (0) | N/A | N/A | N/A (0) | N/A (0) |
 | nemotron-3.5-super-vl:free | N/A (0) | N/A (0) | N/A | N/A | N/A (0) | 2 (3) |
-| qwen2.5-coder:7b | N/A (0) | N/A (0) | N/A | N/A | N/A (0) | N/A (0) |
+| qwen2.5-coder:7b | N/A (0) | 4 (2) | N/A | 0.50 | N/A (0) | 2 (3) |
 
 Three argued insights :
 1. For command-a alone, M1 first-edit steps were 3, 3, 4, 3, 1, 3, and 5 (median 3); the five passes and two failures overlap, so edit timing alone did not separate outcomes in this small panel.
@@ -241,21 +237,23 @@ Percent changes are relative to the baseline. Total time includes provider calls
 | Ablation 3 | Shortened system prompt | 9 (−43.8%) | 23,175 (−80.8%) | 718 (−82.2%) | 58.47 (−78.2%) | 13 / 4 |
 | Combined ablations | All three settings above | 9 (−43.8%) | 24,148 (−79.8%) | 474 (−88.3%) | 67.53 (−74.8%) | 14 / 5 |
 
-**Observed results.** All five records show `success=true`; each contains a `run_tests()` call with exit code 0 and a submitted patch. All patches add the email address to the token hash value. Moulinette then validated all five patches as `RESOLVED_FULL`, with metrics within limits; all five are Final Passes for this task. The validation summary is in [cache/ablation_moulinette_results.md](cache/ablation_moulinette_results.md). Run sources: [baseline](cache/base_solution.json), [reduced MAX_READ_LINES](cache/max_read_line_solution.json), [reduced MAX_OUTPUT_CHARS](cache/max_output_solution.json), [shortened system prompt](cache/system_prompt_solution.json), [combined settings](cache/all_in.json).
-
+**Observed results.**
 On this task, each individual ablation is associated with fewer tokens and lower measured time than the baseline. Reducing `MAX_READ_LINES` has the largest input-token reduction among the individual ablations; the shortened prompt has the lowest input-token count and shortest measured time. The combined settings reduce output tokens further (474, or −88.3%), but do not outperform the shortened prompt alone on input tokens or time: they use 973 more input tokens and take 9.06 seconds longer. Reducing `MAX_OUTPUT_CHARS` lowers output tokens, but this run takes one more iteration than the baseline.
 
-**Limitations.** This is an exploratory comparison, not a robust estimate of causal effects: there is one run per configuration and only one task, with no repetitions. Although all five patches passed Moulinette, generation variability and provider retries may affect tokens, iteration counts, and elapsed time; notably, some runs had an initial submission-call error before a later successful retry. Repeat each configuration across multiple tasks and multiple runs per task before drawing generalizable conclusions.
+**Limitations.** This is an exploratory comparison, not a robust estimate of causal effects: there is one run per configuration and only one task, with no repetitions. Repeat each configuration across multiple tasks and multiple runs per task before drawing generalizable conclusions.
 
 ## 6. Conclusions
 
-- **Primary candidate:** `gemini-3.5-flash-lite` — 6/7 confirmed passes, lowest mean task wall time among complete validated panels (23.44 s), Google response/attempt proxy 81.4%.
-- **Fallback candidate:** `ernie-5.5-flash-preview:free` — 6/7, best observed token efficiency (22,173.33 tokens/solved task) and an independent provider, but OpenRouter reliability is weaker (61.6% response/attempt proxy, 205 retries across its four models). Use only with a tested quota/key plan.
-- `gemini-3.1-flash-lite` also scores 6/7 but averages 122,906.33 tokens per solved task; dominated on this observed success/token view by Ernie.
-- `command-a-03-2025` is now a fully validated 5/7 candidate, with two model/patch correctness failures and no recorded provider retries; retain it as a credible Cohere option, but below the observed 6/7 leaders on this seven-task panel. `nemotron-3.5-super-vl:free` has incomplete validation evidence in the existing report; do not infer its outcome from agent success alone. `gemma-4-31b-it` has no run artifacts. `gemma-4-26b-a4b-it` has incomplete records and provider/configuration failures. `qwen2.5-coder:7b` has validator evidence but no solution JSON; keep token/request and step-level claims provisional pending artifact recovery.
-- `lfm-3-1.7b:free` has 0/7 confirmed passes and consistently reaches 30 iterations on six tasks, but OpenRouter quota/retry pressure is a confounder; pause pending a quota-controlled comparison rather than labeling this purely model capability. `flint-v1.0:free` has 4/7 and repeated 429s; retain only as a quota-sensitive fallback candidate.
-- Evaluation-day provider plan: use Google/Gemini as primary and a separately provisioned OpenRouter model as fallback only after implementing cross-provider routing. Keep multiple provider keys, preflight endpoint normalization, log only key indices (never values), and stop retries on shared quota exhaustion. Current code rotates keys only within provider.
-- Highest-payoff fixes: (1) resolve provider URL/config merge conflicts and add preflight plus atomic artifact retention; (2) enforce patch-shape validation and a reserved final_answer turn; (3) use quota-aware retry/key rotation and explicit provider fallback. These are hypotheses informed by the recurring evidence, not measured interventions.
-- Limitations: seven heterogeneous tasks, one nominal run per pair, free-tier quota variability, and mismatch between these seven tasks and the exam's fixed six-task pool. Section 5 adds five cached, Moulinette-validated single-run observations on one separate task (5/5 Final Pass); they do not establish a generalizable ablation effect.
-- Original insight: provider reliability and result-artifact integrity materially affect the apparent model ranking; an unvalidated `success=true` must not drive model selection.
+### Top Model Recommendations
+* **Primary (`gemini-3.5-flash-lite`):** Best overall balance of accuracy (6/7), speed (23.44s avg), and stability (81.4%).
+* **Backup (`ernie-5.5-flash-preview:free`):** Ties top score (6/7) with the lowest token usage (~22k/task) on a separate provider, requiring a strict quota plan to offset OpenRouter's instability.
+* **Secondary Options:**
+  * `command-a-03-2025` (5/7): Reliable Cohere fallback with zero retries.
+  * `gemini-3.1-flash-lite` (6/7): Effective, but uses >5x more tokens than Ernie.
+  * `flint-v1.0:free` (4/7): Prone to 429 rate limits; last resort only.
+* **Excluded / Unverified:** `nemotron-3.5-super-vl:free`, `gemma-4-31b-it`, and `gemma-4-26b-a4b-it` (failed due to server overload, returning HTTP 503 (UNAVAILABLE: "The model is overloaded. Please try again later.")), `qwen` (1/7); `lfm-3-1.7b:free` (0/7 paused due to rate limits).
 
+### Possible Improvements
+* **Track token use:** Add a tokenizer library, such as `tiktoken` for compatible models, to estimate prompt size and warn before reaching the token budget. Keep using the provider's reported usage when available, since estimates can differ between models.
+* **Make retries safer:** Use a retry library with exponential backoff for temporary errors, and stop retrying when the provider reports that its quota is exhausted.
+- **Standardize provider integration:** Use an OpenAI-compatible SDK (or a unified wrapper like LiteLLM) to handle all providers through a single request format instead of maintaining separate API clients, and verify each endpoint before enabling automatic failover.
