@@ -56,5 +56,5 @@ def main() -> None:
             sandbox.interactive()
     except MCPError as e:
         print(f"[SERVER ERROR] {e}")
-    except (SandboxConfigError, Exception) as e:
+    except (SandboxConfigError, BaseException) as e:
         print(f"[ERROR]: {e}")

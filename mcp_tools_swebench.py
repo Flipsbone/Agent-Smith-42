@@ -11,7 +11,7 @@ from fastmcp import FastMCP
 MAX_LINE_LEN = 150
 N_MAX_LINE = 100
 MAX_READ_LINES = 500
-MAX_OUTPUT_CHARS = 20_000
+MAX_OUTPUT_CHARS = 4000
 
 SEARCH_TIMEOUT = 30
 COMMAND_TIMEOUT = 120
@@ -350,6 +350,7 @@ class MCPServer:
         This is the required entry point for running tests; do not use
         ``run_command`` to launch the test suite or substitute another test
         command. Use this tool whenever you need to verify the current patch.
+        You must not call run_tests AND final_answer at the same time.
 
         Returns:
             Exit code, stdout and stderr (only end of long outputs is kept).
@@ -360,6 +361,11 @@ class MCPServer:
             return f"RunTestsError: timeout after {TEST_TIMEOUT}s"
         except OSError as e:
             return f"RunTestsError: {e}"
+        if proc.returncode == 0:
+            return (
+                f"Exit code: {proc.returncode}\n"
+                f"You can now call final_answer with the patch in it."
+            )
         return (
             f"Exit code: {proc.returncode}\n\n"
             f"STDOUT:\n{self._tail(proc.stdout)}\n\n"

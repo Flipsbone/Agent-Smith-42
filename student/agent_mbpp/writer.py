@@ -9,7 +9,6 @@ class AgentMsg(Enum):
 
 
 class Writer:
-    # MAX_CHARS = 2000
 
     @classmethod
     def system(cls, tools_doc: str) -> TextMessage:
@@ -128,9 +127,3 @@ class Writer:
     @classmethod
     def code_block(cls, code: str) -> str:
         return f"```python\n{code}\n```"
-
-    # @classmethod
-    # def _tail(cls, text: str) -> str:
-    #     if len(text) <= cls.MAX_CHARS:
-    #         return text
-    #     return "...[truncated]...\n" + text[-cls.MAX_CHARS:]

@@ -26,7 +26,6 @@ class SWEBenchDockerManager:
 
     def _image_exists(self) -> bool:
         try:
-            logger.info("Image exist")
             result = subprocess.run(
                 [
                     "docker",
@@ -41,6 +40,7 @@ class SWEBenchDockerManager:
 
     def _download_docker_image(self) -> None:
         if self._image_exists():
+            logger.info("Image exist")
             return
         logger.info("Download docker image")
         try:

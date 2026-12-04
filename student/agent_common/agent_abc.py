@@ -31,8 +31,6 @@ class Agent(ABC, Generic[TaskInputT]):
     benchmark: str
     config_model: type[AgentConfig]
     config: AgentConfig
-    max_iterations: int
-    timeout: int
 
     # Runtime state
     history: list[Message]
@@ -40,7 +38,6 @@ class Agent(ABC, Generic[TaskInputT]):
     stdout: str
     stderr: str
     solution: str
-    start_time: float
     status: Status
 
     def __init__(
@@ -55,9 +52,7 @@ class Agent(ABC, Generic[TaskInputT]):
         self.extractor = extractor
         self.sandbox = sandbox
         self.output_file = output_file
-        self.config = config
-        self.max_iterations = config.max_iterations
-        self.timeout = config.timeout
+        self.config: AgentConfig = config
 
     @property
     @abstractmethod
@@ -113,7 +108,7 @@ class Agent(ABC, Generic[TaskInputT]):
             with open(target_file, "w", encoding="utf-8") as f:
                 f.write(solution.model_dump_json(indent=4))
 
-        except (OSError, PermissionError) as error:
+        except OSError as error:
             msg = AgentMsg.CONFIG_FAILURE.value.format(error=error)
             raise AgentError(msg)
 
@@ -130,7 +125,7 @@ class Agent(ABC, Generic[TaskInputT]):
             total_requests=self.client.total_requests,
             total_input_tokens=sum(step.input_tokens for step in steps),
             total_output_tokens=sum(step.output_tokens for step in steps),
-            total_time_seconds=round(time.time() - self.start_time, 2),
+            total_time_seconds=round(time.time() - self.client.start_time, 2),
             steps=steps,
             system_prompt=self.get_system_prompt(),
             error=(None if success else (
@@ -142,12 +137,11 @@ class Agent(ABC, Generic[TaskInputT]):
         self.status = Status.NEUTRAL
         self.solution = ""
         self.stderr = ""
-        self.start_time = time.time()
 
         self.initialize(task)
 
         try:
-            for _ in range(self.max_iterations):
+            for _ in range(self.config.max_iterations):
                 self.set_status(Status.NEUTRAL)
 
                 self.thought()
@@ -165,4 +159,5 @@ class Agent(ABC, Generic[TaskInputT]):
             logger.error(f"LLM client error: {error}")
             self.stderr = str(error)
 
-        self.generate_solution()
+        finally:
+            self.generate_solution()

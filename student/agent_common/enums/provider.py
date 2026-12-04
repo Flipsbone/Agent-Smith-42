@@ -1,15 +1,19 @@
-OPENAI = "https://api.openai.com/v1"
-ANTHROPIC = "https://api.anthropic.com/v1"
-GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai"
-OPENROUTER = "https://openrouter.ai/api/v1"
-GROQ = "https://api.groq.com/openai/v1"
-MISTRAL = "https://api.mistral.ai/v1"
-DEEPSEEK = "https://api.deepseek.com"
-TOGETHER = "https://api.together.xyz/v1"
-CEREBRAS = "https://api.cerebras.ai/v1"
-FIREWORKS = "https://api.fireworks.ai/inference/v1"
+from typing import Final
 
-KEY_FORMAT = {
+OPENAI: Final = "https://api.openai.com/v1"
+ANTHROPIC: Final = "https://api.anthropic.com/v1"
+GOOGLE: Final = "https://generativelanguage.googleapis.com/v1beta/openai"
+OPENROUTER: Final = "https://openrouter.ai/api/v1"
+GROQ: Final = "https://api.groq.com/openai/v1"
+MISTRAL: Final = "https://api.mistral.ai/v1"
+DEEPSEEK: Final = "https://api.deepseek.com"
+TOGETHER: Final = "https://api.together.xyz/v1"
+CEREBRAS: Final = "https://api.cerebras.ai/v1"
+FIREWORKS: Final = "https://api.fireworks.ai/inference/v1"
+COHERE: Final = "https://api.cohere.ai/compatibility/v1"
+OLLAMA: Final = "http://127.0.0.1:35893/v1"
+
+KEY_FORMAT: Final = {
     OPENAI: "OPENAI_API_KEY",
     ANTHROPIC: "ANTHROPIC_API_KEY",
     GOOGLE: "GOOGLE_API_KEY",
@@ -20,9 +24,11 @@ KEY_FORMAT = {
     TOGETHER: "TOGETHER_API_KEY",
     CEREBRAS: "CEREBRAS_API_KEY",
     FIREWORKS: "FIREWORKS_API_KEY",
+    COHERE: "COHERE_API_KEY",
+    OLLAMA: "OLLAMA_API_KEY"
 }
 
-MODELS_PER_PROVIDER = {
+MODELS_PER_PROVIDER: Final = {
     GOOGLE: [
         "gemini-3.6-flash",
         "gemini-3.5-flash-lite",
@@ -45,4 +51,13 @@ MODELS_PER_PROVIDER = {
         "openai/gpt-oss-20b",
         "qwen/qwen3.8-27b",
     ],
+    COHERE: [
+        "command-r7b-12-2024"
+    ],
+    OLLAMA: [
+            "gemma4:e4b",
+            "mimo-v2.6:9b",
+            "ornith:9b",
+            "qwen2.5-coder:7b"
+        ]
 }

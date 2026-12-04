@@ -1,8 +1,0 @@
-{
-    "max_iterations": 30,
-    "max_tokens": 5000,
-    "output_token_limit": 10000,
-    "timeout": 900,
-    "temperature": 0.0,
-    "max_retries": 5
-}

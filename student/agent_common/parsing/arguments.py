@@ -1,11 +1,14 @@
 import argparse
+
 import questionary
 
 from agent_common.enums.provider import (
+    COHERE,
     GOOGLE,
     GROQ,
-    OPENROUTER,
     MODELS_PER_PROVIDER,
+    OLLAMA,
+    OPENROUTER,
 )
 
 
@@ -28,7 +31,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
             choices=[
                 questionary.Choice("Google", GOOGLE),
                 questionary.Choice("OpenRouter", OPENROUTER),
-                questionary.Choice("Groq", GROQ)
+                questionary.Choice("Groq", GROQ),
+                questionary.Choice("Cohere", COHERE),
+                questionary.Choice("Ollama", OLLAMA)
             ],
         ).ask()
         if args.provider_url is None:

@@ -47,11 +47,11 @@ def run_agent(
     docker_cls: type[Any] | None = None,
 ) -> int:
 
-    setup_logging()
-    logger = logging.getLogger(__name__)
-    client: LLMClient | None = None
-    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
     try:
+        setup_logging()
+        logger = logging.getLogger(__name__)
+        client: LLMClient | None = None
+        signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
         args = parse_arguments(sys.argv[1:])
         agent_config = load_global_config(config_path, agent_cls.config_model)
         task = parse_task(args.task_file, task_model)
@@ -59,8 +59,9 @@ def run_agent(
             model=args.model_name,
             url=args.provider_url,
             max_tokens=agent_config.max_tokens,
-            output_token_limit=agent_config.output_token_limit,
-            max_retries=agent_config.max_retries,
+            max_input_tokens=agent_config.max_input_tokens,
+            max_output_tokens=agent_config.max_output_tokens,
+            timeout=agent_config.timeout,
             temperature=agent_config.temperature,
         )
 
